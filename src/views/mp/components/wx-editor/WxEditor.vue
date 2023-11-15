@@ -1,7 +1,7 @@
 <!--
   - Copyright (C) 2018-2019
   - All rights reserved, Designed By www.joolun.com
-  芋道源码：
+  ：
   ① 调整 uploadData 属性，只需要传入 accountId 即可
 -->
 <template>

@@ -455,7 +455,6 @@ export default {
         this.previewModelVisible = true;
       });
     },
-    /* ------------------------------------------------ 芋道源码 methods ------------------------------------------------------ */
     async processSave() {
       const { err, xml } = await this.bpmnModeler.saveXML();
       // 读取异常时抛出异常

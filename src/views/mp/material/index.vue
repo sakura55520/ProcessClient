@@ -20,7 +20,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-  芋道源码：
+  ：
   ① 清理冗余 css 内容，清理冗余 data 变量
   ② 美化样式，支持播放，提升使用体验
   ③ 优化代码，特别是方法名和变量，提升可读性
@@ -401,7 +401,7 @@ export default {
   width: 100%;
   column-gap:10px;
   column-count: 5;
-  margin-top: 10px; /* 芋道源码：增加 10px，避免顶着上面 */
+  margin-top: 10px; /* ：增加 10px，避免顶着上面 */
 }
 .waterfall-item {
   padding: 10px;
