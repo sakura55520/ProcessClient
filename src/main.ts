@@ -42,6 +42,8 @@ import Logger from '@/utils/Logger'
 
 import VueDOMPurifyHTML from 'vue-dompurify-html' // 解决v-html 的安全隐患
 
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+
 // 创建实例
 const setupAll = async () => {
   const app = createApp(App)
@@ -61,6 +63,10 @@ const setupAll = async () => {
   setupAuth(app)
 
   await router.isReady()
+
+  for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+    app.component(key, component)
+  }
 
   app.use(VueDOMPurifyHTML)
 
