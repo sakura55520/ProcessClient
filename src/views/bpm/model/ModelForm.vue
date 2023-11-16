@@ -165,7 +165,11 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await ModelApi.getModel(id)
+      const res = await ModelApi.getModel(id)
+      formData.value = {
+        ...res,
+        category: Number(res?.category)
+      }
     } finally {
       formLoading.value = false
     }

@@ -11,7 +11,7 @@ const { t } = useI18n()
  只有一个时，会将那个子路由当做根路由显示在侧边栏，
  若你想不管路由下面的 children 声明的个数都显示你的根路由，
  你可以设置 alwaysShow: true，这样它就会忽略之前定义的规则，
- 一直显示根路由(默认 false)
+ 一直显示根路由(默认 false)`
 
  title: 'title'            设置该路由在侧边栏和面包屑中展示的名字
 
@@ -49,6 +49,56 @@ const remainingRouter: AppRouteRecordRaw[] = [
       hidden: true,
       noTagsView: true
     }
+  },
+  {
+    path: '/device',
+    component: Layout,
+    redirect: 'noredirect',
+    name: 'Device',
+    meta: {
+      title: '设备管理'
+    },
+    children: [
+      {
+        path: 'dashboard',
+        component: () => import('@/views/Home/Index.vue'),
+        name: 'DeviceDashboard',
+        meta: {
+          icon: 'ep:edit',
+          title: '设备台账'
+        }
+      },
+      {
+        path: 'process',
+        component: () => import('@/views/Home/Index.vue'),
+        name: 'DeviceProcess',
+        meta: {
+          icon: 'ep:edit',
+          title: '过程管理'
+        }
+      }
+    ]
+  },
+  {
+    path: '/spare-part',
+    component: Layout,
+    redirect: 'noredirect',
+    name: 'SparePart',
+    meta: { title: '备件管理' },
+    children: [
+      {
+        path: 'dashboard',
+        component: () => import('@/views/Home/Index.vue'),
+        name: 'SparePartDashboard',
+        meta: { title: '备件台账', icon: 'ep:edit' }
+      },
+      {
+        path: 'in-and-out-of-storage',
+        component: () => import('@/views/Home/Index.vue'),
+        name: 'in-and-out-of-storage',
+        meta: { title: '出入库申请', icon: 'ep:edit' }
+      }
+    ]
   },
   {
     path: '/',
