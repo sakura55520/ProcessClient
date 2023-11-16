@@ -1,5 +1,5 @@
 /**
- * Created by 
+ * Created by
  *
  * 枚举类
  */
