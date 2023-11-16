@@ -133,7 +133,7 @@ const loginData = reactive({
   },
   loginForm: {
     uuid: '',
-    tenantName: '',
+    tenantName: '芋道源码',
     mobileNumber: '',
     code: ''
   }
