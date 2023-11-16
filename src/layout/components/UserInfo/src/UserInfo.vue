@@ -3,7 +3,7 @@ import { ElMessageBox } from 'element-plus'
 
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { useDesign } from '@/hooks/web/useDesign'
-import avatarImg from '@/assets/imgs/avatar.gif'
+import avatarImg from '@/assets/svgs/login-icon.svg'
 import { useUserStore } from '@/store/modules/user'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 
@@ -25,7 +25,8 @@ const prefixCls = getPrefixCls('user-info')
 
 const user = wsCache.get(CACHE_KEY.USER)
 
-const avatar = user.user.avatar ? user.user.avatar : avatarImg
+// const avatar = user.user.avatar ? user.user.avatar : avatarImg
+const avatar = avatarImg
 
 const userName = user.user.nickname ? user.user.nickname : 'Admin'
 
