@@ -51,56 +51,6 @@ const remainingRouter: AppRouteRecordRaw[] = [
     }
   },
   {
-    path: '/device',
-    component: Layout,
-    redirect: 'noredirect',
-    name: 'Device',
-    meta: {
-      title: '设备管理'
-    },
-    children: [
-      {
-        path: 'dashboard',
-        component: () => import('@/views/Home/Index.vue'),
-        name: 'DeviceDashboard',
-        meta: {
-          icon: 'ep:edit',
-          title: '设备台账'
-        }
-      },
-      {
-        path: 'process',
-        component: () => import('@/views/Home/Index.vue'),
-        name: 'DeviceProcess',
-        meta: {
-          icon: 'ep:edit',
-          title: '过程管理'
-        }
-      }
-    ]
-  },
-  {
-    path: '/spare-part',
-    component: Layout,
-    redirect: 'noredirect',
-    name: 'SparePart',
-    meta: { title: '备件管理' },
-    children: [
-      {
-        path: 'dashboard',
-        component: () => import('@/views/Home/Index.vue'),
-        name: 'SparePartDashboard',
-        meta: { title: '备件台账', icon: 'ep:edit' }
-      },
-      {
-        path: 'in-and-out-of-storage',
-        component: () => import('@/views/Home/Index.vue'),
-        name: 'in-and-out-of-storage',
-        meta: { title: '出入库申请', icon: 'ep:edit' }
-      }
-    ]
-  },
-  {
     path: '/',
     component: Layout,
     redirect: '/index',
