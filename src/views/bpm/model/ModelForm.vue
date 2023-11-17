@@ -46,7 +46,7 @@
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_CATEGORY)"
             :key="dict.value"
             :label="dict.label"
-            :value="dict.value"
+            :value="dict.value + ''"
           />
         </el-select>
       </el-form-item>
@@ -165,11 +165,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      const res = await ModelApi.getModel(id)
-      formData.value = {
-        ...res,
-        category: Number(res?.category)
-      }
+      formData.value = await ModelApi.getModel(id)
     } finally {
       formLoading.value = false
     }
