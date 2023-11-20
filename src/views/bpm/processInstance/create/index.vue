@@ -33,12 +33,10 @@
           <Icon icon="ep:delete" /> 选择其它流程
         </el-button>
       </div>
-      <el-col :span="16" :offset="6" style="margin-top: 20px">
- 
-      </el-col>
+      <el-col :span="16" :offset="6" style="margin-top: 20px" />
     </el-card>
     <!-- 流程图预览 -->
-    <ProcessInstanceBpmnViewer :bpmn-xml="bpmnXML as any" />
+    <ProcessInstanceBpmnViewer :bpmn-xml="bpmnXML" />
   </ContentWrap>
 </template>
 <script lang="ts" setup>
@@ -100,9 +98,7 @@ const handleSelect = async (row) => {
 }
 
 /** 提交按钮 */
-const submitForm = async (formData) => {
- 
-}
+const submitForm = async (formData) => {}
 
 /** 初始化 */
 onMounted(() => {
