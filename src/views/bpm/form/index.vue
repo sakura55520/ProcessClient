@@ -61,7 +61,7 @@
           >
             编辑
           </el-button>
-          <el-button v-hasPermi="['bpm:form:query']" link @click="openDetail(scope.row.id)">
+          <el-button v-hasPermi="['bpm:form:query']" link @click="openForm('详情', scope.row.id)">
             详情
           </el-button>
           <el-button
@@ -85,11 +85,10 @@
   </ContentWrap>
   
   <!-- 表单新增/编辑弹窗 -->
-  <MFormDialog v-if="dialogVisible" :dialogVisible="dialogVisible" :handleMFormDialogClose="handleMFormDialogClose" :dialogState="dialogState" :formId="formId" :getList="getList"/>
+  <MFormDesignerDialog v-if="designerDialogVisible" :dialogVisible="designerDialogVisible" :dialogClose="designerDialogClose" :dialogState="dialogState" :formId="formId" :getList="getList"/>
 
   <!-- 表单详情的弹窗 -->
-  <Dialog v-model="detailVisible" title="表单详情" width="800">
-  </Dialog>
+  <MFormRenderDialog v-if="renderDialogVisible" :dialogVisible="renderDialogVisible" :dialogClose="renderDialogClose" :dialogState="dialogState" :formId="formId" :getList="getList"/>
 </template>
 
 <script lang="ts" setup>
@@ -97,7 +96,9 @@ import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as FormApi from '@/api/bpm/form'
 import { setConfAndFields2 } from '@/utils/formCreate'
-import MFormDialog from './components/MFormDialog.vue';
+import MFormDesignerDialog from './components/MFormDesignerDialog.vue'
+import MFormRenderDialog from './components/MFormRenderDialog.vue'
+
 
 defineOptions({ name: 'BpmForm' })
 
@@ -117,10 +118,14 @@ const queryFormRef = ref() // 搜索的表单
 
 // 表单配置项数据
 const formId = ref()
-const dialogVisible = ref(false)
+const designerDialogVisible = ref(false)
+const renderDialogVisible = ref(false)
 const dialogState = ref('')
-const handleMFormDialogClose = () => {//改变弹窗
-  dialogVisible.value = false
+const designerDialogClose = () => {//改变弹窗
+  designerDialogVisible.value = false
+}
+const renderDialogClose = () => {//改变弹窗
+  renderDialogVisible.value = false
 }
 
 // 方法
@@ -148,11 +153,21 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/** 添加/修改操作 */
+/** 新增/编辑/详情操作 */
 const openForm = (typeName:string, id?: number) => {
-  formId.value = id
-  dialogVisible.value = true
-  dialogState.value = typeName
+  if(typeName === '新增' || typeName === '编辑'){
+    formId.value = id
+    designerDialogVisible.value = true
+    dialogState.value = typeName
+    return
+  }
+  if(typeName === '详情'){
+    formId.value = id
+    renderDialogVisible.value = true
+    dialogState.value = typeName
+    return
+  }
+  
 }
 
 /** 删除按钮操作 */
