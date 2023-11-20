@@ -66,7 +66,7 @@ const props = defineProps({
     type: Function,
     required: true
   },
-  handleMFormDialogClose: {
+  dialogClose: {
     type: Function,
     required: false
   },
@@ -125,7 +125,7 @@ function submitData() {
 }
 function handleClose () {
   window.localStorage.removeItem('widget__list__backup')
-  props.handleMFormDialogClose()
+  props.dialogClose()
 }
 
 onMounted(async () => {
