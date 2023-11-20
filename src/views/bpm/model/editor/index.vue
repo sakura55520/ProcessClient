@@ -30,6 +30,8 @@ import { MyProcessDesigner, MyProcessPenal } from '@/components/bpmnProcessDesig
 import CustomContentPadProvider from '@/components/bpmnProcessDesigner/package/designer/plugins/content-pad'
 // 自定义左侧菜单（修改 默认任务 为 用户任务）
 import CustomPaletteProvider from '@/components/bpmnProcessDesigner/package/designer/plugins/palette'
+// 自定义画布
+import CustomRendererProvider from '@/components/bpmnProcessDesigner/package/designer/plugins/renderer'
 import * as ModelApi from '@/api/bpm/model'
 
 defineOptions({ name: 'BpmModelEditor' })
@@ -46,7 +48,7 @@ const controlForm = ref({
   labelVisible: false,
   prefix: 'flowable',
   headerButtonSize: 'mini',
-  additionalModel: [CustomContentPadProvider, CustomPaletteProvider]
+  additionalModel: [CustomContentPadProvider, CustomPaletteProvider, CustomRendererProvider]
 })
 const model = ref<ModelApi.ModelVO>() // 流程模型的信息
 

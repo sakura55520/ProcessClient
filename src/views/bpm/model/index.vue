@@ -218,7 +218,7 @@
     <MyProcessViewer
       key="designer"
       v-model="bpmnXML"
-      :value="bpmnXML as any"
+      :value="bpmnXML"
       v-bind="bpmnControlForm"
       :prefix="bpmnControlForm.prefix"
     />
