@@ -16,8 +16,16 @@ import { setupGlobCom } from '@/components'
 // 引入 element-plus
 import { setupElementPlus } from '@/plugins/elementPlus'
 
+// 引入动态表单插件
+import VForm3 from '@/../lib/vform/designer.umd.js'
+import '../lib/vform/designer.style.css'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import {registerIcon} from '@/utils/el-icons'
+import SvgIcon from '@/components/svgIcon/index.vue'  //svg组件
+
 // 引入 form-create
-import { setupFormCreate } from '@/plugins/formCreate'
+// import { setupFormCreate } from '@/plugins/formCreate'
 
 // 引入全局样式
 import '@/styles/index.scss'
@@ -47,6 +55,8 @@ import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 // 创建实例
 const setupAll = async () => {
   const app = createApp(App)
+  registerIcon(app)
+  app.component('svg-icon', SvgIcon)
 
   await setupI18n(app)
 
@@ -56,7 +66,7 @@ const setupAll = async () => {
 
   setupElementPlus(app)
 
-  setupFormCreate(app)
+  // setupFormCreate(app)
 
   setupRouter(app)
 
@@ -69,6 +79,8 @@ const setupAll = async () => {
   }
 
   app.use(VueDOMPurifyHTML)
+  app.use(ElementPlus)
+  app.use(VForm3)  //同时注册了v-form-designer、v-form-render等组件
 
   app.mount('#app')
 }

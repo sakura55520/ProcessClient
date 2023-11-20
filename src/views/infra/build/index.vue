@@ -10,7 +10,6 @@
       </el-col>
       <!-- 表单设计器 -->
       <el-col>
-        <FcDesigner ref="designer" height="780px" />
       </el-col>
     </el-row>
   </ContentWrap>
@@ -31,7 +30,6 @@
 </template>
 <script lang="ts" setup>
 defineOptions({ name: 'InfraBuild' })
-import FcDesigner from '@form-create/designer'
 import { useClipboard } from '@vueuse/core'
 import { isString } from '@/utils/is'
 
@@ -39,12 +37,10 @@ import hljs from 'highlight.js' // 导入代码高亮文件
 import 'highlight.js/styles/github.css' // 导入代码高亮样式
 import xml from 'highlight.js/lib/languages/java'
 import json from 'highlight.js/lib/languages/json'
-import formCreate from '@form-create/element-ui'
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息
 
-const designer = ref() // 表单设计器
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formType = ref(-1) // 表单的类型：0 - 生成 JSON；1 - 生成 Options；2 - 生成组件
@@ -60,14 +56,13 @@ const openModel = (title: string) => {
 const showJson = () => {
   openModel('生成 JSON')
   formType.value = 0
-  formData.value = designer.value.getRule()
+
 }
 
 /** 生成 Options */
 const showOption = () => {
   openModel('生成 Options')
   formType.value = 1
-  formData.value = designer.value.getOption()
 }
 
 /** 生成组件 */
@@ -78,29 +73,12 @@ const showTemplate = () => {
 }
 
 const makeTemplate = () => {
-  const rule = designer.value.getRule()
-  const opt = designer.value.getOption()
+
   return `<template>
-    <form-create
-      v-model="fapi"
-      :rule="rule"
-      :option="option"
-      @submit="onSubmit"
-    ></form-create>
+    
   </template>
   <script setup lang=ts>
-    import formCreate from "@form-create/element-ui";
-    const faps = ref(null)
-    const rule = ref('')
-    const option = ref('')
-    const init = () => {
-      rule.value = formCreate.parseJson('${formCreate.toJson(rule).replaceAll('\\', '\\\\')}')
-      option.value = formCreate.parseJson('${JSON.stringify(opt)}')
-    }
-    const onSubmit = (formData) => {
-      //todo 提交表单
-    }
-    init()
+   
   <\/script>`
 }
 

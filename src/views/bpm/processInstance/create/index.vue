@@ -34,12 +34,7 @@
         </el-button>
       </div>
       <el-col :span="16" :offset="6" style="margin-top: 20px">
-        <form-create
-          :rule="detailForm.rule"
-          v-model:api="fApi"
-          :option="detailForm.option"
-          @submit="submitForm"
-        />
+ 
       </el-col>
     </el-card>
     <!-- 流程图预览 -->
@@ -51,7 +46,6 @@ import { DICT_TYPE } from '@/utils/dict'
 import * as DefinitionApi from '@/api/bpm/definition'
 import * as ProcessInstanceApi from '@/api/bpm/processInstance'
 import { setConfAndFields2 } from '@/utils/formCreate'
-import type { ApiAttrs } from '@form-create/element-ui/types/config'
 import ProcessInstanceBpmnViewer from '../detail/ProcessInstanceBpmnViewer.vue'
 
 defineOptions({ name: 'BpmProcessInstanceCreate' })
@@ -78,7 +72,6 @@ const getList = async () => {
 
 // ========== 表单相关 ==========
 const bpmnXML = ref(null) // BPMN 数据
-const fApi = ref<ApiAttrs>()
 const detailForm = ref({
   // 流程表单详情
   rule: [],
@@ -108,22 +101,7 @@ const handleSelect = async (row) => {
 
 /** 提交按钮 */
 const submitForm = async (formData) => {
-  if (!fApi.value || !selectProcessInstance.value) {
-    return
-  }
-  // 提交请求
-  fApi.value.btn.loading(true)
-  try {
-    await ProcessInstanceApi.createProcessInstance({
-      processDefinitionId: selectProcessInstance.value.id,
-      variables: formData
-    })
-    // 提示
-    message.success('发起流程成功')
-    router.go(-1)
-  } finally {
-    fApi.value.btn.loading(false)
-  }
+ 
 }
 
 /** 初始化 */

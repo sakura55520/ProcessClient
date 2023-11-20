@@ -1,4 +1,5 @@
 const include = [
+  '@/../lib/vform/designer.umd.js',
   'qs',
   'url',
   'vue',
