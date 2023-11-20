@@ -172,6 +172,21 @@
         {
           "name": "formType",
           "isAttr": true,
+          "type": "Number"
+        },
+        {
+          "name": "formId",
+          "isAttr": true,
+          "type": "Number"
+        },
+        {
+          "name": "formCustomCreatePath",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "formCustomViewPath",
+          "isAttr": true,
           "type": "String"
         },
         {
