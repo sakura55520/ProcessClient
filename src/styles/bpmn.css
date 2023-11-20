@@ -1,0 +1,22 @@
+.bpmn-icon-start-event-none {
+  color: #3b922c !important;
+}
+.bpmn-icon-intermediate-event-none {
+  color: #305bba !important;
+}
+.bpmn-icon-end-event-none {
+  color: #ef1d1d !important;
+}
+.bpmn-icon-gateway-none {
+  color: #eba34b !important;
+}
+.bpmn-icon-user-task {
+  color: #3b922c !important;
+}
+.bpmn-icon-subprocess-expanded {
+  color: #305bba !important;
+}
+.bpmn-icon-data-store,
+.bpmn-icon-data-object {
+  color: #eba34b !important;
+}

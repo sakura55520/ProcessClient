@@ -78,7 +78,7 @@
         <el-button
           type="primary"
           plain
-          v-hasPermi="['bpm:process-instance:query']"
+          v-hasPermi="['bpm:process-instance:create']"
           @click="handleCreate"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 发起流程
