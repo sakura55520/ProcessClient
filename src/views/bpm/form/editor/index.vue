@@ -1,7 +1,7 @@
 <template>
   <ContentWrap>
     <!-- 表单设计器 -->
-
+    <v-form-designer></v-form-designer>
   </ContentWrap>
 
   <!-- 表单保存的弹窗 -->
