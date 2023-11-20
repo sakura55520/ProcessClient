@@ -26,7 +26,7 @@
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button v-hasPermi="['bpm:form:create']" plain type="primary" @click="openForm">
+        <el-button v-hasPermi="['bpm:form:create']" plain type="primary" @click="openForm('新增')">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -57,7 +57,7 @@
             v-hasPermi="['bpm:form:update']"
             link
             type="primary"
-            @click="openForm(scope.row.id)"
+            @click="openForm('编辑',scope.row.id)"
           >
             编辑
           </el-button>
@@ -83,6 +83,9 @@
       @pagination="getList"
     />
   </ContentWrap>
+  
+  <!-- 表单新增/编辑弹窗 -->
+  <MFormDialog v-if="dialogVisible" :dialogVisible="dialogVisible" :handleMFormDialogClose="handleMFormDialogClose" :dialogState="dialogState" :formId="formId" :getList="getList"/>
 
   <!-- 表单详情的弹窗 -->
   <Dialog v-model="detailVisible" title="表单详情" width="800">
@@ -94,6 +97,7 @@ import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as FormApi from '@/api/bpm/form'
 import { setConfAndFields2 } from '@/utils/formCreate'
+import MFormDialog from './components/MFormDialog.vue';
 
 defineOptions({ name: 'BpmForm' })
 
@@ -111,6 +115,15 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 
+// 表单配置项数据
+const formId = ref()
+const dialogVisible = ref(false)
+const dialogState = ref('')
+const handleMFormDialogClose = () => {//改变弹窗
+  dialogVisible.value = false
+}
+
+// 方法
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
@@ -136,17 +149,10 @@ const resetQuery = () => {
 }
 
 /** 添加/修改操作 */
-const openForm = (id?: number) => {
-  const toRouter: { name: string; query?: { id: number } } = {
-    name: 'BpmFormEditor'
-  }
-  // 表单新建的时候id传的是event需要排除
-  if (typeof id === 'number') {
-    toRouter.query = {
-      id
-    }
-  }
-  push(toRouter)
+const openForm = (typeName:string, id?: number) => {
+  formId.value = id
+  dialogVisible.value = true
+  dialogState.value = typeName
 }
 
 /** 删除按钮操作 */

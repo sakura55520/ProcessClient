@@ -1,0 +1,147 @@
+<template>
+  <el-dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="95%" :before-close="handleClose">
+    <v-form-designer ref="designer"></v-form-designer>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="handleClose()">取 消</el-button>
+        <el-button v-if="props.dialogState !== '查看'" type="primary" @click="submitData"
+          >确 定</el-button
+        >
+      </span>
+    </template>
+
+    <el-dialog v-model="saveDialogVisible" title="保存表单" width="600">
+      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
+        <el-form-item label="表单名" prop="name">
+          <el-input v-model="formData.name" placeholder="请输入表单名" />
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-radio-group v-model="formData.status">
+            <el-radio
+              v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+              :key="dict.value"
+              :label="dict.value"
+            >
+              {{ dict.label }}
+            </el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="formData.remark" placeholder="请输入备注" type="textarea" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button :disabled="formLoading" type="primary" @click="saveForm">确 定</el-button>
+        <el-button @click="saveDialogVisible = false">取 消</el-button>
+      </template>
+    </el-dialog>
+  </el-dialog>
+</template>
+
+<script setup>
+import * as FormApi from '@/api/bpm/form'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { provide, inject } from 'vue'
+import * as Api from './temApi.js'
+const message = useMessage() // 消息
+const { t } = useI18n() // 国际化
+
+const { proxy } = getCurrentInstance()
+const props = defineProps({
+  dialogVisible: {
+    type: Boolean,
+    required: false,
+    default: false
+  },
+  dialogState: {
+    type: String,
+    require: false,
+    default: '新建'
+  },
+  formId: {
+    type: Number,
+    require: false,
+  },
+  getList: {
+    type: Function,
+    required: true
+  },
+  handleMFormDialogClose: {
+    type: Function,
+    required: false
+  },
+})
+
+
+const saveDialogVisible = ref(false)
+const formData = ref({})
+const formLoading = ref(false) // 表单的加载中：提交的按钮禁用
+
+const formRules = reactive({
+  name: [{ required: true, message: '表单名不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }]
+})
+
+const resetFormData = () => {
+  formData.value = {}
+}
+
+const saveForm = async () => {
+  // 校验表单
+  if (!proxy.$refs.formRef) return
+  const valid = await proxy.$refs.formRef.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    // console.log(proxy.$refs.designer,'proxy');
+    // const designer = proxy.$refs.designer
+    // console.log(designer.getFormJson(),'designer.getFormJson()');
+    // console.log(designer.getFieldWidgets(),'designer.getFieldWidgets()');
+    const data = {
+      ...formData.value,
+      conf:JSON.stringify(proxy.$refs.designer.getFormJson()), // 表单配置
+      fields: (proxy.$refs.designer.getFieldWidgets() || []).map(item=>JSON.stringify(item))// 表单字段
+    }
+    console.log(data,'data');
+    if (!data.id) {
+      await FormApi.createForm(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await FormApi.updateForm(data)
+      message.success(t('common.updateSuccess'))
+    }
+    props.getList()
+    saveDialogVisible.value = false
+    resetFormData()
+    handleClose()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+function submitData() {
+  saveDialogVisible.value = true
+}
+function handleClose () {
+  window.localStorage.removeItem('widget__list__backup')
+  props.handleMFormDialogClose()
+}
+
+onMounted(async () => {
+  // 场景一：新增表单
+  const id = props.formId
+  if (!id) {
+    return
+  }
+  // 场景二：修改表单
+  const res = await FormApi.getForm(id)
+  console.log(res,'res');
+  formData.value = res
+
+  proxy.$refs.designer.setFormJson(JSON.parse(res.conf))
+  console.log(proxy.$refs.designer,'proxy');
+})
+</script>
+
+<style lang="scss" scoped></style>
