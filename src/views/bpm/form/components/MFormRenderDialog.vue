@@ -1,6 +1,8 @@
 <template>
-  <el-dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="95%" :before-close="handleClose">
-    <v-form-render :form-json="formJson" :form-data="formData" :option-data="optionData" ref="render"/>
+  <el-dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="600px" :before-close="handleClose">
+    <div style="minHeight:500px">
+      <v-form-render :form-json="formJson" :form-data="formData" :option-data="optionData" ref="render"/>
+    </div>
     <template #footer>
       <span class="dialog-footer">
         <el-button @click="handleClose()">取 消</el-button>
