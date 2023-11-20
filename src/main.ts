@@ -22,6 +22,9 @@ import { setupFormCreate } from '@/plugins/formCreate'
 // 引入全局样式
 import '@/styles/index.scss'
 
+// 引入流程设计样式
+import '@/styles/bpmn.css'
+
 // 引入动画
 import '@/plugins/animate.css'
 

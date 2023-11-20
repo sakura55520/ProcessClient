@@ -12,6 +12,7 @@ import DefaultEmptyXML from './plugins/defaultEmpty'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/formatTime'
 import { isEmpty } from '@/utils/is'
+import CustomRendererProvider from '@/components/bpmnProcessDesigner/package/designer/plugins/renderer'
 
 defineOptions({ name: 'MyProcessViewer' })
 
@@ -62,7 +63,8 @@ const initBpmnModeler = () => {
   if (bpmnModeler) return
   bpmnModeler = new BpmnViewer({
     container: bpmnCanvas.value,
-    bpmnRenderer: {}
+    bpmnRenderer: {},
+    additionalModules: [CustomRendererProvider]
   })
 }
 
