@@ -68,12 +68,7 @@
       </template>
       <!-- 情况一：流程表单 -->
       <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="6" :span="16">
-        <form-create
-          ref="fApi"
-          v-model="detailForm.value"
-          :option="detailForm.option"
-          :rule="detailForm.rule"
-        />
+       
       </el-col>
       <!-- 情况二：业务表单 -->
       <div v-if="processInstance?.processDefinition?.formType === 20">
@@ -106,7 +101,6 @@
 <script lang="ts" setup>
 import { useUserStore } from '@/store/modules/user'
 import { setConfAndFields2 } from '@/utils/formCreate'
-import type { ApiAttrs } from '@form-create/element-ui/types/config'
 import * as DefinitionApi from '@/api/bpm/definition'
 import * as ProcessInstanceApi from '@/api/bpm/processInstance'
 import * as TaskApi from '@/api/bpm/task'
@@ -139,7 +133,6 @@ const auditRule = reactive({
   reason: [{ required: true, message: '审批建议不能为空', trigger: 'blur' }]
 })
 // ========== 申请信息 ==========
-const fApi = ref<ApiAttrs>() //
 const detailForm = ref({
   // 流程表单详情
   rule: [],
@@ -228,11 +221,7 @@ const getProcessInstance = async () => {
         processDefinition.formFields,
         data.formVariables
       )
-      nextTick().then(() => {
-        fApi.value?.fapi?.btn.show(false)
-        fApi.value?.fapi?.resetBtn.show(false)
-        fApi.value?.fapi?.disabled(true)
-      })
+  
     } else {
       BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath)
     }

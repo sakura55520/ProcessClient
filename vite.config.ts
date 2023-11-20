@@ -65,6 +65,9 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
       ]
     },
     build: {
+      commonjsOptions: {
+        include: /node_modules|lib/  //这里记得把lib目录加进来，否则生产打包会报错！！
+      },
       minify: 'terser',
       outDir: env.VITE_OUT_DIR || 'dist',
       sourcemap: env.VITE_SOURCEMAP === 'true' ? 'inline' : false,
