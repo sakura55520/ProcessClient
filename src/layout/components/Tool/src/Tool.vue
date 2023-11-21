@@ -4,31 +4,19 @@ import { useLocale } from '@/hooks/web/useLocale'
 import { propTypes } from '@/utils/propTypes'
 import { useDesign } from '@/hooks/web/useDesign'
 
-defineOptions({ name: 'LocaleDropdown' })
-
-const { getPrefixCls } = useDesign()
-
-const prefixCls = getPrefixCls('locale-dropdown')
-
 defineProps({
   color: propTypes.string.def('')
 })
 
 const localeStore = useLocaleStore()
+const router = useRouter()
 
 const langMap = computed(() => localeStore.getLocaleMap)
 
 const currentLang = computed(() => localeStore.getCurrentLocale)
 
-const setLang = (lang: LocaleType) => {
-  if (lang === unref(currentLang).lang) return
-  // 需要重新加载页面让整个语言多初始化
-  window.location.reload()
-  localeStore.setCurrentLocale({
-    lang
-  })
-  const { changeLocale } = useLocale()
-  changeLocale(lang)
+const push = (key: string) => {
+  router.push(key)
 }
 </script>
 
@@ -58,11 +46,11 @@ const setLang = (lang: LocaleType) => {
             系统配置
           </div>
           <div>
-            <div class="tool-value">过程管理建模</div>
-            <div class="tool-value">工厂建模</div>
-            <div class="tool-value">设备建模</div>
-            <div class="tool-value">备件建模</div>
-            <div class="tool-value">仓库建模</div>
+            <div class="tool-value" @click="push('/model/process')">过程管理建模</div>
+            <div class="tool-value" @click="push('/model/factory')">工厂建模</div>
+            <div class="tool-value" @click="push('/model/device')">设备建模</div>
+            <div class="tool-value" @click="push('/model/spare-part')">备件建模</div>
+            <div class="tool-value" @click="push('/model/warehouse')">仓库建模</div>
           </div>
         </div>
         <div class="tool-item">
@@ -71,13 +59,15 @@ const setLang = (lang: LocaleType) => {
             用户&角色
           </div>
           <div>
-            <div class="tool-value">用户管理</div>
-            <div class="tool-value">角色管理</div>
+            <div class="tool-value" @click="push('/system/user')">用户管理</div>
+            <div class="tool-value" @click="push('/system/role')">角色管理</div>
           </div>
         </div>
       </div>
     </template>
-    <el-icon><Setting /></el-icon>
+    <div :class="$attrs.class">
+      <el-icon :size="18"><Setting /></el-icon>
+    </div>
   </ElTooltip>
 </template>
 
@@ -93,7 +83,7 @@ const setLang = (lang: LocaleType) => {
     }
     .tool-value {
       font-size: 14px;
-      margin-left: 20px;
+      margin-left: 25px;
       margin-top: 5px;
       cursor: pointer;
     }
