@@ -1,5 +1,5 @@
 <template>
-  <el-dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="95%" :before-close="handleClose">
+  <el-dialog :fullscreen="true" :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="95%" :before-close="handleClose">
     <v-form-designer ref="designer"></v-form-designer>
     <template #footer>
       <span class="dialog-footer">
