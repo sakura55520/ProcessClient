@@ -25,6 +25,12 @@ export type ModelVO = {
   bpmnXml: string
 }
 
+export type ProcessTypeVO = {
+  id: number
+  parentId: number
+  name: string
+}
+
 export const getModelPage = async (params) => {
   return await request.get({ url: '/bpm/model/page', params })
 }
@@ -56,4 +62,16 @@ export const deleteModel = async (id: number) => {
 
 export const deployModel = async (id: number) => {
   return await request.post({ url: '/bpm/model/deploy?id=' + id })
+}
+
+export const getProcessTypeTree = async () => {
+  return await request.get({ url: '/bpm/model/processType' })
+}
+
+export const createProcessType = async (data: ProcessTypeVO) => {
+  return await request.post({ url: '/bpm/model/processType', data })
+}
+
+export const updateProcessType = async (data: ProcessTypeVO) => {
+  return await request.put({ url: '/bpm/model/processType', data })
 }

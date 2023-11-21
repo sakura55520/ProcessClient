@@ -1,208 +1,226 @@
 <template>
-  <ContentWrap>
-    <!-- 搜索工作栏 -->
-    <el-form
-      class="-mb-15px"
-      :model="queryParams"
-      ref="queryFormRef"
-      :inline="true"
-      label-width="68px"
-    >
-      <el-form-item label="流程标识" prop="key">
-        <el-input
-          v-model="queryParams.key"
-          placeholder="请输入流程标识"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="流程名称" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入流程名称"
-          clearable
-          @keyup.enter="handleQuery"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="流程分类" prop="category">
-        <el-select
-          v-model="queryParams.category"
-          placeholder="请选择流程分类"
-          clearable
-          class="!w-240px"
+  <el-row :gutter="20">
+    <!-- 左侧部门树 -->
+    <el-col :span="6" :xs="24">
+      <ContentWrap class="h-1/1">
+        <ProcessTree @node-click="handleDeptNodeClick" />
+      </ContentWrap>
+    </el-col>
+    <el-col :span="18" :xs="24">
+      <ContentWrap>
+        <!-- 搜索工作栏 -->
+        <el-form
+          class="-mb-15px"
+          :model="queryParams"
+          ref="queryFormRef"
+          :inline="true"
+          label-width="68px"
         >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_CATEGORY)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="openForm('create')"
-          v-hasPermi="['bpm:model:create']"
-        >
-          <Icon icon="ep:plus" class="mr-5px" /> 新建流程
-        </el-button>
-        <el-button type="success" plain @click="openImportForm" v-hasPermi="['bpm:model:import']">
-          <Icon icon="ep:upload" class="mr-5px" /> 导入流程
-        </el-button>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
-
-  <!-- 列表 -->
-  <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="流程标识" align="center" prop="key" width="200" />
-      <el-table-column label="流程名称" align="center" prop="name" width="200">
-        <template #default="scope">
-          <el-button type="primary" link @click="handleBpmnDetail(scope.row)">
-            <span>{{ scope.row.name }}</span>
-          </el-button>
-        </template>
-      </el-table-column>
-      <el-table-column label="流程分类" align="center" prop="category" width="100">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.BPM_MODEL_CATEGORY" :value="scope.row.category" />
-        </template>
-      </el-table-column>
-      <el-table-column label="表单信息" align="center" prop="formType" width="200">
-        <template #default="scope">
-          <el-button
-            v-if="scope.row.formType === 10"
-            type="primary"
-            link
-            @click="handleFormDetail(scope.row)"
-          >
-            <span>{{ scope.row.formName }}</span>
-          </el-button>
-          <el-button
-            v-else-if="scope.row.formType === 20"
-            type="primary"
-            link
-            @click="handleFormDetail(scope.row)"
-          >
-            <span>{{ scope.row.formCustomCreatePath }}</span>
-          </el-button>
-          <label v-else>暂无表单</label>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="创建时间"
-        align="center"
-        prop="createTime"
-        width="180"
-        :formatter="dateFormatter"
-      />
-      <el-table-column label="最新部署的流程定义" align="center">
-        <el-table-column
-          label="流程版本"
-          align="center"
-          prop="processDefinition.version"
-          width="100"
-        >
-          <template #default="scope">
-            <el-tag v-if="scope.row.processDefinition">
-              v{{ scope.row.processDefinition.version }}
-            </el-tag>
-            <el-tag v-else type="warning">未部署</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column
-          label="激活状态"
-          align="center"
-          prop="processDefinition.version"
-          width="85"
-        >
-          <template #default="scope">
-            <el-switch
-              v-if="scope.row.processDefinition"
-              v-model="scope.row.processDefinition.suspensionState"
-              :active-value="1"
-              :inactive-value="2"
-              @change="handleChangeState(scope.row)"
+          <el-form-item label="流程标识" prop="key">
+            <el-input
+              v-model="queryParams.key"
+              placeholder="请输入流程标识"
+              clearable
+              @keyup.enter="handleQuery"
+              class="!w-240px"
             />
-          </template>
-        </el-table-column>
-        <el-table-column label="部署时间" align="center" prop="deploymentTime" width="180">
-          <template #default="scope">
-            <span v-if="scope.row.processDefinition">
-              {{ formatDate(scope.row.processDefinition.deploymentTime) }}
-            </span>
-          </template>
-        </el-table-column>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="240" fixed="right">
-        <template #default="scope">
-          <el-button
-            link
-            type="primary"
-            @click="openForm('update', scope.row.id)"
-            v-hasPermi="['bpm:model:update']"
-          >
-            修改流程
-          </el-button>
-          <el-button
-            link
-            type="primary"
-            @click="handleDesign(scope.row)"
-            v-hasPermi="['bpm:model:update']"
-          >
-            设计流程
-          </el-button>
-          <el-button
-            link
-            type="primary"
-            @click="handleAssignRule(scope.row)"
-            v-hasPermi="['bpm:task-assign-rule:query']"
-          >
-            分配规则
-          </el-button>
-          <el-button
-            link
-            type="primary"
-            @click="handleDeploy(scope.row)"
-            v-hasPermi="['bpm:model:deploy']"
-          >
-            发布流程
-          </el-button>
-          <el-button
-            link
-            type="primary"
-            v-hasPermi="['bpm:process-definition:query']"
-            @click="handleDefinitionList(scope.row)"
-          >
-            流程定义
-          </el-button>
-          <el-button
-            link
-            type="danger"
-            @click="handleDelete(scope.row.id)"
-            v-hasPermi="['bpm:model:delete']"
-          >
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <!-- 分页 -->
-    <Pagination
-      :total="total"
-      v-model:page="queryParams.pageNo"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
-  </ContentWrap>
+          </el-form-item>
+          <el-form-item label="流程名称" prop="name">
+            <el-input
+              v-model="queryParams.name"
+              placeholder="请输入流程名称"
+              clearable
+              @keyup.enter="handleQuery"
+              class="!w-240px"
+            />
+          </el-form-item>
+          <el-form-item label="流程分类" prop="category">
+            <el-select
+              v-model="queryParams.category"
+              placeholder="请选择流程分类"
+              clearable
+              class="!w-240px"
+            >
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_CATEGORY)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item>
+            <el-button @click="handleQuery"
+              ><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button
+            >
+            <el-button @click="resetQuery"
+              ><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button
+            >
+            <el-button
+              type="primary"
+              plain
+              @click="openForm('create')"
+              v-hasPermi="['bpm:model:create']"
+            >
+              <Icon icon="ep:plus" class="mr-5px" /> 新建流程
+            </el-button>
+            <el-button
+              type="success"
+              plain
+              @click="openImportForm"
+              v-hasPermi="['bpm:model:import']"
+            >
+              <Icon icon="ep:upload" class="mr-5px" /> 导入流程
+            </el-button>
+          </el-form-item>
+        </el-form>
+      </ContentWrap>
 
+      <!-- 列表 -->
+      <ContentWrap>
+        <el-table v-loading="loading" :data="list">
+          <el-table-column label="流程标识" align="center" prop="key" width="200" />
+          <el-table-column label="流程名称" align="center" prop="name" width="200">
+            <template #default="scope">
+              <el-button type="primary" link @click="handleBpmnDetail(scope.row)">
+                <span>{{ scope.row.name }}</span>
+              </el-button>
+            </template>
+          </el-table-column>
+          <el-table-column label="流程分类" align="center" prop="category" width="100">
+            <template #default="scope">
+              <dict-tag :type="DICT_TYPE.BPM_MODEL_CATEGORY" :value="scope.row.category" />
+            </template>
+          </el-table-column>
+          <el-table-column label="表单信息" align="center" prop="formType" width="200">
+            <template #default="scope">
+              <el-button
+                v-if="scope.row.formType === 10"
+                type="primary"
+                link
+                @click="handleFormDetail(scope.row)"
+              >
+                <span>{{ scope.row.formName }}</span>
+              </el-button>
+              <el-button
+                v-else-if="scope.row.formType === 20"
+                type="primary"
+                link
+                @click="handleFormDetail(scope.row)"
+              >
+                <span>{{ scope.row.formCustomCreatePath }}</span>
+              </el-button>
+              <label v-else>暂无表单</label>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="创建时间"
+            align="center"
+            prop="createTime"
+            width="180"
+            :formatter="dateFormatter"
+          />
+          <el-table-column label="最新部署的流程定义" align="center">
+            <el-table-column
+              label="流程版本"
+              align="center"
+              prop="processDefinition.version"
+              width="100"
+            >
+              <template #default="scope">
+                <el-tag v-if="scope.row.processDefinition">
+                  v{{ scope.row.processDefinition.version }}
+                </el-tag>
+                <el-tag v-else type="warning">未部署</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column
+              label="激活状态"
+              align="center"
+              prop="processDefinition.version"
+              width="85"
+            >
+              <template #default="scope">
+                <el-switch
+                  v-if="scope.row.processDefinition"
+                  v-model="scope.row.processDefinition.suspensionState"
+                  :active-value="1"
+                  :inactive-value="2"
+                  @change="handleChangeState(scope.row)"
+                />
+              </template>
+            </el-table-column>
+            <el-table-column label="部署时间" align="center" prop="deploymentTime" width="180">
+              <template #default="scope">
+                <span v-if="scope.row.processDefinition">
+                  {{ formatDate(scope.row.processDefinition.deploymentTime) }}
+                </span>
+              </template>
+            </el-table-column>
+          </el-table-column>
+          <el-table-column label="操作" align="center" width="240" fixed="right">
+            <template #default="scope">
+              <el-button
+                link
+                type="primary"
+                @click="openForm('update', scope.row.id)"
+                v-hasPermi="['bpm:model:update']"
+              >
+                修改流程
+              </el-button>
+              <el-button
+                link
+                type="primary"
+                @click="handleDesign(scope.row)"
+                v-hasPermi="['bpm:model:update']"
+              >
+                设计流程
+              </el-button>
+              <el-button
+                link
+                type="primary"
+                @click="handleAssignRule(scope.row)"
+                v-hasPermi="['bpm:task-assign-rule:query']"
+              >
+                分配规则
+              </el-button>
+              <el-button
+                link
+                type="primary"
+                @click="handleDeploy(scope.row)"
+                v-hasPermi="['bpm:model:deploy']"
+              >
+                发布流程
+              </el-button>
+              <el-button
+                link
+                type="primary"
+                v-hasPermi="['bpm:process-definition:query']"
+                @click="handleDefinitionList(scope.row)"
+              >
+                流程定义
+              </el-button>
+              <el-button
+                link
+                type="danger"
+                @click="handleDelete(scope.row.id)"
+                v-hasPermi="['bpm:model:delete']"
+              >
+                删除
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <!-- 分页 -->
+        <Pagination
+          :total="total"
+          v-model:page="queryParams.pageNo"
+          v-model:limit="queryParams.pageSize"
+          @pagination="getList"
+        />
+      </ContentWrap>
+    </el-col>
+  </el-row>
   <!-- 表单弹窗：添加/修改流程 -->
   <ModelForm ref="formRef" @success="getList" />
 
@@ -210,8 +228,7 @@
   <ModelImportForm ref="importFormRef" @success="getList" />
 
   <!-- 弹窗：表单详情 -->
-  <Dialog title="表单详情" v-model="formDetailVisible" width="800">
-  </Dialog>
+  <Dialog title="表单详情" v-model="formDetailVisible" width="800" />
 
   <!-- 弹窗：流程模型图的预览 -->
   <Dialog title="流程图" v-model="bpmnDetailVisible" width="800">
@@ -233,6 +250,7 @@ import * as ModelApi from '@/api/bpm/model'
 import * as FormApi from '@/api/bpm/form'
 import ModelForm from './ModelForm.vue'
 import ModelImportForm from '@/views/bpm/model/ModelImportForm.vue'
+import ProcessTree from './ProcessTree.vue'
 
 defineOptions({ name: 'BpmModel' })
 
@@ -274,6 +292,11 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value.resetFields()
   handleQuery()
+}
+
+/** 处理部门被点击 */
+const handleDeptNodeClick = async (row) => {
+  console.log(1)
 }
 
 /** 添加/修改操作 */
