@@ -620,26 +620,6 @@
           "name": "sort",
           "type": "Integer",
           "isAttr": true
-        },
-        {
-          "name": "pmsFormType",
-          "isAttr": true,
-          "type": "Number"
-        },
-        {
-          "name": "pmsFormId",
-          "isAttr": true,
-          "type": "Number"
-        },
-        {
-          "name": "pmsFormCustomCreatePath",
-          "isAttr": true,
-          "type": "String"
-        },
-        {
-          "name": "pmsFormCustomViewPath",
-          "isAttr": true,
-          "type": "String"
         }
       ]
     },
@@ -1181,6 +1161,26 @@
           "name": "extensionElements",
           "type": "bpmn:ExtensionElements",
           "isMany": true
+        },
+        {
+          "name": "pmsFormType",
+          "isAttr": true,
+          "type": "Number"
+        },
+        {
+          "name": "pmsFormId",
+          "isAttr": true,
+          "type": "Number"
+        },
+        {
+          "name": "pmsFormCustomCreatePath",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "pmsFormCustomViewPath",
+          "isAttr": true,
+          "type": "String"
         }
       ]
     },

@@ -88,12 +88,12 @@ const resetFormList = () => {
   fetchFormList()
   bpmnELement.value = bpmnInstances().bpmnElement
 
-  const obj = bpmnELement.value.businessObject
+  const obj = bpmnELement.value.businessObject?.$attrs
 
-  obj.formType && (formType.value = Number(obj.formType))
-  obj.formId && (formId.value = Number(obj.formId))
-  formCustomCreatePath.value = obj.formCustomCreatePath
-  formCustomViewPath.value = obj.formCustomViewPath
+  obj?.pmsFormType && (formType.value = Number(obj.pmsFormType))
+  obj?.pmsFormId && (formId.value = Number(obj.pmsFormId))
+  formCustomCreatePath.value = obj?.pmsFormCustomCreatePath
+  formCustomViewPath.value = obj?.pmsFormCustomViewPath
 }
 const updateElement = (key, value) => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnELement.value), {
