@@ -2,7 +2,7 @@
   <div class="panel-tab__content">
     <el-form label-width="90px">
       <el-form-item label="表单类型">
-        <el-radio-group v-model="formType" @change="updateElement('formType', $event)">
+        <el-radio-group v-model="formType" @change="updateElement('pmsFormType', $event)">
           <el-radio
             v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_FORM_TYPE)"
             :key="dict.value"
@@ -17,7 +17,7 @@
           v-model="formId"
           clearable
           style="width: 100%"
-          @change="updateElement('formId', $event)"
+          @change="updateElement('pmsFormId', $event)"
         >
           <el-option v-for="form in formList" :key="form.id" :label="form.name" :value="form.id" />
         </el-select>
@@ -27,7 +27,7 @@
           v-model="formCustomCreatePath"
           placeholder="请输入表单提交路由"
           style="width: 330px"
-          @change="updateElement('formCustomCreatePath', $event)"
+          @change="updateElement('pmsFormCustomCreatePath', $event)"
         />
         <el-tooltip
           class="item"
@@ -43,7 +43,7 @@
           v-model="formCustomViewPath"
           placeholder="请输入表单查看路由"
           style="width: 330px"
-          @change="updateElement('formCustomViewPath', $event)"
+          @change="updateElement('pmsFormCustomViewPath', $event)"
         />
         <el-tooltip
           class="item"
