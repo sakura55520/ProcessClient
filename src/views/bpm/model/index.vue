@@ -1,12 +1,12 @@
 <template>
   <el-row :gutter="20">
     <!-- 左侧部门树 -->
-    <el-col :span="6" :xs="24">
+    <el-col :span="5" :xs="24">
       <ContentWrap class="h-1/1">
         <ProcessTree @node-click="handleDeptNodeClick" />
       </ContentWrap>
     </el-col>
-    <el-col :span="18" :xs="24">
+    <el-col :span="19" :xs="24">
       <ContentWrap>
         <!-- 搜索工作栏 -->
         <el-form
@@ -87,9 +87,20 @@
               </el-button>
             </template>
           </el-table-column>
-          <el-table-column label="流程分类" align="center" prop="category" width="100">
+          <el-table-column label="流程分类" align="center" prop="category" width="130">
             <template #default="scope">
               <dict-tag :type="DICT_TYPE.BPM_MODEL_CATEGORY" :value="scope.row.category" />
+            </template>
+          </el-table-column>
+          <el-table-column label="设备" align="center" prop="device" width="170">
+            <template #default="scope">
+              <div class="tag-list">
+                <el-tag
+                  v-for="{ name } in [{ name: 'A01' }, { name: 'A02' }, { name: 'A03' }]"
+                  :key="name"
+                  >{{ name }}</el-tag
+                >
+              </div>
             </template>
           </el-table-column>
           <el-table-column label="表单信息" align="center" prop="formType" width="200">
@@ -422,3 +433,9 @@ onMounted(() => {
   getList()
 })
 </script>
+<style lang="scss" scoped>
+.tag-list {
+  display: flex;
+  gap: 5px;
+}
+</style>
