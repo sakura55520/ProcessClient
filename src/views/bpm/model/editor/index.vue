@@ -1,27 +1,35 @@
 <template>
-  <ContentWrap>
-    <!-- 流程设计器，负责绘制流程等 -->
-    <MyProcessDesigner
-      key="designer"
-      v-if="xmlString !== undefined"
-      v-model="xmlString"
-      :value="xmlString"
-      v-bind="controlForm"
-      keyboard
-      ref="processDesigner"
-      @init-finished="initModeler"
-      :additionalModel="controlForm.additionalModel"
-      @save="save"
-    />
-    <!-- 流程属性器，负责编辑每个流程节点的属性 -->
-    <MyProcessPenal
-      key="penal"
-      :bpmnModeler="modeler as any"
-      :prefix="controlForm.prefix"
-      class="process-panel"
-      :model="model"
-    />
-  </ContentWrap>
+  <el-row :gutter="20">
+    <el-col :span="18" :xs="24">
+      <ContentWrap>
+        <!-- 流程设计器，负责绘制流程等 -->
+        <MyProcessDesigner
+          key="designer"
+          v-if="xmlString !== undefined"
+          v-model="xmlString"
+          :value="xmlString"
+          v-bind="controlForm"
+          keyboard
+          ref="processDesigner"
+          @init-finished="initModeler"
+          :additionalModel="controlForm.additionalModel"
+          @save="save"
+        />
+      </ContentWrap>
+    </el-col>
+    <el-col :span="6" :xs="24">
+      <ContentWrap class="h-1/1">
+        <!-- 流程属性器，负责编辑每个流程节点的属性 -->
+        <MyProcessPenal
+          key="penal"
+          :bpmnModeler="modeler"
+          :prefix="controlForm.prefix"
+          class="process-panel"
+          :model="model"
+        />
+      </ContentWrap>
+    </el-col>
+  </el-row>
 </template>
 
 <script lang="ts" setup>
@@ -100,8 +108,9 @@ onMounted(async () => {
 </script>
 <style lang="scss">
 .process-panel__container {
-  position: absolute;
-  top: 90px;
-  right: 60px;
+  // position: absolute;
+  // top: 90px;
+  // left: 60px;
+  // z-index: 999;
 }
 </style>
