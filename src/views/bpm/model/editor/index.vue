@@ -1,17 +1,5 @@
 <template>
   <el-row :gutter="20">
-    <el-col :span="6" :xs="24">
-      <ContentWrap class="h-1/1">
-        <!-- 流程属性器，负责编辑每个流程节点的属性 -->
-        <MyProcessPenal
-          key="penal"
-          :bpmnModeler="modeler"
-          :prefix="controlForm.prefix"
-          class="process-panel"
-          :model="model"
-        />
-      </ContentWrap>
-    </el-col>
     <el-col :span="18" :xs="24">
       <ContentWrap>
         <!-- 流程设计器，负责绘制流程等 -->
@@ -26,6 +14,18 @@
           @init-finished="initModeler"
           :additionalModel="controlForm.additionalModel"
           @save="save"
+        />
+      </ContentWrap>
+    </el-col>
+    <el-col :span="6" :xs="24">
+      <ContentWrap class="h-1/1">
+        <!-- 流程属性器，负责编辑每个流程节点的属性 -->
+        <MyProcessPenal
+          key="penal"
+          :bpmnModeler="modeler"
+          :prefix="controlForm.prefix"
+          class="process-panel"
+          :model="model"
         />
       </ContentWrap>
     </el-col>
