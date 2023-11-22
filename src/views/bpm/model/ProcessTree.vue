@@ -24,7 +24,7 @@
       <template #default="{ node, data }">
         <span class="custom-tree-node">
           <span>{{ node.label }}</span>
-          <span>
+          <span class="node-btn">
             <el-button type="primary" link @click="openForm('create', null, data.id)">
               <Icon icon="ep:plus" />
             </el-button>
@@ -111,5 +111,13 @@ onMounted(async () => {
   justify-content: space-between;
   font-size: 14px;
   padding-right: 8px;
+  .node-btn {
+    display: none;
+  }
+}
+.custom-tree-node:hover {
+  .node-btn {
+    display: block;
+  }
 }
 </style>
