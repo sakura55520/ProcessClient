@@ -1,6 +1,6 @@
 <template>
   <el-row :gutter="20">
-    <el-col :span="18" :xs="24">
+    <el-col :span="16" :xs="24">
       <ContentWrap>
         <!-- 流程设计器，负责绘制流程等 -->
         <MyProcessDesigner
@@ -17,7 +17,7 @@
         />
       </ContentWrap>
     </el-col>
-    <el-col :span="6" :xs="24">
+    <el-col :span="8" :xs="24">
       <ContentWrap class="h-1/1">
         <!-- 流程属性器，负责编辑每个流程节点的属性 -->
         <MyProcessPenal
@@ -41,6 +41,7 @@ import CustomPaletteProvider from '@/components/bpmnProcessDesigner/package/desi
 // 自定义画布
 import CustomRendererProvider from '@/components/bpmnProcessDesigner/package/designer/plugins/renderer'
 import * as ModelApi from '@/api/bpm/model'
+import * as FormApi from '@/api/bpm/form'
 
 defineOptions({ name: 'BpmModelEditor' })
 
@@ -60,6 +61,14 @@ const controlForm = ref({
 })
 const model = ref<ModelApi.ModelVO>() // 流程模型的信息
 
+const formConf = ref<any>({})
+const formWidgetList = ref<any>([])
+const formPermissionMap = ref<any>({})
+
+provide('formConf', formConf)
+provide('formWidgetList', formWidgetList)
+provide('formPermissionMap', formPermissionMap)
+
 /** 初始化 modeler */
 const initModeler = (item) => {
   setTimeout(() => {
@@ -68,10 +77,10 @@ const initModeler = (item) => {
 }
 
 /** 添加/修改模型 */
-const save = async (bpmnXml) => {
+const save = async (params) => {
   const data = {
     ...model.value,
-    bpmnXml: bpmnXml // bpmnXml 只是初始化流程图，后续修改无法通过它获得
+    ...params
   } as unknown as ModelApi.ModelVO
   // 提交
   if (data.id) {
@@ -104,6 +113,16 @@ onMounted(async () => {
     ...data,
     bpmnXml: undefined // 清空 bpmnXml 属性
   }
+
+  const formId = query.formId as unknown as number
+  if (!formId) {
+    message.error('缺少表单')
+    return
+  }
+  const resForm = await FormApi.getForm(formId)
+  const formConfJSON = JSON.parse(resForm.conf)
+  formConf.value = formConfJSON
+  formWidgetList.value = formConfJSON.widgetList
 })
 </script>
 <style lang="scss">

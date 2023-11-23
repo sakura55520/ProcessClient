@@ -22,7 +22,7 @@
         <template #title><Icon icon="ep:promotion" />流转条件</template>
         <flow-condition :business-object="elementBusinessObject" :type="elementType" />
       </el-collapse-item>
-      <el-collapse-item name="condition" v-if="formVisible" key="form">
+      <el-collapse-item name="form" v-if="formVisible" key="form">
         <template #title><Icon icon="ep:list" />表单</template>
         <element-node-form :id="elementId" :type="elementType" />
       </el-collapse-item>
@@ -97,7 +97,7 @@ const props = defineProps({
   model: Object // 流程模型的数据
 })
 
-const activeTab = ref('base')
+const activeTab = ref(['base', 'form'])
 const elementId = ref('')
 const elementType = ref('')
 const elementBusinessObject = ref<any>({}) // 元素 businessObject 镜像，提供给需要做判断的组件使用
@@ -202,7 +202,7 @@ onBeforeUnmount(() => {
 watch(
   () => elementId.value,
   () => {
-    activeTab.value = 'base'
+    activeTab.value = ['base', 'form']
   }
 )
 </script>

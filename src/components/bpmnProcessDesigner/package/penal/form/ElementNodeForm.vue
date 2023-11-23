@@ -1,66 +1,49 @@
 <template>
   <div class="panel-tab__content">
     <el-form label-width="90px">
-      <el-form-item label="表单类型">
-        <el-radio-group v-model="formType" @change="updateElement('pmsFormType', $event)">
-          <el-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_FORM_TYPE)"
-            :key="dict.value"
-            :label="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="formType === 10" label="流程表单">
-        <el-select
-          v-model="formId"
-          clearable
-          style="width: 100%"
-          @change="updateElement('pmsFormId', $event)"
-        >
-          <el-option v-for="form in formList" :key="form.id" :label="form.name" :value="form.id" />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-if="formType === 20" label="提交路由">
-        <el-input
-          v-model="formCustomCreatePath"
-          placeholder="请输入表单提交路由"
-          style="width: 330px"
-          @change="updateElement('pmsFormCustomCreatePath', $event)"
-        />
-        <el-tooltip
-          class="item"
-          content="自定义表单的提交路径，使用 Vue 的路由地址，例如说：bpm/oa/leave/create"
-          effect="light"
-          placement="top"
-        >
-          <i class="el-icon-question" style="padding-left: 5px"></i>
-        </el-tooltip>
-      </el-form-item>
-      <el-form-item v-if="formType === 20" label="查看路由">
-        <el-input
-          v-model="formCustomViewPath"
-          placeholder="请输入表单查看路由"
-          style="width: 330px"
-          @change="updateElement('pmsFormCustomViewPath', $event)"
-        />
-        <el-tooltip
-          class="item"
-          content="自定义表单的查看路径，使用 Vue 的路由地址，例如说：bpm/oa/leave/view"
-          effect="light"
-          placement="top"
-        >
-          <i class="el-icon-question" style="padding-left: 5px"></i>
-        </el-tooltip>
-      </el-form-item>
+      <el-table :data="formPermissionList" border style="width: 100%" size="small">
+        <el-table-column prop="name" label="表单字段" />
+        <el-table-column prop="readable">
+          <template #header>
+            <div class="table-btn">
+              <el-checkbox
+                v-model="readableAll"
+                @change="setReadableAll"
+                :indeterminate="readableIndeterminate"
+              /><div>可读</div>
+            </div>
+          </template>
+          <template #default="scope">
+            <el-checkbox
+              v-model="scope.row.readable"
+              @change="permissionChange('readable', scope.$index, $event)"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column prop="editable">
+          <template #header>
+            <div class="table-btn">
+              <el-checkbox
+                v-model="editableAll"
+                @change="setEditableAll"
+                :indeterminate="editableIndeterminate"
+              /><div>编辑</div>
+            </div>
+          </template>
+          <template #default="scope">
+            <el-checkbox
+              v-model="scope.row.editable"
+              @change="permissionChange('editable', scope.$index, $event)"
+            />
+          </template>
+        </el-table-column>
+      </el-table>
     </el-form>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as FormApi from '@/api/bpm/form'
+import { cloneDeep, isEmpty } from 'lodash-es'
 
 defineOptions({ name: 'ElementForm' })
 
@@ -69,47 +52,132 @@ const props = defineProps({
   type: String
 })
 
-const formList = ref<any[]>([]) // 流程表单的下拉框的数据
-
-const formType = ref(10)
-const formId = ref<any>('')
-const formCustomCreatePath = ref('')
-const formCustomViewPath = ref('')
-
 const bpmnELement = ref()
+
+const formConf: any = inject('formConf')
+const formWidgetList: any = inject('formWidgetList')
+const formPermissionMap: any = inject('formPermissionMap')
+
+const formPermissionList = ref<any>([])
+const readableAll = ref(false)
+const readableIndeterminate = ref(false)
+const editableAll = ref(false)
+const editableIndeterminate = ref(false)
+
+const permissionChange = (type, index, value) => {
+  formPermissionList.value[index][type] = value
+  formPermissionList.value = [...formPermissionList.value]
+}
+
+const setReadableAll = (value) => {
+  formPermissionList.value = formPermissionList.value?.map((item: any) => ({
+    ...item,
+    readable: value
+  }))
+}
+
+const setEditableAll = (value) => {
+  formPermissionList.value = formPermissionList.value?.map((item: any) => ({
+    ...item,
+    editable: value
+  }))
+}
 
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
-const fetchFormList = async () => {
-  formList.value = await FormApi.getSimpleFormList()
-}
-
 const resetFormList = () => {
-  fetchFormList()
   bpmnELement.value = bpmnInstances().bpmnElement
 
-  const obj = bpmnELement.value.businessObject?.$attrs
-
-  obj?.pmsFormType && (formType.value = Number(obj.pmsFormType))
-  obj?.pmsFormId && (formId.value = Number(obj.pmsFormId))
-  formCustomCreatePath.value = obj?.pmsFormCustomCreatePath
-  formCustomViewPath.value = obj?.pmsFormCustomViewPath
+  const widgetList =
+    formPermissionMap.value[bpmnELement.value.businessObject.id]?.widgetList || formWidgetList.value
+  const list = []
+  getFormPermissionList(widgetList, list)
+  formPermissionList.value = list
 }
-const updateElement = (key, value) => {
-  bpmnInstances().modeling.updateProperties(toRaw(bpmnELement.value), {
-    [key]: value
+
+const updateOptionsAuthority = (widgetList, permissionList) => {
+  widgetList.forEach((item) => {
+    // 目标层
+    permissionList.forEach((ele) => {
+      if (ele.id === item.id && item.options) {
+        item.options.disabled = !ele.editable
+        item.options.hidden = !ele.readable
+      }
+    })
+    // 表格容器层
+    if (!isEmpty(item.rows)) {
+      item.rows.forEach((v) => {
+        updateOptionsAuthority(v.cols, permissionList)
+      })
+    }
+    // 栅格容器层
+    if (!isEmpty(item.cols)) {
+      updateOptionsAuthority(item.cols, permissionList)
+    }
+    // 容器子组件层
+    if (!isEmpty(item.widgetList)) {
+      updateOptionsAuthority(item.widgetList, permissionList)
+    }
+  })
+}
+
+const getFormPermissionList = (list, result) => {
+  list.forEach((item) => {
+    if (item.options) {
+      result.push({
+        id: item.id,
+        name: item.options.label || item.options.name,
+        readable: !item.options.hidden,
+        editable: !item.options.disabled
+      })
+    }
+    // 表格容器层
+    if (!isEmpty(item.rows)) {
+      item.rows.forEach((v) => {
+        getFormPermissionList(v.cols, result)
+      })
+    }
+    // 栅格容器层
+    if (!isEmpty(item.cols)) {
+      getFormPermissionList(item.cols, result)
+    }
+    // 容器子组件层
+    if (!isEmpty(item.widgetList)) {
+      getFormPermissionList(item.widgetList, result)
+    }
   })
 }
 
 watch(
   () => props.id,
   (val) => {
-    val &&
-      val.length &&
-      nextTick(() => {
-        resetFormList()
-      })
+    val && val.length && resetFormList()
+  },
+  { immediate: true }
+)
+
+watch(
+  formPermissionList,
+  (val) => {
+    readableAll.value = val?.every((item: any) => item.readable)
+    editableAll.value = val?.every((item: any) => item.editable)
+    readableIndeterminate.value = !readableAll.value && val?.some((item: any) => item.readable)
+    editableIndeterminate.value = !editableAll.value && val?.some((item: any) => item.editable)
+
+    const widgetList = cloneDeep(formWidgetList.value)
+    updateOptionsAuthority(widgetList, formPermissionList.value)
+    formPermissionMap.value[bpmnELement.value.businessObject.id] = {
+      ...formConf.value,
+      widgetList
+    }
   },
   { immediate: true }
 )
 </script>
+<style lang="scss" scoped>
+.table-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+</style>

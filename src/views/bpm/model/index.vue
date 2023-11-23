@@ -359,7 +359,8 @@ const handleDesign = (row) => {
   push({
     name: 'BpmModelEditor',
     query: {
-      modelId: row.id
+      modelId: row.id,
+      formId: row.formId
     }
   })
 }
