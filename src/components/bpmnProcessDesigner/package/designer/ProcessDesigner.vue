@@ -249,6 +249,9 @@ defineOptions({ name: 'MyProcessDesigner' })
 
 const bpmnCanvas = ref()
 const refFile = ref()
+
+const formPermissionMap: any = inject('formPermissionMap')
+
 const emit = defineEmits([
   'destroy',
   'init-finished',
@@ -666,10 +669,7 @@ const previewProcessJson = () => {
 }
 /* ------------------------------------------------  methods ------------------------------------------------------ */
 const processSave = async () => {
-  console.log(bpmnModeler, 'bpmnModelerbpmnModelerbpmnModelerbpmnModeler')
   const { err, xml } = await bpmnModeler.saveXML()
-  console.log(err, 'errerrerrerrerr')
-  console.log(xml, 'xmlxmlxmlxmlxml')
   // 读取异常时抛出异常
   if (err) {
     // this.$modal.msgError('保存模型失败，请重试！')
@@ -677,7 +677,7 @@ const processSave = async () => {
     return
   }
   // 触发 save 事件
-  emit('save', xml)
+  emit('save', { formPermission: JSON.stringify(toRaw(formPermissionMap.value)), bpmnXml: xml })
 }
 /** 高亮显示 */
 // const highlightedCode = (previewType, previewResult) => {
