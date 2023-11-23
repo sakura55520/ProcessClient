@@ -113,6 +113,7 @@ onMounted(async () => {
     ...data,
     bpmnXml: undefined // 清空 bpmnXml 属性
   }
+  data.formPermission && (formPermissionMap.value = JSON.parse(data.formPermission))
 
   const formId = query.formId as unknown as number
   if (!formId) {
