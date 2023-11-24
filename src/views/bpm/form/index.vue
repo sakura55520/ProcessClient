@@ -57,7 +57,7 @@
             v-hasPermi="['bpm:form:update']"
             link
             type="primary"
-            @click="openForm('编辑',scope.row.id)"
+            @click="openForm('编辑', scope.row.id)"
           >
             编辑
           </el-button>
@@ -83,12 +83,26 @@
       @pagination="getList"
     />
   </ContentWrap>
-  
+
   <!-- 表单新增/编辑弹窗 -->
-  <MFormDesignerDialog v-if="designerDialogVisible" :dialogVisible="designerDialogVisible" :dialogClose="designerDialogClose" :dialogState="dialogState" :formId="formId" :getList="getList"/>
+  <MFormDesignerDialog
+    v-if="designerDialogVisible"
+    :dialogVisible="designerDialogVisible"
+    :dialogClose="designerDialogClose"
+    :dialogState="dialogState"
+    :formId="formId"
+    :getList="getList"
+  />
 
   <!-- 表单详情的弹窗 -->
-  <MFormRenderDialog v-if="renderDialogVisible" :dialogVisible="renderDialogVisible" :dialogClose="renderDialogClose" :dialogState="dialogState" :formId="formId" :getList="getList"/>
+  <MFormRenderDialog
+    v-if="renderDialogVisible"
+    :dialogVisible="renderDialogVisible"
+    :dialogClose="renderDialogClose"
+    :dialogState="dialogState"
+    :formId="formId"
+    :getList="getList"
+  />
 </template>
 
 <script lang="ts" setup>
@@ -98,7 +112,6 @@ import * as FormApi from '@/api/bpm/form'
 import { setConfAndFields2 } from '@/utils/formCreate'
 import MFormDesignerDialog from './components/MFormDesignerDialog.vue'
 import MFormRenderDialog from './components/MFormRenderDialog.vue'
-
 
 defineOptions({ name: 'BpmForm' })
 
@@ -121,10 +134,12 @@ const formId = ref()
 const designerDialogVisible = ref(false)
 const renderDialogVisible = ref(false)
 const dialogState = ref('')
-const designerDialogClose = () => {//改变弹窗
+const designerDialogClose = () => {
+  //改变弹窗
   designerDialogVisible.value = false
 }
-const renderDialogClose = () => {//改变弹窗
+const renderDialogClose = () => {
+  //改变弹窗
   renderDialogVisible.value = false
 }
 
@@ -154,20 +169,19 @@ const resetQuery = () => {
 }
 
 /** 新增/编辑/详情操作 */
-const openForm = (typeName:string, id?: number) => {
-  if(typeName === '新增' || typeName === '编辑'){
+const openForm = (typeName: string, id?: number) => {
+  if (typeName === '新增' || typeName === '编辑') {
     formId.value = id
     designerDialogVisible.value = true
     dialogState.value = typeName
     return
   }
-  if(typeName === '详情'){
+  if (typeName === '详情') {
     formId.value = id
     renderDialogVisible.value = true
     dialogState.value = typeName
     return
   }
-  
 }
 
 /** 删除按钮操作 */

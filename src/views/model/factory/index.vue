@@ -1,362 +1,337 @@
 <template>
-  <doc-alert title="用户体系" url="https://doc.iocoder.cn/user-center/" />
-  <doc-alert title="三方登陆" url="https://doc.iocoder.cn/social-user/" />
-  <doc-alert title="Excel 导入导出" url="https://doc.iocoder.cn/excel-import-and-export/" />
-
-  <el-row :gutter="20">
-    <!-- 左侧部门树 -->
-    <el-col :span="4" :xs="24">
-      <ContentWrap class="h-1/1">
-        <DeptTree @node-click="handleDeptNodeClick" />
-      </ContentWrap>
-    </el-col>
-    <el-col :span="20" :xs="24">
-      <!-- 搜索 -->
-      <ContentWrap>
-        <el-form
-          class="-mb-15px"
-          :model="queryParams"
-          ref="queryFormRef"
-          :inline="true"
-          label-width="68px"
+  <div class="container">
+    <el-input v-model="searchText" placeholder="Please enter keyword">
+      <template #prefix>
+        <img :src="tree_icon" />
+      </template>
+    </el-input>
+    <div class="info"
+      ><div>
+        <div>已选:</div><el-tag>{{ checkedList.length }}</el-tag></div
+      >
+      <div class="">
+        <div>共计:</div><el-tag>{{ leafs.length }}</el-tag></div
+      >
+      <div>
+        <img class="grow" :src="grow_icon" @click="expandLevels(levels.length - 1)" />
+        <img :src="shrink_icon" @click="expandLevels(0)" />
+        <img :src="add_icon" @click="openForm('create')" />
+      </div>
+    </div>
+    <div class="tree-container">
+      <div class="levels">
+        <div v-for="(level, index) in levels" :key="level">
+          <el-button
+            :type="index <= selectLevel ? 'primary' : 'default'"
+            @click="expandLevels(index)"
+            >{{ level }}</el-button
+          >
+        </div>
+      </div>
+      <div class="tree">
+        <el-tree
+          ref="tree"
+          :props="defaultProps"
+          :data="treeData"
+          :show-checkbox="true"
+          :render-after-expand="false"
+          :expand-on-click-node="false"
+          :filter-node-method="filterNode"
+          :default-expanded-keys="[0]"
+          @check-change="handleCheckChange"
+          node-key="id"
+          highlight-current
         >
-          <el-form-item label="用户名称" prop="username">
-            <el-input
-              v-model="queryParams.username"
-              placeholder="请输入用户名称"
-              clearable
-              @keyup.enter="handleQuery"
-              class="!w-240px"
-            />
-          </el-form-item>
-          <el-form-item label="手机号码" prop="mobile">
-            <el-input
-              v-model="queryParams.mobile"
-              placeholder="请输入手机号码"
-              clearable
-              @keyup.enter="handleQuery"
-              class="!w-240px"
-            />
-          </el-form-item>
-          <el-form-item label="状态" prop="status">
-            <el-select
-              v-model="queryParams.status"
-              placeholder="用户状态"
-              clearable
-              class="!w-240px"
-            >
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="创建时间" prop="createTime">
-            <el-date-picker
-              v-model="queryParams.createTime"
-              value-format="YYYY-MM-DD HH:mm:ss"
-              type="datetimerange"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              class="!w-240px"
-            />
-          </el-form-item>
-          <el-form-item>
-            <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
-            <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
-            <el-button
-              type="primary"
-              plain
-              @click="openForm('create')"
-              v-hasPermi="['system:user:create']"
-            >
-              <Icon icon="ep:plus" /> 新增
-            </el-button>
-            <el-button
-              type="warning"
-              plain
-              @click="handleImport"
-              v-hasPermi="['system:user:import']"
-            >
-              <Icon icon="ep:upload" /> 导入
-            </el-button>
-            <el-button
-              type="success"
-              plain
-              @click="handleExport"
-              :loading="exportLoading"
-              v-hasPermi="['system:user:export']"
-            >
-              <Icon icon="ep:download" />导出
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </ContentWrap>
-      <ContentWrap>
-        <el-table v-loading="loading" :data="list">
-          <el-table-column label="用户编号" align="center" key="id" prop="id" />
-          <el-table-column
-            label="用户名称"
-            align="center"
-            prop="username"
-            :show-overflow-tooltip="true"
-          />
-          <el-table-column
-            label="用户昵称"
-            align="center"
-            prop="nickname"
-            :show-overflow-tooltip="true"
-          />
-          <el-table-column
-            label="部门"
-            align="center"
-            key="deptName"
-            prop="dept.name"
-            :show-overflow-tooltip="true"
-          />
-          <el-table-column label="手机号码" align="center" prop="mobile" width="120" />
-          <el-table-column label="状态" key="status">
-            <template #default="scope">
-              <el-switch
-                v-model="scope.row.status"
-                :active-value="0"
-                :inactive-value="1"
-                @change="handleStatusChange(scope.row)"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="创建时间"
-            align="center"
-            prop="createTime"
-            :formatter="dateFormatter"
-            width="180"
-          />
-          <el-table-column label="操作" align="center" width="160">
-            <template #default="scope">
-              <div class="flex items-center justify-center">
+          <template #default="{ node, data }">
+            <span class="custom-tree-node">
+              <span>{{ node.label }}</span>
+              <span class="node-btn">
+                <el-button type="primary" link @click="openForm('create', data)">
+                  <Icon icon="ep:plus" />
+                </el-button>
                 <el-button
                   type="primary"
                   link
-                  @click="openForm('update', scope.row.id)"
-                  v-hasPermi="['system:user:update']"
+                  style="margin-left: 8px"
+                  @click="openForm('update', data)"
                 >
-                  <Icon icon="ep:edit" />修改
+                  <Icon icon="ep:edit" />
                 </el-button>
-                <el-dropdown
-                  @command="(command) => handleCommand(command, scope.row)"
-                  v-hasPermi="[
-                    'system:user:delete',
-                    'system:user:update-password',
-                    'system:permission:assign-user-role'
-                  ]"
+                <el-button
+                  type="danger"
+                  link
+                  style="margin-left: 8px"
+                  @click="handleDelete(data.id)"
                 >
-                  <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
-                  <template #dropdown>
-                    <el-dropdown-menu>
-                      <el-dropdown-item
-                        command="handleDelete"
-                        v-if="checkPermi(['system:user:delete'])"
-                      >
-                        <Icon icon="ep:delete" />删除
-                      </el-dropdown-item>
-                      <el-dropdown-item
-                        command="handleResetPwd"
-                        v-if="checkPermi(['system:user:update-password'])"
-                      >
-                        <Icon icon="ep:key" />重置密码
-                      </el-dropdown-item>
-                      <el-dropdown-item
-                        command="handleRole"
-                        v-if="checkPermi(['system:permission:assign-user-role'])"
-                      >
-                        <Icon icon="ep:circle-check" />分配角色
-                      </el-dropdown-item>
-                    </el-dropdown-menu>
-                  </template>
-                </el-dropdown>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
-        <Pagination
-          :total="total"
-          v-model:page="queryParams.pageNo"
-          v-model:limit="queryParams.pageSize"
-          @pagination="getList"
-        />
-      </ContentWrap>
-    </el-col>
-  </el-row>
-
-  <!-- 添加或修改用户对话框 -->
-  <UserForm ref="formRef" @success="getList" />
-  <!-- 用户导入对话框 -->
-  <UserImportForm ref="importFormRef" @success="getList" />
-  <!-- 分配角色 -->
-  <UserAssignRoleForm ref="assignRoleFormRef" @success="getList" />
+                  <Icon icon="ep:delete" />
+                </el-button>
+              </span>
+            </span> </template
+        ></el-tree>
+      </div>
+    </div>
+  </div>
+  <FactoryForm ref="formRef" @success="getTree" />
 </template>
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { checkPermi } from '@/utils/permission'
-import { dateFormatter } from '@/utils/formatTime'
-import download from '@/utils/download'
-import { CommonStatusEnum } from '@/utils/constants'
-import * as UserApi from '@/api/system/user'
-import UserForm from './UserForm.vue'
-import UserImportForm from './UserImportForm.vue'
-import UserAssignRoleForm from './UserAssignRoleForm.vue'
-import DeptTree from './DeptTree.vue'
+import { defaultProps } from '@/utils/tree'
+import tree_icon from '@/assets/svgs/tree.svg'
+import grow_icon from '@/assets/svgs/grow.svg'
+import shrink_icon from '@/assets/svgs/shrink.svg'
+import add_icon from '@/assets/svgs/add.svg'
+import * as FactoryApi from '@/api/model/factory'
+import FactoryForm from './FactoryForm.vue'
+import { isEmpty, throttle } from 'lodash-es'
 
-defineOptions({ name: 'SystemUser' })
+defineProps({
+  checkable: Boolean
+})
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  username: undefined,
-  mobile: undefined,
-  status: undefined,
-  deptId: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
+const leafLevel = 'Area'
 
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await UserApi.getUserPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
+const tree = ref()
+const leafs = ref([])
+const selectLevel = ref(0)
+const levels = ref([])
+const searchText = ref()
+const checkedList = ref([])
+const treeData = ref<Tree[]>([])
+
+const handleCheckChange = () => {
+  console.log(tree.value.getCheckedNodes())
+  checkChange()
 }
 
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
+const checkChange = throttle(
+  () => {
+    checkedList.value = tree.value.getCheckedNodes().filter((item) => item.levelName === leafLevel)
+  },
+  100,
+  { trailing: false }
+)
 
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 处理部门被点击 */
-const handleDeptNodeClick = async (row) => {
-  queryParams.deptId = row.id
-  await getList()
+const filterNode = (value: string, data: Tree) => {
+  if (!value) return true
+  return data.name.includes(value)
 }
 
 /** 添加/修改操作 */
 const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 用户导入 */
-const importFormRef = ref()
-const handleImport = () => {
-  importFormRef.value.open()
-}
-
-/** 修改用户状态 */
-const handleStatusChange = async (row: UserApi.UserVO) => {
-  try {
-    // 修改状态的二次确认
-    const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
-    await message.confirm('确认要"' + text + '""' + row.username + '"用户吗?')
-    // 发起修改状态
-    await UserApi.updateUserStatus(row.id, row.status)
-    // 刷新列表
-    await getList()
-  } catch {
-    // 取消后，进行恢复按钮
-    row.status =
-      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+const openForm = (type: string, info?) => {
+  let nodeInfo = info
+  if (type === 'create') {
+    if (info) {
+      const levelIndex = levels.value.findIndex((item) => item === info.levelName)
+      nodeInfo = {
+        levelName: levels.value[levelIndex + 1],
+        parentId: info.id
+      }
+    } else {
+      nodeInfo = {
+        levelName: 'Fab',
+        parentId: 0
+      }
+    }
   }
+  formRef.value.open(type, nodeInfo)
 }
 
-/** 导出按钮操作 */
-const exportLoading = ref(false)
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await UserApi.exportUser(queryParams)
-    download.excel(data, '用户数据.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 操作分发 */
-const handleCommand = (command: string, row: UserApi.UserVO) => {
-  switch (command) {
-    case 'handleDelete':
-      handleDelete(row.id)
-      break
-    case 'handleResetPwd':
-      handleResetPwd(row)
-      break
-    case 'handleRole':
-      handleRole(row)
-      break
-    default:
-      break
-  }
-}
-
-/** 删除按钮操作 */
 const handleDelete = async (id: number) => {
   try {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await UserApi.deleteUser(id)
+    await FactoryApi.deleteFactory(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await getTree()
   } catch {}
 }
 
-/** 重置密码 */
-const handleResetPwd = async (row: UserApi.UserVO) => {
-  try {
-    // 重置的二次确认
-    const result = await message.prompt(
-      '请输入"' + row.username + '"的新密码',
-      t('common.reminder')
-    )
-    const password = result.value
-    // 发起重置
-    await UserApi.resetUserPwd(row.id, password)
-    message.success('修改成功，新密码是：' + password)
-  } catch {}
+const handleTree = (treeData, levels, leafs) => {
+  treeData.forEach((item) => {
+    if (item.levelName && !levels.includes(item.levelName)) levels.push(item.levelName)
+    if (item.levelName === leafLevel) leafs.push(item)
+    if (!isEmpty(item.children)) handleTree(item.children, levels, leafs)
+  })
 }
 
-/** 分配角色 */
-const assignRoleFormRef = ref()
-const handleRole = (row: UserApi.UserVO) => {
-  assignRoleFormRef.value.open(row)
+const getTree = async () => {
+  // const res = await FactoryApi.getFactory()
+  // console.log(res)
+  const data = [
+    {
+      id: 0,
+      name: '工厂1',
+      levelName: 'Fab',
+      children: [
+        {
+          id: 1,
+          name: '车间1',
+          levelName: 'Line',
+          children: [
+            {
+              id: 2,
+              name: 'A区',
+              levelName: 'Area'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: '工厂2',
+      levelName: 'Fab',
+      children: [
+        {
+          id: 4,
+          name: '车间2',
+          levelName: 'Line',
+          children: [
+            {
+              id: 5,
+              name: 'B区',
+              levelName: 'Area'
+            }
+          ]
+        },
+        {
+          id: 6,
+          name: '车间3',
+          levelName: 'Line',
+          children: [
+            {
+              id: 7,
+              name: 'C区',
+              levelName: 'Area'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 8,
+      name: '工厂3',
+      levelName: 'Fab',
+      children: [
+        {
+          id: 9,
+          name: '车间4',
+          levelName: 'Line',
+          children: [
+            {
+              id: 10,
+              name: 'A区',
+              levelName: 'Area'
+            }
+          ]
+        },
+        {
+          id: 11,
+          name: '车间5',
+          levelName: 'Line',
+          children: [
+            {
+              id: 12,
+              name: 'B区',
+              levelName: 'Area'
+            }
+          ]
+        }
+      ]
+    }
+  ]
+  treeData.value = data
+
+  const levelList = []
+  const leafList = []
+  handleTree(data, levelList, leafList)
+  levels.value = levelList
+  leafs.value = leafList
+}
+
+const expandTree = (treeData, expandIndex) => {
+  treeData.forEach((item) => {
+    const index = levels.value.indexOf(item.levelName as never)
+    if (index > -1) {
+      const node = tree.value.getNode(item.id)
+      if (index < expandIndex) node.expanded = true
+      else node.expanded = false
+    }
+    if (!isEmpty(item.children)) expandTree(item.children, expandIndex)
+  })
+}
+
+const expandLevels = (expandIndex) => {
+  if (levels.value.length - 1 < expandIndex) return
+  selectLevel.value = expandIndex
+
+  expandTree(treeData.value, expandIndex)
 }
 
 /** 初始化 */
 onMounted(() => {
-  getList()
+  getTree()
+})
+
+watch(searchText, (val) => {
+  tree.value.filter(val)
 })
 </script>
+<style lang="scss" scoped>
+.container {
+  height: 700px;
+  width: 500px;
+  background: white;
+  padding: 20px;
+  .info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 10px 0px;
+    > div {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      > img {
+        cursor: pointer;
+      }
+      .grow {
+        transform: rotate(90deg);
+      }
+    }
+  }
+  .tree-container {
+    display: flex;
+    gap: 10px;
+    .levels {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tree {
+      width: 100%;
+      .custom-tree-node {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        padding-right: 8px;
+        .node-btn {
+          display: none;
+        }
+      }
+      .custom-tree-node:hover {
+        .node-btn {
+          display: block;
+        }
+      }
+    }
+  }
+}
+</style>

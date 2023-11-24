@@ -33,23 +33,39 @@
           <Icon icon="ep:delete" /> 选择其它流程
         </el-button>
       </div>
-      <el-col :span="16" :offset="6" style="margin-top: 20px" />
+      <el-col style="margin-top: 20px">
+        <v-form-render
+          :form-json="formJson"
+          :form-data="formData"
+          :option-data="optionData"
+          ref="render"
+        />
+        <div class="submit">
+          <el-button type="primary" class="btn" @click="submitForm">提交</el-button>
+        </div>
+      </el-col>
     </el-card>
     <!-- 流程图预览 -->
     <ProcessInstanceBpmnViewer :bpmn-xml="bpmnXML" />
   </ContentWrap>
 </template>
-<script lang="ts" setup>
+<script setup>
 import { DICT_TYPE } from '@/utils/dict'
 import * as DefinitionApi from '@/api/bpm/definition'
 import * as ProcessInstanceApi from '@/api/bpm/processInstance'
 import { setConfAndFields2 } from '@/utils/formCreate'
 import ProcessInstanceBpmnViewer from '../detail/ProcessInstanceBpmnViewer.vue'
 
+const { proxy } = getCurrentInstance()
 defineOptions({ name: 'BpmProcessInstanceCreate' })
 
 const router = useRouter() // 路由
 const message = useMessage() // 消息
+
+const formJson = ref({})
+const formData = ref({})
+const optionData = ref({})
+const render = ref(null)
 
 // ========== 列表相关 ==========
 const loading = ref(true) // 列表的加载中
@@ -85,7 +101,11 @@ const handleSelect = async (row) => {
   // 情况一：流程表单
   if (row.formType == 10) {
     // 设置表单
-    setConfAndFields2(detailForm, row.formConf, row.formFields)
+    // setConfAndFields2(detailForm, row.formConf, row.formFields)
+    nextTick(() => {
+      proxy.$refs.render.setFormJson(JSON.parse(row.formConf))
+    })
+
     // 加载流程图
     bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(row.id)
     // 情况二：业务表单
@@ -98,10 +118,29 @@ const handleSelect = async (row) => {
 }
 
 /** 提交按钮 */
-const submitForm = async (formData) => {}
+const submitForm = async () => {
+  console.log(proxy.$refs.render)
+  await ProcessInstanceApi.createProcessInstance({
+    processDefinitionId: selectProcessInstance.value.id,
+    variables: {}
+  })
+  // 提示
+  message.success('发起流程成功')
+  router.go(-1)
+}
 
 /** 初始化 */
 onMounted(() => {
   getList()
 })
 </script>
+<style lang="scss" scoped>
+.submit {
+  margin-top: 20px;
+  width: 100%;
+  text-align: center;
+  .btn {
+    width: 100px;
+  }
+}
+</style>
