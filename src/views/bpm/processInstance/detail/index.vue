@@ -68,7 +68,7 @@
       </template>
       <!-- 情况一：流程表单 -->
       <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="6" :span="16">
-       
+        <v-form-render ref="render" />
       </el-col>
       <!-- 情况二：业务表单 -->
       <div v-if="processInstance?.processDefinition?.formType === 20">
@@ -221,7 +221,6 @@ const getProcessInstance = async () => {
         processDefinition.formFields,
         data.formVariables
       )
-  
     } else {
       BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath)
     }

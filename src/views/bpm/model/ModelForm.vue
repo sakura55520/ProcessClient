@@ -113,6 +113,9 @@
             <i class="el-icon-question" style="padding-left: 5px"></i>
           </el-tooltip>
         </el-form-item>
+        <el-form-item prop="eqpId" label="设备">
+          <custom-tree-select v-model:modelValue="formData.eqpId" />
+        </el-form-item>
       </div>
     </el-form>
     <template #footer>
@@ -143,7 +146,8 @@ const formData = ref({
   description: '',
   formId: '',
   formCustomCreatePath: '',
-  formCustomViewPath: ''
+  formCustomViewPath: '',
+  eqpId: ''
 })
 const formRules = reactive({
   category: [{ required: true, message: '参数分类不能为空', trigger: 'blur' }],
@@ -223,7 +227,8 @@ const resetForm = () => {
     description: '',
     formId: '',
     formCustomCreatePath: '',
-    formCustomViewPath: ''
+    formCustomViewPath: '',
+    eqpId: ''
   }
   formRef.value?.resetFields()
 }
