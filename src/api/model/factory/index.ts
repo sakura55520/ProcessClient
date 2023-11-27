@@ -12,7 +12,7 @@ export const updateFactory = (data) => {
 
 // 创建工厂模型节点
 export const createFactory = (data) => {
-  return request.post({ url: '/system/factory', data })
+  return request.post({ url: '/system/factory/', data })
 }
 
 // 删除工厂模型节点

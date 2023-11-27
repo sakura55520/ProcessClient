@@ -195,5 +195,14 @@ export enum DICT_TYPE {
   CRM_CUSTOMER_INDUSTRY = 'crm_customer_industry',
   CRM_CUSTOMER_LEVEL = 'crm_customer_level',
   CRM_CUSTOMER_SOURCE = 'crm_customer_source',
-  CRM_PRODUCT_STATUS = 'crm_product_status'
+  CRM_PRODUCT_STATUS = 'crm_product_status',
+
+  // ========== 备件模块 ===========
+  SYSTEM_REPAIR_CATEGORY = 'system_repair_category',
+  OUTBOUND_TYPE = 'outbound_type',
+  INBOUND_TYPE = 'inbound_type',
+
+  // ========== 设备模块 ===========
+  SYSTEM_EQP_CATEGORY = 'system_eqp_category',
+  MODULE_TYPE_NAME = 'module_type_name'
 }
