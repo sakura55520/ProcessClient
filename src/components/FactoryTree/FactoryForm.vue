@@ -12,11 +12,14 @@
           v-model="formData.levelName"
           clearable
           placeholder="Please enter level name"
-          :disabled="formData.levelName"
+          :disabled="editDisabled"
         />
       </el-form-item>
-      <el-form-item label="Node Name" prop="name">
-        <el-input v-model="formData.name" clearable placeholder="Please enter node name" />
+      <el-form-item label="Node Name" prop="nodeName">
+        <el-input v-model="formData.nodeName" clearable placeholder="Please enter node name" />
+      </el-form-item>
+      <el-form-item label="Remark" prop="remark">
+        <el-input v-model="formData.remark" clearable placeholder="Please enter remark" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -26,13 +29,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as ModelApi from '@/api/bpm/model'
-
-defineOptions({ name: 'ModelForm' })
-
-const props = defineProps({
-  processTree: Array
-})
+import * as FactoryApi from '@/api/model/factory'
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -45,13 +42,15 @@ const formData = ref({
   id: -1,
   parentId: -1,
   levelName: '',
-  name: ''
+  nodeName: '',
+  remark: ''
 })
 const formRules = reactive({
   levelName: [{ required: true, message: 'The level name cannot be empty', trigger: 'blur' }],
-  name: [{ required: true, message: 'The node name cannot be empty', trigger: 'blur' }]
+  nodeName: [{ required: true, message: 'The node name cannot be empty', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
+const editDisabled = ref()
 
 /** 打开弹窗 */
 const open = async (type: string, info) => {
@@ -59,15 +58,13 @@ const open = async (type: string, info) => {
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
-  console.log(info)
   formLoading.value = true
   try {
     formData.value = info
+    editDisabled.value = !!info.levelName
   } finally {
     formLoading.value = false
   }
-  // 获得菜单列表
-  await getTree()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -81,12 +78,12 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as ModelApi.ProcessTypeVO
+    const data = formData.value
     if (formType.value === 'create') {
-      await ModelApi.createProcessType(data)
+      await FactoryApi.createFactory(data)
       message.success(t('common.createSuccess'))
     } else {
-      await ModelApi.updateProcessType(data)
+      await FactoryApi.updateFactory(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -97,22 +94,14 @@ const submitForm = async () => {
   }
 }
 
-/** 获取下拉框[上级菜单]的数据  */
-const menuTree = ref<Tree[]>([]) // 树形结构
-const getTree = async () => {
-  menuTree.value = []
-
-  let menu: Tree = { id: 0, name: '主类目', children: props.processTree }
-  menuTree.value.push(menu)
-}
-
 /** 重置表单 */
 const resetForm = () => {
   formData.value = {
     id: -1,
     parentId: -1,
     levelName: '',
-    name: ''
+    nodeName: '',
+    remark: ''
   }
   formRef.value?.resetFields()
 }
