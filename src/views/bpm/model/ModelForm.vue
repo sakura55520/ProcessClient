@@ -114,7 +114,7 @@
           </el-tooltip>
         </el-form-item>
         <el-form-item prop="eqpId" label="设备">
-          <custom-tree-select v-model:modelValue="formData.eqpId" />
+          <device-tree-select v-model:modelValue="formData.eqpId" />
         </el-form-item>
       </div>
     </el-form>

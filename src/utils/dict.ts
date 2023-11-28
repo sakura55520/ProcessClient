@@ -28,9 +28,10 @@ export const getIntDictOptions = (dictType: string): DictDataType[] => {
   const dictOption: DictDataType[] = []
   const dictOptions: DictDataType[] = getDictOptions(dictType)
   dictOptions.forEach((dict: DictDataType) => {
+    const value = parseInt(dict.value + '')
     dictOption.push({
       ...dict,
-      value: parseInt(dict.value + '')
+      value: isNaN(value) ? dict.value : value
     })
   })
   return dictOption
