@@ -11,12 +11,6 @@
         <img :src="shrink_icon" @click="expandLevels(0)" />
         <img v-if="editable" :src="add_icon" @click="openForm('create')" />
       </div>
-      <div v-if="checkable">
-        <div>共计:</div><el-tag class="tag" color="#81cd5c">{{ leafs.length }}</el-tag></div
-      >
-      <div v-if="checkable">
-        <div>已选:</div><el-tag class="tag" color="#81cd5c">{{ checkedList.length }}</el-tag></div
-      >
     </div>
     <div class="tree-container">
       <div class="levels">
@@ -96,7 +90,6 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const tree = ref()
-const leafs = ref([])
 const selectLevel = ref(0)
 const levels = ref([])
 const searchText = ref()
@@ -109,7 +102,7 @@ const handleCheckChange = () => {
 
 const checkChange = throttle(
   () => {
-    checkedList.value = tree.value.getCheckedNodes().filter((item) => item.eqpId && !item.hide)
+    checkedList.value = tree.value.getCheckedNodes()
     emits('handleChecked', checkedList.value)
   },
   100,
@@ -176,15 +169,12 @@ const handleDelete = async (id: number) => {
   } catch {}
 }
 
-const handleTree = (treeData, newTree, levels, leafs) => {
+const handleTree = (treeData, newTree, levels) => {
   treeData.forEach((item) => {
-    if (item.hide) return
-
     if (item.levelName && !levels.includes(item.levelName)) levels.push(item.levelName)
-    if (item.eqpId) leafs.push(item)
 
     let node = { ...item, children: [] }
-    if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees, node.children, levels, leafs)
+    if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees, node.children, levels)
 
     newTree.push(node)
   })
@@ -194,11 +184,9 @@ const getTree = async () => {
   const data = await FactoryApi.getFactory()
   const newTree = []
   const levelList = []
-  const leafList = []
-  handleTree(data, newTree, levelList, leafList)
+  handleTree(data, newTree, levelList)
   treeData.value = newTree
   levels.value = levelList
-  leafs.value = leafList
 }
 
 const expandTree = (treeData, expandIndex) => {

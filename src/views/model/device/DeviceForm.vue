@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000">
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000" :scroll="true" :maxHeight="600">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -8,6 +8,7 @@
       label-width="120px"
       label-position="left"
     >
+      <h3>设备基本信息</h3>
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="设备名称" prop="eqpName">
@@ -23,9 +24,9 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="类别" prop="category">
-            <el-select v-model="formData.category" placeholder="请选择类别">
+            <el-select class="select" v-model="formData.category" placeholder="请选择类别">
               <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_CATEGORY)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -35,14 +36,21 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="层级" prop="treeId">
-            <el-input v-model="formData.treeId" placeholder="请输入设备名称" />
+            <factory-tree-select v-model:modelValue="formData.treeId" />
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="规格型号" prop="eqpModel">
-            <el-input v-model="formData.eqpModel" placeholder="请输入设备编号" />
+            <el-select class="select" v-model="formData.eqpModel" placeholder="请选择规格型号">
+              <el-option
+                v-for="dict in eqpModelList"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -54,7 +62,15 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="使用部门" prop="departmentId">
-            <el-input v-model="formData.departmentId" placeholder="请输入使用部门" />
+            <el-tree-select
+              class="department-id"
+              v-model="formData.departmentId"
+              :data="deptList"
+              :props="defaultProps"
+              check-strictly
+              node-key="id"
+              placeholder="请选择部门"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -71,14 +87,28 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="出厂日期" prop="manufactureDate">
-            <el-input v-model="formData.manufactureDate" placeholder="请输入出厂日期" />
+            <el-date-picker
+              style="width: 100%"
+              v-model="formData.manufactureDate"
+              type="date"
+              placeholder="请输入出厂日期"
+              value-format="x"
+            />
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="使用期限" prop="expiryPeriod">
-            <el-input v-model="formData.expiryPeriod" placeholder="请输入使用期限" />
+            <div class="expiry-period">
+              <el-input-number
+                v-model="formData.expiryPeriod"
+                placeholder="请输入使用期限"
+                :min="0"
+                class="number"
+              />
+              <span class="unit"> 天 </span>
+            </div>
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -94,13 +124,82 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="组件" prop="eqpModuleVos">
-            <el-input v-model="formData.eqpModuleVos" placeholder="请输入生产厂家" />
-          </el-form-item>
-        </el-col>
-      </el-row>
+      <el-form-item label="组件" prop="eqpModuleVos">
+        <div class="eqp-module">
+          <div class="module-header"><div>组件类型</div><div>组件名称</div></div>
+          <div v-for="(eqpModuleVo, index) in formData.eqpModuleVos" :key="index">
+            <div class="module-container">
+              <el-form-item
+                :prop="'eqpModuleVos.' + index + '.moduleTypeName'"
+                :rules="{
+                  required: true,
+                  message: '组件类型不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-select
+                  class="module-input"
+                  v-model="eqpModuleVo.moduleTypeName"
+                  placeholder="请选择组件类型"
+                >
+                  <el-option
+                    v-for="dict in getIntDictOptions(DICT_TYPE.MODULE_TYPE_NAME)"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item
+                :prop="'eqpModuleVos.' + index + '.moduleName'"
+                :rules="{
+                  required: true,
+                  message: '组件名称不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-input
+                  class="module-input"
+                  v-model="eqpModuleVo.moduleName"
+                  placeholder="请输入组件名称"
+                />
+              </el-form-item>
+
+              <el-button type="danger" link @click="deleteModule(index)">
+                <Icon icon="ep:delete" />
+              </el-button>
+            </div>
+          </div>
+          <el-button type="primary" link @click="addModule">+ 组件</el-button>
+        </div>
+      </el-form-item>
+      <h3
+        >设备照片
+        <el-tooltip placement="right">
+          <template #content>
+            <div>1.上传设备照片或视频</div>
+            <div>2.视频小于20M</div>
+          </template>
+          <el-button type="primary" link>?</el-button></el-tooltip
+        ></h3
+      >
+      <el-form-item>
+        <CustomUploadFile
+          v-model:modelValue="formData.equipmentPhoto"
+          :file-type="['jpeg', 'png', 'mp4']"
+          :limit="10"
+          :file-size="20"
+        />
+      </el-form-item>
+      <h3>文档资料</h3>
+      <el-form-item>
+        <CustomUploadFile
+          v-model:modelValue="formData.documentData"
+          :file-type="['doc', 'docx', 'pdf']"
+          :limit="10"
+          :file-size="20"
+        />
+      </el-form-item>
     </el-form>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
@@ -110,14 +209,12 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
-import { defaultProps, handleTree } from '@/utils/tree'
-import * as PostApi from '@/api/system/post'
+import { UploadFile } from '@/components/UploadFile'
+import * as DeviceApi from '@/api/model/device'
 import * as DeptApi from '@/api/system/dept'
-import * as UserApi from '@/api/system/user'
+import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'SystemUserForm' })
-
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
@@ -125,7 +222,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+const formData = ref<any>({
   id: undefined,
   eqpName: '',
   eqpNumber: '',
@@ -165,7 +262,21 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 const deptList = ref<Tree[]>([]) // 树形结构
-const postList = ref([]) // 岗位列表
+
+const eqpModelList = ref<any[]>([])
+
+const addModule = () => {
+  formData.value.eqpModuleVos.push({
+    moduleTypeName: '',
+    moduleName: ''
+  })
+}
+
+const deleteModule = (index) => {
+  const eqpModuleVos = [...formData.value.eqpModuleVos]
+  eqpModuleVos.splice(index, 1)
+  formData.value.eqpModuleVos = eqpModuleVos
+}
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -177,15 +288,14 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await UserApi.getUser(id)
+      formData.value = await DeviceApi.getDevice(id)
     } finally {
       formLoading.value = false
     }
   }
+
   // 加载部门树
   deptList.value = handleTree(await DeptApi.getSimpleDeptList())
-  // 加载岗位列表
-  postList.value = await PostApi.getSimplePostList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -199,12 +309,12 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as UserApi.UserVO
+    const data = formData.value
     if (formType.value === 'create') {
-      await UserApi.createUser(data)
+      await DeviceApi.createDevice(data)
       message.success(t('common.createSuccess'))
     } else {
-      await UserApi.updateUser(data)
+      await DeviceApi.updateDevice(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -239,4 +349,58 @@ const resetForm = () => {
   }
   formRef.value?.resetFields()
 }
+
+watch(
+  () => formData.value.category,
+  (val) => {
+    eqpModelList.value = getIntDictOptions(`system_eqp_model_${val}`)
+
+    if (eqpModelList.value.every((item) => item.value !== formData.value.eqpModel))
+      formData.value.eqpModel = ''
+  },
+  {
+    immediate: true
+  }
+)
 </script>
+<style lang="scss" scoped>
+.select {
+  width: 100%;
+}
+
+.expiry-period {
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  .number {
+    flex: 1;
+  }
+}
+
+.eqp-module {
+  padding: 14px;
+  border: 1px dashed #ccc;
+  .module-header {
+    display: flex;
+    gap: 20px;
+    > div {
+      width: 200px;
+    }
+  }
+  .module-container {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    .module-input {
+      width: 200px;
+    }
+  }
+}
+.upload {
+  width: 500px;
+}
+.department-id {
+  width: 100%;
+}
+</style>

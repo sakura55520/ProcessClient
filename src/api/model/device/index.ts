@@ -12,12 +12,12 @@ export const getDevice = (id: number) => {
 
 // 修改设备
 export const updateDevice = (data) => {
-  return request.put({ url: '/system/eqp/', data })
+  return request.put({ url: '/system/eqp', data })
 }
 
 // 创建设备
 export const createDevice = (data) => {
-  return request.post({ url: '/system/eqp/', data })
+  return request.post({ url: '/system/eqp', data })
 }
 
 // 删除设备
