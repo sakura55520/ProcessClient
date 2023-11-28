@@ -160,7 +160,6 @@
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import { CommonStatusEnum } from '@/utils/constants'
 import * as DeviceApi from '@/api/model/device'
 import DeviceForm from './DeviceForm.vue'
 import DeviceImportForm from './DeviceImportForm.vue'
