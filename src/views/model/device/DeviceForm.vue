@@ -209,7 +209,6 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { UploadFile } from '@/components/UploadFile'
 import * as DeviceApi from '@/api/model/device'
 import * as DeptApi from '@/api/system/dept'
 import { defaultProps, handleTree } from '@/utils/tree'
