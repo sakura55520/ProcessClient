@@ -9,6 +9,9 @@ VITE_BASE_URL=
 # 上传路径
 VITE_UPLOAD_URL='/admin-api/infra/file/upload'
 
+# 上传文件路径
+VITE_UPLOAD_FILE_URL='/admin-api/infra/file/uploadContent'
+
 # 接口前缀
 VITE_API_BASEPATH=
 

@@ -29,3 +29,46 @@ export const deleteSparePart = (id: number) => {
 export const exportSparePart = (params) => {
   return request.download({ url: '/system/repair/export', params })
 }
+
+// 查询配件所在仓库的库存量
+export const getWarehouseStockPage = (data) => {
+  return request.post({ url: '/repair/warehouse-stock/list', data })
+}
+
+// 创建备件出库记录
+export const createOrderOutbound = (data) => {
+  return request.post({ url: '/repair/order-outbound', data })
+}
+
+// 创建备件入库记录
+export const createOrderInbound = (data) => {
+  return request.post({ url: '/repair/order-inbound', data })
+}
+
+// 关闭备件出库记录
+export const closeOrderOutbound = (id: number) => {
+  return request.get({ url: '/repair/order-outbound/close/' + id })
+}
+
+// 关闭备件入库记录
+export const closeOrderInbound = (id: number) => {
+  return request.get({ url: '/repair/order-inbound/close/' + id })
+}
+
+// 备件出库明细
+export const getOutboundDetails = (params) => {
+  return request.get({ url: '/repair/order-outbound-detail/details', params })
+}
+
+// 备件入库明细
+export const getInboundDetails = (params) => {
+  return request.get({ url: '/repair/order-inbound-detail/details', params })
+}
+
+// 出入库明细记录
+export const getRepairDetails = (params) => {
+  return request.get({
+    url: `/repair/order-item/warehouse/${params.warehouseId}/repair/${params.repairId}`,
+    params
+  })
+}
