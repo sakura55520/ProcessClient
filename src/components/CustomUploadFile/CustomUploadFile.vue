@@ -52,7 +52,7 @@ const emit = defineEmits(['update:modelValue'])
 const props = defineProps({
   modelValue: propTypes.oneOfType<string | string[]>([String, Array<String>]).isRequired,
   title: propTypes.string.def('文件上传'),
-  updateUrl: propTypes.string.def(import.meta.env.VITE_UPLOAD_URL),
+  updateUrl: propTypes.string.def(import.meta.env.VITE_UPLOAD_FILE_URL),
   fileType: propTypes.array.def(['doc', 'xls', 'ppt', 'txt', 'pdf']), // 文件类型, 例如['png', 'jpg', 'jpeg']
   fileSize: propTypes.number.def(5), // 大小限制(MB)
   limit: propTypes.number.def(5), // 数量限制
@@ -95,9 +95,11 @@ const beforeUpload: UploadProps['beforeUpload'] = (file: UploadRawFile) => {
 }
 
 // 文件上传成功
-const handleFileSuccess: UploadProps['onSuccess'] = (response, uploadFile: UploadFile): void => {
+const handleFileSuccess: UploadProps['onSuccess'] = (response, uploadFile: any): void => {
   if (!response) return
-  uploadFile.url = response.data
+  const data = response.data
+  uploadFile.id = data.id
+  uploadFile.url = data.url
   emitUpdateModelValue()
   message.success('上传成功')
 }
@@ -110,12 +112,8 @@ const excelUploadError: UploadProps['onError'] = (): void => {
   message.error('导入数据失败，请您重新上传！')
 }
 // 删除上传文件
-const handleRemove = (file) => {
-  const findex = fileList.value.map((f) => f.name).indexOf(file.name)
-  if (findex > -1) {
-    fileList.value.splice(findex, 1)
-    emitUpdateModelValue()
-  }
+const handleRemove = () => {
+  emitUpdateModelValue()
 }
 const handlePreview: UploadProps['onPreview'] = (uploadFile) => {
   downloadByUrl({ fileName: uploadFile.name, url: uploadFile.url })
@@ -125,9 +123,6 @@ const handlePreview: UploadProps['onPreview'] = (uploadFile) => {
 watch(
   () => props.modelValue,
   (val) => {
-    // fileList.value = val.map((url: string) => {
-    //   return { url, name: url.substring(url.lastIndexOf('/') + 1) } as UploadUserFile
-    // })
     fileList.value = [...val]
   },
   { immediate: true }

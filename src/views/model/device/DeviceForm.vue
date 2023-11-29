@@ -92,7 +92,6 @@
               v-model="formData.manufactureDate"
               type="date"
               placeholder="请输入出厂日期"
-              value-format="x"
             />
           </el-form-item>
         </el-col>
