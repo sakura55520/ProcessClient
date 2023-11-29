@@ -307,9 +307,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const equipmentPhoto = formData.value.equipmentPhoto.map((item) => item.id)
-    const documentData = formData.value.documentData.map((item) => item.id)
-    const data = { ...formData.value, equipmentPhoto, documentData }
+    const data = formData.value
     if (formType.value === 'create') {
       await DeviceApi.createDevice(data)
       message.success(t('common.createSuccess'))
