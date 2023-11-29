@@ -92,7 +92,6 @@
               v-model="formData.manufactureDate"
               type="date"
               placeholder="请输入出厂日期"
-              value-format="x"
             />
           </el-form-item>
         </el-col>
@@ -308,7 +307,9 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value
+    const equipmentPhoto = formData.value.equipmentPhoto.map((item) => item.id)
+    const documentData = formData.value.documentData.map((item) => item.id)
+    const data = { ...formData.value, equipmentPhoto, documentData }
     if (formType.value === 'create') {
       await DeviceApi.createDevice(data)
       message.success(t('common.createSuccess'))

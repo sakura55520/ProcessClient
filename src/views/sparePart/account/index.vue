@@ -36,10 +36,10 @@
             <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
             <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
             <el-button type="warning" plain @click="openOutOfStorageForm">
-              <img :src="outbound" /> 备件出库
+              <Icon icon="ep:upload" />备件出库
             </el-button>
             <el-button type="primary" plain @click="openInOfStorageForm">
-              <img :src="inbound" /> 备件入库
+              <Icon icon="ep:download" /> 备件入库
             </el-button>
           </el-form-item>
         </el-form>
@@ -112,10 +112,10 @@
             <template #default="scope">
               <div class="flex items-center justify-center">
                 <el-button type="primary" link @click="openOutOfStorageForm(scope.row.id)">
-                  <img :src="outbound" />出库
+                  出库
                 </el-button>
                 <el-button type="primary" link @click="openInOfStorageForm(scope.row.id)">
-                  <img :src="inbound" />入库
+                  入库
                 </el-button>
               </div>
             </template>
@@ -137,8 +137,6 @@
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
-import inbound from '@/assets/svgs/inbound.svg'
-import outbound from '@/assets/svgs/outbound.svg'
 
 defineOptions({ name: 'SparePartAccount' })
 
