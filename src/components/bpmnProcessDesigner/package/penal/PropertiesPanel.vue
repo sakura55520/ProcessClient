@@ -24,8 +24,7 @@
       </el-collapse-item>
       <el-collapse-item name="condition" v-if="formVisible" key="form">
         <template #title><Icon icon="ep:list" />表单</template>
-        <element-form :id="elementId" :type="elementType" />
-        <!-- 123 -->
+        <element-node-form :id="elementId" :type="elementType" />
       </el-collapse-item>
       <el-collapse-item name="task" v-if="elementType.indexOf('Task') !== -1" key="task">
         <template #title><Icon icon="ep:checked" />任务</template>
@@ -163,6 +162,8 @@ const getActiveElement = () => {
 }
 // 初始化数据
 const initFormOnChanged = (element) => {
+  console.log(element)
+
   let activatedElement = element
   if (!activatedElement) {
     activatedElement =

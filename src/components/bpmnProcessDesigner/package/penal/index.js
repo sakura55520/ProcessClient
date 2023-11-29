@@ -1,4 +1,4 @@
-import MyPropertiesPanel from './PropertiesPanel.vue'
+import MyPropertiesPanel from './CustomPropertiesPanel.vue'
 
 MyPropertiesPanel.install = function (Vue) {
   Vue.component(MyPropertiesPanel.name, MyPropertiesPanel)

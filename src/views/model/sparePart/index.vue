@@ -1,0 +1,246 @@
+<template>
+  <ContentWrap>
+    <el-form
+      class="-mb-15px"
+      :model="queryParams"
+      ref="queryFormRef"
+      :inline="true"
+      label-width="68px"
+    >
+      <el-form-item label="备件名称" prop="repairName">
+        <el-input
+          v-model="queryParams.repairName"
+          placeholder="请输入备件名称"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-240px"
+        />
+      </el-form-item>
+      <el-form-item label="物料编码" prop="repairNumber">
+        <el-input
+          v-model="queryParams.repairNumber"
+          placeholder="请输入物料编码"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-240px"
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
+        <el-button type="primary" plain @click="openForm('create')">
+          <Icon icon="ep:plus" /> 新增
+        </el-button>
+        <el-button type="warning" plain @click="handleImport">
+          <Icon icon="ep:upload" /> 导入
+        </el-button>
+        <!-- <el-button type="success" plain @click="handleExport" :loading="exportLoading">
+          <Icon icon="ep:download" />导出
+        </el-button> -->
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+  <ContentWrap>
+    <el-table v-loading="loading" :data="list">
+      <el-table-column
+        label="备件名称"
+        align="center"
+        prop="repairName"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="物料编码"
+        align="center"
+        prop="repairNumber"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="备件类型"
+        align="center"
+        prop="categoryVos"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="规格型号"
+        align="center"
+        prop="repairModel"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="生产厂家"
+        align="center"
+        prop="manufacturer"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="代替配件"
+        align="center"
+        prop="replacePartInfo"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="关联设备"
+        align="center"
+        prop="eqpModules"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="寿命监控"
+        align="center"
+        prop="lifeMonitor"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="单位"
+        align="center"
+        prop="repairUnit"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="参考单价"
+        align="center"
+        prop="repairCost"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="更新时间"
+        align="center"
+        prop="updateTime"
+        :formatter="dateFormatter"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column label="操作" align="center" width="160">
+        <template #default="scope">
+          <div class="flex items-center justify-center">
+            <el-button type="primary" link @click="openForm('update', scope.row.id)">
+              <Icon icon="ep:edit" />修改
+            </el-button>
+            <el-button type="primary" link @click="handleDelete(scope.row.id)">
+              <Icon icon="ep:delete" />删除
+            </el-button>
+          </div>
+        </template>
+      </el-table-column>
+    </el-table>
+    <Pagination
+      :total="total"
+      v-model:page="queryParams.page"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+    />
+  </ContentWrap>
+
+  <!-- 添加或修改用户对话框 -->
+  <SparePartForm ref="formRef" @success="getList" />
+  <!-- 用户导入对话框 -->
+  <SparePartImportForm ref="importFormRef" @success="getList" />
+</template>
+<script lang="ts" setup>
+import { dateFormatter } from '@/utils/formatTime'
+import download from '@/utils/download'
+import * as SparePartApi from '@/api/model/sparePart'
+import SparePartForm from './SparePartForm.vue'
+import SparePartImportForm from './SparePartImportForm.vue'
+
+defineOptions({ name: 'ModelDevice' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+
+const loading = ref(true) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref([]) // 列表的数
+const queryParams = reactive({
+  page: 1,
+  pageSize: 10,
+  repairName: undefined,
+  repairNumber: undefined
+})
+const queryFormRef = ref() // 搜索的表单
+
+/** 查询列表 */
+const getList = async () => {
+  loading.value = true
+  try {
+    const data = await SparePartApi.getSparePartPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  queryParams.page = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 添加/修改操作 */
+const formRef = ref()
+const openForm = (type: string, id?: number) => {
+  formRef.value.open(type, id)
+}
+
+/** 用户导入 */
+const importFormRef = ref()
+const handleImport = () => {
+  importFormRef.value.open()
+}
+
+/** 导出按钮操作 */
+const exportLoading = ref(false)
+const handleExport = async () => {
+  try {
+    // 导出的二次确认
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await SparePartApi.exportSparePart(queryParams)
+    download.excel(data, '用户数据.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 删除按钮操作 */
+const handleDelete = async (id: number) => {
+  try {
+    // 删除的二次确认
+    await message.delConfirm()
+    // 发起删除
+    await SparePartApi.deleteSparePart(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  getList()
+})
+</script>
+<style lang="scss" scoped>
+.tab-pane {
+  width: 100%;
+  .tab-container {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    .left {
+      width: 300px;
+    }
+    .right {
+      width: calc(100% - 320px);
+    }
+  }
+}
+</style>
