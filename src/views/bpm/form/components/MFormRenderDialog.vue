@@ -1,5 +1,5 @@
 <template>
-  <el-dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="600px" :before-close="handleClose">
+  <el-dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="80%" :before-close="handleClose">
     <div style="minHeight:500px">
       <v-form-render :form-json="formJson" :form-data="formData" :option-data="optionData" ref="render"/>
     </div>
@@ -57,11 +57,12 @@ function handleClose () {
 onMounted(async () => {
   const id = props.formId
   const res = await FormApi.getForm(id)
-  console.log(res,'res');
   proxy.$refs.render.setFormJson(JSON.parse(res.conf))
-  proxy.$refs.render.setReadMode(true)
-  console.log(proxy.$refs.designer,'proxy');
+  console.log(res,'res');
+  console.log(proxy.$refs.render,'render');
 })
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+
+</style>
