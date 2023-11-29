@@ -1,10 +1,15 @@
 <template>
   <el-tree-select
+    ref="treeSelect"
+    class="tree-select"
     :model-value="modelValue"
     :data="treeData"
     :render-after-expand="false"
     :props="deviceProps"
-    @change="$emit('update:modelValue', $event)"
+    :show-checkbox="checkable"
+    :multiple="multiple"
+    @change="handleChange"
+    @check="handleCheck"
     filterable
   />
 </template>
@@ -14,11 +19,30 @@ import { deviceProps } from '@/utils/tree'
 import * as FactoryApi from '@/api/model/factory'
 import { isEmpty } from 'lodash-es'
 
-defineProps({
-  modelValue: Object
+const props = defineProps({
+  modelValue: Object,
+  checkable: Boolean,
+  multiple: Boolean
 })
 
+const emits = defineEmits(['update:modelValue'])
+
+const treeSelect = ref()
 const treeData = ref<Tree[]>([])
+
+const handleChange = (value) => {
+  if (!props.multiple) emits('update:modelValue', value)
+}
+
+const handleCheck = () => {
+  if (props.multiple) {
+    const checkedList = treeSelect.value
+      .getCheckedNodes()
+      .filter((item) => item.eqpId && !item.hide)
+      .map((item) => item.number)
+    emits('update:modelValue', checkedList)
+  }
+}
 
 const handleTree = (treeData, newTree) => {
   treeData.forEach((item) => {
@@ -26,7 +50,7 @@ const handleTree = (treeData, newTree) => {
 
     let node = {
       ...item,
-      disabled: !item.eqpId,
+      disabled: !props.multiple && !item.eqpId,
       children: []
     }
     if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees, node.children)
@@ -47,4 +71,8 @@ onMounted(() => {
   getTree()
 })
 </script>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.tree-select {
+  width: 100%;
+}
+</style>
