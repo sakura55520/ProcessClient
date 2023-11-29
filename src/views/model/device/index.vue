@@ -130,7 +130,7 @@
           <el-table-column label="操作" align="center" width="160">
             <template #default="scope">
               <div class="flex items-center justify-center">
-                <el-button type="primary" link @click="openForm('update', scope.row.id)">
+                <el-button type="primary" link @click="openForm('update', scope.row)">
                   <Icon icon="ep:edit" />修改
                 </el-button>
                 <el-button type="primary" link @click="handleDelete(scope.row.id)">
@@ -210,8 +210,8 @@ const handleSelected = async (row) => {
 
 /** 添加/修改操作 */
 const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
+const openForm = (type: string, row?: number) => {
+  formRef.value.open(type, row)
 }
 
 /** 用户导入 */

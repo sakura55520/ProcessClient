@@ -12,12 +12,20 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="设备名称" prop="eqpName">
-            <el-input v-model="formData.eqpName" placeholder="请输入设备名称" />
+            <el-input
+              v-model="formData.eqpName"
+              placeholder="请输入设备名称"
+              :disabled="formType === 'update'"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="设备编号" prop="eqpNumber">
-            <el-input v-model="formData.eqpNumber" placeholder="请输入设备编号" />
+            <el-input
+              v-model="formData.eqpNumber"
+              placeholder="请输入设备编号"
+              :disabled="formType === 'update'"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -184,7 +192,7 @@
       >
       <el-form-item>
         <CustomUploadFile
-          v-model:modelValue="formData.equipmentPhoto"
+          v-model:modelValue="formData.equipmentPhotos"
           :file-type="['jpeg', 'png', 'mp4']"
           :limit="10"
           :file-size="20"
@@ -193,7 +201,7 @@
       <h3>文档资料</h3>
       <el-form-item>
         <CustomUploadFile
-          v-model:modelValue="formData.documentData"
+          v-model:modelValue="formData.documentDatas"
           :file-type="['doc', 'docx', 'pdf']"
           :limit="10"
           :file-size="20"
@@ -237,8 +245,8 @@ const formData = ref<any>({
   contactPerson: '',
   contactInfo: '',
   eqpModuleVos: [],
-  equipmentPhoto: [],
-  documentData: []
+  equipmentPhotos: [],
+  documentDatas: []
 })
 const formRules = reactive({
   eqpName: [{ required: true, message: '设备名称不能为空', trigger: 'blur' }],
@@ -277,16 +285,17 @@ const deleteModule = (index) => {
 }
 
 /** 打开弹窗 */
-const open = async (type: string, id?: number) => {
+const open = async (type: string, row?) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
   // 修改时，设置数据
-  if (id) {
+  if (row) {
     formLoading.value = true
     try {
-      formData.value = await DeviceApi.getDevice(id)
+      // formData.value = await DeviceApi.getDevice(id)
+      formData.value = row
     } finally {
       formLoading.value = false
     }
@@ -342,8 +351,8 @@ const resetForm = () => {
     contactPerson: '',
     contactInfo: '',
     eqpModuleVos: [],
-    equipmentPhoto: [],
-    documentData: []
+    equipmentPhotos: [],
+    documentDatas: []
   }
   formRef.value?.resetFields()
 }
