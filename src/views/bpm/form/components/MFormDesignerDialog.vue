@@ -1,6 +1,6 @@
 <template>
   <el-dialog :fullscreen="true" :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="95%" :before-close="handleClose">
-    <v-form-designer ref="designer"></v-form-designer>
+    <v-form-designer ref="designer" :global-dsv="dsv"></v-form-designer>
     <template #footer>
       <span class="dialog-footer">
         <el-button @click="handleClose()">取 消</el-button>
@@ -72,7 +72,11 @@ const props = defineProps({
   },
 })
 
-
+const dsv = ref({
+  "myTestURL": "xxx",
+  "token": "aabbcc",
+  "countLimit": 600
+})
 const saveDialogVisible = ref(false)
 const formData = ref({})
 const formLoading = ref(false) // 表单的加载中：提交的按钮禁用

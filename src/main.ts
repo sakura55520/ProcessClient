@@ -1,3 +1,6 @@
+import { createApp } from 'vue'
+// 引入全局api请求方法
+import request from '@/config/axios'
 // 引入unocss css
 import '@/plugins/unocss'
 
@@ -24,6 +27,17 @@ import 'element-plus/dist/index.css'
 import {registerIcon} from '@/utils/el-icons'
 import SvgIcon from '@/components/svgIcon/index.vue'  //svg组件
 
+import JsBridge from "./utils/JsBridge"
+if (typeof window !== 'undefined') {
+  window.$jsbridge = JsBridge;
+  window.$req = request
+  if(/(android)/i.test(navigator.userAgent)){
+    window.$isApp = true
+  }else{
+    window.$isApp = false
+  }
+}
+
 // 引入 form-create
 // import { setupFormCreate } from '@/plugins/formCreate'
 
@@ -42,7 +56,7 @@ import router, { setupRouter } from '@/router'
 // 权限
 import { setupAuth } from '@/directives'
 
-import { createApp } from 'vue'
+
 
 import App from './App.vue'
 
@@ -54,6 +68,7 @@ import Logger from '@/utils/Logger'
 import VueDOMPurifyHTML from 'vue-dompurify-html' // 解决v-html 的安全隐患
 
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+
 
 // 创建实例
 const setupAll = async () => {
