@@ -239,7 +239,9 @@
   <ModelImportForm ref="importFormRef" @success="getList" />
 
   <!-- 弹窗：表单详情 -->
-  <Dialog title="表单详情" v-model="formDetailVisible" width="800" />
+  <Dialog title="表单详情" v-model="formDetailVisible" width="800" >
+    <v-form-render :form-json="formJson" :form-data="formData" :option-data="optionData" ref="render"/>
+  </Dialog>
 
   <!-- 弹窗：流程模型图的预览 -->
   <Dialog title="流程图" v-model="bpmnDetailVisible" width="800">
@@ -280,6 +282,10 @@ const queryParams = reactive({
   category: undefined
 })
 const queryFormRef = ref() // 搜索的表单
+
+const formJson = ref({})
+const formData = ref({})
+const optionData = ref({})
 
 /** 查询列表 */
 const getList = async () => {
@@ -408,8 +414,9 @@ const handleFormDetail = async (row) => {
   if (row.formType == 10) {
     // 设置表单
     const data = await FormApi.getForm(row.formId)
-    // 弹窗打开
     formDetailVisible.value = true
+    formJson.value = JSON.parse(data.conf)
+    // 弹窗打开
   } else {
     await push({
       path: row.formCustomCreatePath

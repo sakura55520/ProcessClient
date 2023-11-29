@@ -67,8 +67,9 @@
         <span class="el-icon-document">申请信息【{{ processInstance.name }}】</span>
       </template>
       <!-- 情况一：流程表单 -->
-      <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="6" :span="16">
-        <v-form-render ref="render" />
+      <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="0" :span="24">
+        <!-- style="pointer-events:none;" -->
+        <v-form-render ref="render" style="" :form-json="JSON.parse(processInstance.processDefinition.formConf)" :form-data="{}" :option-data="{}"/>
       </el-col>
       <!-- 情况二：业务表单 -->
       <div v-if="processInstance?.processDefinition?.formType === 20">
