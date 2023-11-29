@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000">
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000" :scroll="true" :maxHeight="600">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -137,7 +137,16 @@
       >
       <el-form-item>
         <CustomUploadFile
-          v-model:modelValue="formData.repairPhoto"
+          v-model:modelValue="formData.repairPhotos"
+          :file-type="['jpeg', 'png', 'mp4']"
+          :limit="10"
+          :file-size="20"
+        />
+      </el-form-item>
+      <h3>备件文件</h3>
+      <el-form-item>
+        <CustomUploadFile
+          v-model:modelValue="formData.repairDocuments"
           :file-type="['jpeg', 'png', 'mp4']"
           :limit="10"
           :file-size="20"
@@ -176,7 +185,8 @@ const formData = ref({
   lifeMonitor: undefined,
   repairUnit: '',
   repairCost: undefined,
-  repairPhoto: []
+  repairPhotos: [],
+  repairDocuments: []
 })
 const formRules = reactive({
   repairName: [{ required: true, message: '备件名称不能为空', trigger: 'blur' }],
@@ -201,16 +211,16 @@ const repairModelList = ref<any[]>([])
 const repairList = ref<any>([])
 
 /** 打开弹窗 */
-const open = async (type: string, id?: number) => {
+const open = async (type: string, row) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
   // 修改时，设置数据
-  if (id) {
+  if (row) {
     formLoading.value = true
     try {
-      formData.value = await SparePartApi.getSparePart(id)
+      formData.value = row
     } finally {
       formLoading.value = false
     }
@@ -263,7 +273,8 @@ const resetForm = () => {
     lifeMonitor: undefined,
     repairUnit: '',
     repairCost: undefined,
-    repairPhoto: []
+    repairPhotos: [],
+    repairDocuments: []
   }
   formRef.value?.resetFields()
 }

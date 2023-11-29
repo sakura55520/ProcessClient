@@ -47,72 +47,111 @@
         align="center"
         prop="repairName"
         :show-overflow-tooltip="true"
+        width="120"
       />
       <el-table-column
         label="物料编码"
         align="center"
         prop="repairNumber"
         :show-overflow-tooltip="true"
+        width="120"
       />
       <el-table-column
         label="备件类型"
         align="center"
         prop="categoryVos"
         :show-overflow-tooltip="true"
-      />
+        width="150"
+      >
+        <template #default="scope">
+          <div class="tags">
+            <el-tag :key="category.id" v-for="category in scope.row.categoryVos">{{
+              category.category
+            }}</el-tag>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column
         label="规格型号"
         align="center"
         prop="repairModel"
         :show-overflow-tooltip="true"
+        width="120"
       />
       <el-table-column
         label="生产厂家"
         align="center"
         prop="manufacturer"
         :show-overflow-tooltip="true"
+        width="100"
       />
       <el-table-column
         label="代替配件"
         align="center"
         prop="replacePartInfo"
         :show-overflow-tooltip="true"
-      />
+        width="150"
+      >
+        <template #default="scope">
+          <div class="tags">
+            <el-tag
+              :key="replacePartInfo.id"
+              v-for="replacePartInfo in scope.row.replacePartInfos"
+              >{{ replacePartInfo.repairName }}</el-tag
+            >
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column
         label="关联设备"
         align="center"
         prop="eqpModules"
         :show-overflow-tooltip="true"
-      />
+        width="150"
+      >
+        <template #default="scope">
+          <div class="tags">
+            <el-tag :key="eqpModule.id" v-for="eqpModule in scope.row.eqpModules">{{
+              eqpModule.eqpId
+            }}</el-tag>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column
         label="寿命监控"
         align="center"
         prop="lifeMonitor"
         :show-overflow-tooltip="true"
-      />
+      >
+        <template #default="scope">
+          {{ `${scope.row.lifeMonitor} ${scope.row.lifeMonitorUnit}` }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="单位"
         align="center"
         prop="repairUnit"
         :show-overflow-tooltip="true"
+        width="100"
       />
       <el-table-column
         label="参考单价"
         align="center"
         prop="repairCost"
         :show-overflow-tooltip="true"
+        width="100"
       />
-      <el-table-column
+      <!-- <el-table-column
         label="更新时间"
         align="center"
         prop="updateTime"
         :formatter="dateFormatter"
         :show-overflow-tooltip="true"
-      />
+      /> -->
       <el-table-column label="操作" align="center" width="160">
         <template #default="scope">
           <div class="flex items-center justify-center">
-            <el-button type="primary" link @click="openForm('update', scope.row.id)">
+            <el-button type="primary" link @click="openForm('update', scope.row)">
               <Icon icon="ep:edit" />修改
             </el-button>
             <el-button type="primary" link @click="handleDelete(scope.row.id)">
@@ -184,8 +223,8 @@ const resetQuery = () => {
 
 /** 添加/修改操作 */
 const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
+const openForm = (type: string, row?) => {
+  formRef.value.open(type, row)
 }
 
 /** 用户导入 */
@@ -242,5 +281,10 @@ onMounted(() => {
       width: calc(100% - 320px);
     }
   }
+}
+.tags {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
 }
 </style>
