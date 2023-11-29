@@ -45,49 +45,56 @@
             align="center"
             prop="eqpName"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="设备编号"
             align="center"
             prop="eqpNumber"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="类别"
             align="center"
             prop="category"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="规格型号"
             align="center"
             prop="eqpModel"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="固定资产编号"
             align="center"
             prop="assetNumber"
             :show-overflow-tooltip="true"
-            width="150"
+            width="120"
           />
           <el-table-column
             label="使用部门"
             align="center"
-            prop="departmentId"
+            prop="department"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="安装地点"
             align="center"
             prop="installLocation"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="厂商"
             align="center"
             prop="manufacturer"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="出厂时间"
@@ -101,7 +108,12 @@
             align="center"
             prop="expiryPeriod"
             :show-overflow-tooltip="true"
-          />
+            width="120"
+          >
+            <template #default="scope">
+              {{ `${scope.row.expiryPeriod} ${scope.row.expiryPeriodUnit}` }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="负责人"
             align="center"
@@ -113,6 +125,7 @@
             align="center"
             prop="contactInfo"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column label="操作" align="center" width="160">
             <template #default="scope">
