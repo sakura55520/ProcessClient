@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000" :scroll="true" :maxHeight="600">
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -8,25 +8,25 @@
       label-width="120px"
       label-position="left"
     >
-      <h3>设备基本信息</h3>
+      <h3>备件基本信息</h3>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="设备名称" prop="eqpName">
-            <el-input v-model="formData.eqpName" placeholder="请输入设备名称" />
+          <el-form-item label="备件名称" prop="repairName">
+            <el-input v-model="formData.repairName" placeholder="请输入备件名称" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="设备编号" prop="eqpNumber">
-            <el-input v-model="formData.eqpNumber" placeholder="请输入设备编号" />
+          <el-form-item label="物料编码" prop="repairNumber">
+            <el-input v-model="formData.repairNumber" placeholder="请输入物料编码" />
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="类别" prop="category">
-            <el-select class="select" v-model="formData.category" placeholder="请选择类别">
+          <el-form-item label="备件类型" prop="categoryVos">
+            <el-select class="select" v-model="formData.categoryVos" placeholder="请选择备件类型">
               <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_CATEGORY)"
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_CATEGORY)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -35,17 +35,10 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="层级" prop="treeId">
-            <factory-tree-select v-model:modelValue="formData.treeId" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="规格型号" prop="eqpModel">
-            <el-select class="select" v-model="formData.eqpModel" placeholder="请选择规格型号">
+          <el-form-item label="规格型号" prop="repairModel">
+            <el-select class="select" v-model="formData.repairModel" placeholder="请选择规格型号">
               <el-option
-                v-for="dict in eqpModelList"
+                v-for="dict in repairModelList"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -53,128 +46,87 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="12">
-          <el-form-item label="固定资产编号" prop="assetNumber">
-            <el-input v-model="formData.assetNumber" placeholder="请输入固定资产编号" />
-          </el-form-item>
-        </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="使用部门" prop="departmentId">
-            <el-tree-select
-              class="department-id"
-              v-model="formData.departmentId"
-              :data="deptList"
-              :props="defaultProps"
-              check-strictly
-              node-key="id"
-              placeholder="请选择部门"
-            />
+          <el-form-item label="原厂备件" prop="oemPart">
+            <el-select class="select" v-model="formData.oemPart" placeholder="请选择是否为原厂备件">
+              <el-option label="是" :value="false" />
+              <el-option label="否" :value="true" />
+            </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="12">
-          <el-form-item label="安装地点" prop="installLocation">
-            <el-input v-model="formData.installLocation" placeholder="请输入安装地点" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="生产厂家" prop="manufacturer">
             <el-input v-model="formData.manufacturer" placeholder="请输入生产厂家" />
           </el-form-item>
         </el-col>
+      </el-row>
+      <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="出厂日期" prop="manufactureDate">
-            <el-date-picker
-              style="width: 100%"
-              v-model="formData.manufactureDate"
-              type="date"
-              placeholder="请输入出厂日期"
-              value-format="x"
+          <el-form-item label="代替配件" prop="replacePartInfo">
+            <el-select
+              class="select"
+              v-model="formData.replacePartInfo"
+              placeholder="请选择代替配件"
+              multiple
+            >
+              <el-option
+                v-for="repair in repairList"
+                :key="repair.id"
+                :label="repair.repairName"
+                :value="repair.id"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="关联设备" prop="eqpModules">
+            <device-tree-select
+              v-model:modelValue="formData.eqpModules"
+              :multiple="true"
+              :checkable="true"
             />
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="使用期限" prop="expiryPeriod">
+          <el-form-item label="寿命监控" prop="lifeMonitor">
             <div class="expiry-period">
               <el-input-number
-                v-model="formData.expiryPeriod"
-                placeholder="请输入使用期限"
+                v-model="formData.lifeMonitor"
+                placeholder="请输入额定寿命"
                 :min="0"
                 class="number"
               />
-              <span class="unit"> 天 </span>
+              <span class="unit"> {{ formData.lifeMonitorUnit }} </span>
             </div>
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="负责人" prop="contactPerson">
-            <el-input v-model="formData.contactPerson" placeholder="请输入负责人" />
+          <el-form-item label="单位" prop="repairUnit">
+            <el-input v-model="formData.repairUnit" placeholder="请输入单位" />
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="联系方式" prop="contactInfo">
-            <el-input v-model="formData.contactInfo" placeholder="请输入联系方式" />
+          <el-form-item label="参考单价" prop="repairCost">
+            <div class="expiry-period">
+              <el-input-number
+                v-model="formData.repairCost"
+                placeholder="请输入参考单价"
+                :min="0"
+                class="number"
+              />
+              <span class="unit"> 元 </span>
+            </div>
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="组件" prop="eqpModuleVos">
-        <div class="eqp-module">
-          <div class="module-header"><div>组件类型</div><div>组件名称</div></div>
-          <div v-for="(eqpModuleVo, index) in formData.eqpModuleVos" :key="index">
-            <div class="module-container">
-              <el-form-item
-                :prop="'eqpModuleVos.' + index + '.moduleTypeName'"
-                :rules="{
-                  required: true,
-                  message: '组件类型不能为空',
-                  trigger: 'blur'
-                }"
-              >
-                <el-select
-                  class="module-input"
-                  v-model="eqpModuleVo.moduleTypeName"
-                  placeholder="请选择组件类型"
-                >
-                  <el-option
-                    v-for="dict in getIntDictOptions(DICT_TYPE.MODULE_TYPE_NAME)"
-                    :key="dict.value"
-                    :label="dict.label"
-                    :value="dict.value"
-                  />
-                </el-select>
-              </el-form-item>
-              <el-form-item
-                :prop="'eqpModuleVos.' + index + '.moduleName'"
-                :rules="{
-                  required: true,
-                  message: '组件名称不能为空',
-                  trigger: 'blur'
-                }"
-              >
-                <el-input
-                  class="module-input"
-                  v-model="eqpModuleVo.moduleName"
-                  placeholder="请输入组件名称"
-                />
-              </el-form-item>
-
-              <el-button type="danger" link @click="deleteModule(index)">
-                <Icon icon="ep:delete" />
-              </el-button>
-            </div>
-          </div>
-          <el-button type="primary" link @click="addModule">+ 组件</el-button>
-        </div>
-      </el-form-item>
       <h3
-        >设备照片
+        >备件照片
         <el-tooltip placement="right">
           <template #content>
             <div>1.上传设备照片或视频</div>
@@ -185,17 +137,8 @@
       >
       <el-form-item>
         <CustomUploadFile
-          v-model:modelValue="formData.equipmentPhoto"
+          v-model:modelValue="formData.repairPhoto"
           :file-type="['jpeg', 'png', 'mp4']"
-          :limit="10"
-          :file-size="20"
-        />
-      </el-form-item>
-      <h3>文档资料</h3>
-      <el-form-item>
-        <CustomUploadFile
-          v-model:modelValue="formData.documentData"
-          :file-type="['doc', 'docx', 'pdf']"
           :limit="10"
           :file-size="20"
         />
@@ -209,9 +152,7 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as DeviceApi from '@/api/model/device'
-import * as DeptApi from '@/api/system/dept'
-import { defaultProps, handleTree } from '@/utils/tree'
+import * as SparePartApi from '@/api/model/sparePart'
 
 defineOptions({ name: 'SystemUserForm' })
 const { t } = useI18n() // 国际化
@@ -221,36 +162,31 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<any>({
+const formData = ref({
   id: undefined,
-  eqpName: '',
-  eqpNumber: '',
-  category: '',
-  treeId: undefined,
-  eqpModel: '',
-  assetNumber: '',
-  departmentId: undefined,
-  installLocation: '',
+  repairName: '',
+  repairNumber: '',
+  categoryVos: '',
+  repairModel: '',
+  oemPart: undefined,
   manufacturer: '',
-  manufactureDate: '',
-  expiryPeriod: undefined,
-  expiryPeriodUnit: '天',
-  contactPerson: '',
-  contactInfo: '',
-  eqpModuleVos: [],
-  equipmentPhoto: [],
-  documentData: []
+  replacePartInfo: [],
+  eqpModules: [],
+  lifeMonitorUnit: '天',
+  lifeMonitor: undefined,
+  repairUnit: '',
+  repairCost: undefined,
+  repairPhoto: []
 })
 const formRules = reactive({
-  eqpName: [{ required: true, message: '设备名称不能为空', trigger: 'blur' }],
-  eqpNumber: [{ required: true, message: '设备编号不能为空', trigger: 'blur' }],
-  category: [{ required: true, message: '类别不能为空', trigger: 'blur' }],
-  treeId: [{ required: true, message: '层级不能为空', trigger: 'blur' }],
-  eqpModel: [{ required: true, message: '规格型号不能为空', trigger: 'blur' }],
+  repairName: [{ required: true, message: '备件名称不能为空', trigger: 'blur' }],
+  repairNumber: [{ required: true, message: '物料编码不能为空', trigger: 'blur' }],
+  categoryVos: [{ required: true, message: '备件类型不能为空', trigger: 'blur' }],
+  repairModel: [{ required: true, message: '规格型号不能为空', trigger: 'blur' }],
   manufacturer: [{ required: true, message: '生产厂家不能为空', trigger: 'blur' }],
-  manufactureDate: [{ required: true, message: '出厂日期不能为空', trigger: 'blur' }],
-  expiryPeriod: [{ required: true, message: '使用期限不能为空', trigger: 'blur' }],
-  eqpModuleVos: [{ required: true, message: '组件不能为空', trigger: 'blur' }]
+  eqpModules: [{ required: true, message: '关联设备不能为空', trigger: 'blur' }],
+  lifeMonitor: [{ required: true, message: '额定寿命不能为空', trigger: 'blur' }],
+  repairUnit: [{ required: true, message: '单位不能为空', trigger: 'blur' }]
   // mobile: [
   //   {
   //     pattern: /^(?:(?:\+|00)86)?1(?:3[\d]|4[5-79]|5[0-35-9]|6[5-7]|7[0-8]|8[\d]|9[189])\d{8}$/,
@@ -260,22 +196,9 @@ const formRules = reactive({
   // ]
 })
 const formRef = ref() // 表单 Ref
-const deptList = ref<Tree[]>([]) // 树形结构
 
-const eqpModelList = ref<any[]>([])
-
-const addModule = () => {
-  formData.value.eqpModuleVos.push({
-    moduleTypeName: '',
-    moduleName: ''
-  })
-}
-
-const deleteModule = (index) => {
-  const eqpModuleVos = [...formData.value.eqpModuleVos]
-  eqpModuleVos.splice(index, 1)
-  formData.value.eqpModuleVos = eqpModuleVos
-}
+const repairModelList = ref<any[]>([])
+const repairList = ref<any>([])
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -287,14 +210,14 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await DeviceApi.getDevice(id)
+      formData.value = await SparePartApi.getSparePart(id)
     } finally {
       formLoading.value = false
     }
   }
 
-  // 加载部门树
-  deptList.value = handleTree(await DeptApi.getSimpleDeptList())
+  const data = await SparePartApi.getSparePartPage({ page: 1, pageSize: 10000 })
+  repairList.value = data.list
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -310,10 +233,10 @@ const submitForm = async () => {
   try {
     const data = formData.value
     if (formType.value === 'create') {
-      await DeviceApi.createDevice(data)
+      await SparePartApi.createSparePart(data)
       message.success(t('common.createSuccess'))
     } else {
-      await DeviceApi.updateDevice(data)
+      await SparePartApi.updateSparePart(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -328,34 +251,29 @@ const submitForm = async () => {
 const resetForm = () => {
   formData.value = {
     id: undefined,
-    eqpName: '',
-    eqpNumber: '',
-    category: '',
-    treeId: undefined,
-    eqpModel: '',
-    assetNumber: '',
-    departmentId: undefined,
-    installLocation: '',
+    repairName: '',
+    repairNumber: '',
+    categoryVos: '',
+    repairModel: '',
+    oemPart: undefined,
     manufacturer: '',
-    manufactureDate: '',
-    expiryPeriod: undefined,
-    expiryPeriodUnit: '天',
-    contactPerson: '',
-    contactInfo: '',
-    eqpModuleVos: [],
-    equipmentPhoto: [],
-    documentData: []
+    replacePartInfo: [],
+    eqpModules: [],
+    lifeMonitorUnit: '天',
+    lifeMonitor: undefined,
+    repairUnit: '',
+    repairCost: undefined,
+    repairPhoto: []
   }
   formRef.value?.resetFields()
 }
 
 watch(
-  () => formData.value.category,
+  () => formData.value.categoryVos,
   (val) => {
-    eqpModelList.value = getIntDictOptions(`system_eqp_model_${val}`)
-
-    if (eqpModelList.value.every((item) => item.value !== formData.value.eqpModel))
-      formData.value.eqpModel = ''
+    repairModelList.value = getIntDictOptions(`system_repair_model_${val}`)
+    if (repairModelList.value.every((item) => item.value !== formData.value.repairModel))
+      formData.value.repairModel = ''
   },
   {
     immediate: true

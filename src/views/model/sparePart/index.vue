@@ -34,9 +34,9 @@
         <el-button type="warning" plain @click="handleImport">
           <Icon icon="ep:upload" /> 导入
         </el-button>
-        <el-button type="success" plain @click="handleExport" :loading="exportLoading">
+        <!-- <el-button type="success" plain @click="handleExport" :loading="exportLoading">
           <Icon icon="ep:download" />导出
-        </el-button>
+        </el-button> -->
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -131,9 +131,9 @@
   </ContentWrap>
 
   <!-- 添加或修改用户对话框 -->
-  <DeviceForm ref="formRef" @success="getList" />
+  <SparePartForm ref="formRef" @success="getList" />
   <!-- 用户导入对话框 -->
-  <DeviceImportForm ref="importFormRef" @success="getList" />
+  <SparePartImportForm ref="importFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
@@ -162,7 +162,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SparePartApi.getDevicePage(queryParams)
+    const data = await SparePartApi.getSparePartPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -202,7 +202,7 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await SparePartApi.exportDevice(queryParams)
+    const data = await SparePartApi.exportSparePart(queryParams)
     download.excel(data, '用户数据.xls')
   } catch {
   } finally {
@@ -216,7 +216,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SparePartApi.deleteDevice(id)
+    await SparePartApi.deleteSparePart(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

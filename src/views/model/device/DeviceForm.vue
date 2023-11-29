@@ -107,7 +107,7 @@
                 :min="0"
                 class="number"
               />
-              <span class="unit"> 天 </span>
+              <span class="unit"> {{ formData.expiryPeriodUnit }} </span>
             </div>
           </el-form-item>
         </el-col>

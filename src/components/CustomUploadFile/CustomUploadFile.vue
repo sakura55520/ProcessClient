@@ -42,7 +42,7 @@ import type {
   UploadRawFile,
   UploadFile
 } from 'element-plus'
-import { isArray, isString } from '@/utils/is'
+import { downloadByUrl } from '@/utils/filt'
 
 defineOptions({ name: 'UploadFile' })
 
@@ -63,9 +63,7 @@ const props = defineProps({
 // ========== 上传相关 ==========
 const valueRef = ref(props.modelValue)
 const uploadRef = ref<UploadInstance>()
-const uploadList = ref<UploadUserFile[]>([])
 const fileList = ref<UploadUserFile[]>([])
-const uploadNumber = ref<number>(0)
 const uploadHeaders = ref({
   Authorization: 'Bearer ' + getAccessToken(),
   'tenant-id': getTenantId()
@@ -94,7 +92,6 @@ const beforeUpload: UploadProps['beforeUpload'] = (file: UploadRawFile) => {
     return false
   }
   message.success('正在上传文件，请稍候...')
-  uploadNumber.value++
 }
 
 // 文件上传成功
@@ -121,7 +118,7 @@ const handleRemove = (file) => {
   }
 }
 const handlePreview: UploadProps['onPreview'] = (uploadFile) => {
-  console.log(uploadFile)
+  downloadByUrl({ fileName: uploadFile.name, url: uploadFile.url })
 }
 
 // 监听模型绑定值变动
