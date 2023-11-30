@@ -98,8 +98,9 @@
             <el-date-picker
               style="width: 100%"
               v-model="formData.manufactureDate"
-              type="date"
+              type="datetime"
               placeholder="请输入出厂日期"
+              value-format="YYYY-MM-DD HH:mm:ss"
             />
           </el-form-item>
         </el-col>

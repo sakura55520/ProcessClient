@@ -174,7 +174,7 @@ const queryParams = reactive({
   page: 1,
   pageSize: 10,
   eqpName: '',
-  treeId: []
+  treeIds: ''
 })
 const queryFormRef = ref() // 搜索的表单
 const tree = ref()
@@ -205,7 +205,9 @@ const resetQuery = () => {
 
 /** 处理部门被点击 */
 const handleSelected = async (row) => {
-  queryParams.treeId = await tree.value.getIdsById(row.id)
+  const ids = await tree.value.getIdsById(row)
+  queryParams.treeIds = ids.join(',')
+
   await getList()
 }
 
@@ -252,7 +254,8 @@ const handleDelete = async (id: number) => {
 
 /** 初始化 */
 onMounted(async () => {
-  queryParams.treeId = await tree.value.getIdsById()
+  const ids = await tree.value.getIdsById()
+  queryParams.treeIds = ids.join(',')
   await getList()
 })
 </script>
