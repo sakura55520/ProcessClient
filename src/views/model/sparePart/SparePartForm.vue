@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000">
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000" :scroll="true" :maxHeight="600">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -35,10 +35,10 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="规格型号" prop="repairModel">
-            <el-select class="select" v-model="formData.repairModel" placeholder="请选择规格型号">
+          <el-form-item label="备件级别" prop="level">
+            <el-select class="select" v-model="formData.level" placeholder="请选择备件类型">
               <el-option
-                v-for="dict in repairModelList"
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_LEVEL)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -49,6 +49,18 @@
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
+          <el-form-item label="规格型号" prop="repairModel">
+            <el-select class="select" v-model="formData.repairModel" placeholder="请选择规格型号">
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_MODEL)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
           <el-form-item label="原厂备件" prop="oemPart">
             <el-select class="select" v-model="formData.oemPart" placeholder="请选择是否为原厂备件">
               <el-option label="是" :value="false" />
@@ -56,13 +68,13 @@
             </el-select>
           </el-form-item>
         </el-col>
+      </el-row>
+      <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="生产厂家" prop="manufacturer">
             <el-input v-model="formData.manufacturer" placeholder="请输入生产厂家" />
           </el-form-item>
         </el-col>
-      </el-row>
-      <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="代替配件" prop="replacePartInfo">
             <el-select
@@ -80,6 +92,8 @@
             </el-select>
           </el-form-item>
         </el-col>
+      </el-row>
+      <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="关联设备" prop="eqpModules">
             <device-tree-select
@@ -89,8 +103,6 @@
             />
           </el-form-item>
         </el-col>
-      </el-row>
-      <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="寿命监控" prop="lifeMonitor">
             <div class="expiry-period">
@@ -104,13 +116,13 @@
             </div>
           </el-form-item>
         </el-col>
+      </el-row>
+      <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="单位" prop="repairUnit">
             <el-input v-model="formData.repairUnit" placeholder="请输入单位" />
           </el-form-item>
         </el-col>
-      </el-row>
-      <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="参考单价" prop="repairCost">
             <div class="expiry-period">
@@ -137,7 +149,16 @@
       >
       <el-form-item>
         <CustomUploadFile
-          v-model:modelValue="formData.repairPhoto"
+          v-model:modelValue="formData.repairPhotos"
+          :file-type="['jpeg', 'png', 'mp4']"
+          :limit="10"
+          :file-size="20"
+        />
+      </el-form-item>
+      <h3>备件文件</h3>
+      <el-form-item>
+        <CustomUploadFile
+          v-model:modelValue="formData.repairDocuments"
           :file-type="['jpeg', 'png', 'mp4']"
           :limit="10"
           :file-size="20"
@@ -167,6 +188,7 @@ const formData = ref({
   repairName: '',
   repairNumber: '',
   categoryVos: '',
+  level: '',
   repairModel: '',
   oemPart: undefined,
   manufacturer: '',
@@ -176,7 +198,8 @@ const formData = ref({
   lifeMonitor: undefined,
   repairUnit: '',
   repairCost: undefined,
-  repairPhoto: []
+  repairPhotos: [],
+  repairDocuments: []
 })
 const formRules = reactive({
   repairName: [{ required: true, message: '备件名称不能为空', trigger: 'blur' }],
@@ -197,20 +220,19 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 
-const repairModelList = ref<any[]>([])
 const repairList = ref<any>([])
 
 /** 打开弹窗 */
-const open = async (type: string, id?: number) => {
+const open = async (type: string, row) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
   // 修改时，设置数据
-  if (id) {
+  if (row) {
     formLoading.value = true
     try {
-      formData.value = await SparePartApi.getSparePart(id)
+      formData.value = row
     } finally {
       formLoading.value = false
     }
@@ -254,6 +276,7 @@ const resetForm = () => {
     repairName: '',
     repairNumber: '',
     categoryVos: '',
+    level: '',
     repairModel: '',
     oemPart: undefined,
     manufacturer: '',
@@ -263,22 +286,11 @@ const resetForm = () => {
     lifeMonitor: undefined,
     repairUnit: '',
     repairCost: undefined,
-    repairPhoto: []
+    repairPhotos: [],
+    repairDocuments: []
   }
   formRef.value?.resetFields()
 }
-
-watch(
-  () => formData.value.categoryVos,
-  (val) => {
-    repairModelList.value = getIntDictOptions(`system_repair_model_${val}`)
-    if (repairModelList.value.every((item) => item.value !== formData.value.repairModel))
-      formData.value.repairModel = ''
-  },
-  {
-    immediate: true
-  }
-)
 </script>
 <style lang="scss" scoped>
 .select {

@@ -2,7 +2,7 @@
   <div class="tab-container">
     <div class="left">
       <ContentWrap class="h-1/1">
-        <device-tree @handleSelected="handleSelected" />
+        <device-tree ref="tree" @handleSelected="handleSelected" />
       </ContentWrap>
     </div>
     <div class="right">
@@ -45,49 +45,56 @@
             align="center"
             prop="eqpName"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="设备编号"
             align="center"
             prop="eqpNumber"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="类别"
             align="center"
             prop="category"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="规格型号"
             align="center"
             prop="eqpModel"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="固定资产编号"
             align="center"
             prop="assetNumber"
             :show-overflow-tooltip="true"
-            width="150"
+            width="120"
           />
           <el-table-column
             label="使用部门"
             align="center"
-            prop="departmentId"
+            prop="department"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="安装地点"
             align="center"
             prop="installLocation"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="厂商"
             align="center"
             prop="manufacturer"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="出厂时间"
@@ -101,7 +108,12 @@
             align="center"
             prop="expiryPeriod"
             :show-overflow-tooltip="true"
-          />
+            width="120"
+          >
+            <template #default="scope">
+              {{ `${scope.row.expiryPeriod} ${scope.row.expiryPeriodUnit}` }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="负责人"
             align="center"
@@ -113,11 +125,12 @@
             align="center"
             prop="contactInfo"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column label="操作" align="center" width="160">
             <template #default="scope">
               <div class="flex items-center justify-center">
-                <el-button type="primary" link @click="openForm('update', scope.row.id)">
+                <el-button type="primary" link @click="openForm('update', scope.row)">
                   <Icon icon="ep:edit" />修改
                 </el-button>
                 <el-button type="primary" link @click="handleDelete(scope.row.id)">
@@ -161,9 +174,10 @@ const queryParams = reactive({
   page: 1,
   pageSize: 10,
   eqpName: '',
-  treeId: 0
+  treeId: []
 })
 const queryFormRef = ref() // 搜索的表单
+const tree = ref()
 
 /** 查询列表 */
 const getList = async () => {
@@ -191,14 +205,14 @@ const resetQuery = () => {
 
 /** 处理部门被点击 */
 const handleSelected = async (row) => {
-  queryParams.treeId = row.id
+  queryParams.treeId = await tree.value.getIdsById(row.id)
   await getList()
 }
 
 /** 添加/修改操作 */
 const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
+const openForm = (type: string, row?: number) => {
+  formRef.value.open(type, row)
 }
 
 /** 用户导入 */
@@ -237,8 +251,9 @@ const handleDelete = async (id: number) => {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  queryParams.treeId = await tree.value.getIdsById()
+  await getList()
 })
 </script>
 <style lang="scss" scoped>
