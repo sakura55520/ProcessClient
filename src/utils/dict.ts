@@ -200,6 +200,7 @@ export enum DICT_TYPE {
 
   // ========== 备件模块 ===========
   SYSTEM_REPAIR_CATEGORY = 'system_repair_category',
+  SYSTEM_REPAIR_LEVEL = 'system_repair_level',
   OUTBOUND_TYPE = 'outbound_type',
   INBOUND_TYPE = 'inbound_type',
 

@@ -2,7 +2,7 @@
   <div class="tab-container">
     <div class="left">
       <ContentWrap class="h-1/1">
-        <device-tree @handleSelected="handleSelected" />
+        <device-tree ref="tree" @handleSelected="handleSelected" />
       </ContentWrap>
     </div>
     <div class="right">
@@ -174,9 +174,10 @@ const queryParams = reactive({
   page: 1,
   pageSize: 10,
   eqpName: '',
-  treeId: 0
+  treeId: []
 })
 const queryFormRef = ref() // 搜索的表单
+const tree = ref()
 
 /** 查询列表 */
 const getList = async () => {
@@ -204,7 +205,7 @@ const resetQuery = () => {
 
 /** 处理部门被点击 */
 const handleSelected = async (row) => {
-  queryParams.treeId = row.id
+  queryParams.treeId = await tree.value.getIdsById(row.id)
   await getList()
 }
 
@@ -250,8 +251,9 @@ const handleDelete = async (id: number) => {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  queryParams.treeId = await tree.value.getIdsById()
+  await getList()
 })
 </script>
 <style lang="scss" scoped>
