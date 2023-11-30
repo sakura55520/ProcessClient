@@ -108,13 +108,24 @@
         <el-col :span="12">
           <el-form-item label="使用期限" prop="expiryPeriod">
             <div class="expiry-period">
-              <el-input-number
-                v-model="formData.expiryPeriod"
-                placeholder="请输入使用期限"
-                :min="0"
-                class="number"
-              />
-              <span class="unit"> {{ formData.expiryPeriodUnit }} </span>
+              <el-form-item prop="expiryPeriod" class="number-box">
+                <el-input-number
+                  v-model="formData.expiryPeriod"
+                  placeholder="请输入使用期限"
+                  :min="0"
+                  class="number"
+                />
+              </el-form-item>
+              <el-form-item class="unit">
+                <el-select v-model="formData.expiryPeriodUnit">
+                  <el-option
+                    v-for="dict in ['天', '月', '年']"
+                    :key="dict"
+                    :label="dict"
+                    :value="dict"
+                  />
+                </el-select>
+              </el-form-item>
             </div>
           </el-form-item>
         </el-col>
@@ -365,8 +376,15 @@ const resetForm = () => {
   display: flex;
   gap: 20px;
   align-items: center;
-  .number {
+  .number-box {
     flex: 1;
+    .number {
+      width: 100%;
+    }
+  }
+
+  .unit {
+    width: 60px;
   }
 }
 
