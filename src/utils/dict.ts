@@ -201,10 +201,12 @@ export enum DICT_TYPE {
   // ========== 备件模块 ===========
   SYSTEM_REPAIR_CATEGORY = 'system_repair_category',
   SYSTEM_REPAIR_LEVEL = 'system_repair_level',
+  SYSTEM_REPAIR_MODEL = 'system_repair_model',
   OUTBOUND_TYPE = 'outbound_type',
   INBOUND_TYPE = 'inbound_type',
 
   // ========== 设备模块 ===========
   SYSTEM_EQP_CATEGORY = 'system_eqp_category',
+  SYSTEM_EQP_MODEL = 'system_eqp_model',
   MODULE_TYPE_NAME = 'module_type_name'
 }
