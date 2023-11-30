@@ -95,6 +95,7 @@ const selectProcessInstance = ref() // 选择的流程实例
 
 /** 处理选择流程的按钮操作 **/
 const handleSelect = async (row) => {
+  console.log(row,'row');
   // 设置选择的流程
   selectProcessInstance.value = row
 
@@ -119,14 +120,16 @@ const handleSelect = async (row) => {
 
 /** 提交按钮 */
 const submitForm = async () => {
-  console.log(proxy.$refs.render)
-  await ProcessInstanceApi.createProcessInstance({
-    processDefinitionId: selectProcessInstance.value.id,
-    variables: {}
+  console.log(proxy.$refs.render,'render')
+  proxy.$refs.render.getFormData().then(async (formData)=>{
+    await ProcessInstanceApi.createProcessInstance({
+      processDefinitionId: selectProcessInstance.value.id,
+      variables: formData || {}
+    })
+    // 提示
+    message.success('发起流程成功')
+    router.go(-1)
   })
-  // 提示
-  message.success('发起流程成功')
-  router.go(-1)
 }
 
 /** 初始化 */
