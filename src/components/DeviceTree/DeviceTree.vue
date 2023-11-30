@@ -69,6 +69,7 @@ const levels = ref([])
 const searchText = ref()
 const checkedList = ref([])
 const treeData = ref<Tree[]>([])
+const treeDataExist = ref(false)
 
 const handleCheckChange = () => {
   checkChange()
@@ -100,9 +101,28 @@ const setCheckedList = (ids: number[]) => {
   tree.value.setCheckedKeys(ids)
 }
 
+const getIds = (treeData, ids) => {
+  treeData.forEach((item) => {
+    if (item.id) ids.push(item.id)
+    if (!isEmpty(item.children)) {
+      getIds(item.children, ids)
+    }
+  })
+}
+
+const getIdsById = async (id?: number) => {
+  if (!treeDataExist.value) await getTree()
+  const currentTreeData = id ? [tree.value.getNode(id).data] : treeData.value
+
+  const ids = []
+  getIds(currentTreeData, ids)
+  return ids
+}
+
 defineExpose({
   getCheckedList,
-  setCheckedList
+  setCheckedList,
+  getIdsById
 })
 
 const handleTree = (treeData, newTree, levels, leafs) => {
@@ -128,6 +148,7 @@ const getTree = async () => {
   treeData.value = newTree
   levels.value = levelList
   leafs.value = leafList
+  treeDataExist.value = true
 }
 
 const expandTree = (treeData, expandIndex) => {
