@@ -1,0 +1,274 @@
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1100" :scroll="true" :maxHeight="500">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="100px"
+      label-position="left"
+    >
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="仓库" prop="warehouseId">
+            <warehouse-tree-select v-model:modelValue="formData.warehouseId" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <h3>出库备件</h3>
+      <el-form-item prop="orderOutboundDetailList">
+        <div class="eqp-module">
+          <div class="module-header"
+            ><div>物料编码</div><div>备件名称</div><div>规格型号</div><div>出库数量</div
+            ><div>关联设备</div><div>领用原因</div><div>领用人</div><div>关联单号</div></div
+          >
+          <div
+            v-for="(orderOutboundDetail, index) in formData.orderOutboundDetailList"
+            :key="index"
+          >
+            <div class="module-container">
+              <el-form-item
+                :prop="'orderOutboundDetailList.' + index + '.repairNumber'"
+                :rules="{
+                  required: true,
+                  message: '物料编码不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-input
+                  class="module-input"
+                  v-model="orderOutboundDetail.repairNumber"
+                  placeholder="请输入物料编码"
+                />
+              </el-form-item>
+              <el-form-item>
+                <el-input
+                  class="module-input"
+                  v-model="orderOutboundDetail.repairName"
+                  placeholder="输入物料编码自动生成"
+                  disabled
+                />
+              </el-form-item>
+              <el-form-item>
+                <el-input
+                  class="module-input"
+                  v-model="orderOutboundDetail.repairModel"
+                  placeholder="输入物料编码自动生成"
+                  disabled
+                />
+              </el-form-item>
+              <el-form-item
+                :prop="'orderOutboundDetailList.' + index + '.quantity'"
+                :rules="{
+                  required: true,
+                  message: '数量不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-input-number
+                  class="module-input"
+                  v-model="orderOutboundDetail.quantity"
+                  placeholder="请输入数量"
+                  :min="0"
+                />
+              </el-form-item>
+              <el-form-item
+                :prop="'orderOutboundDetailList.' + index + '.eqpId'"
+                :rules="{
+                  required: true,
+                  message: '关联设备不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <device-tree-select
+                  class="module-input"
+                  v-model:modelValue="orderOutboundDetail.eqpId"
+                />
+              </el-form-item>
+              <el-form-item
+                :prop="'orderOutboundDetailList.' + index + '.eqpId'"
+                :rules="{
+                  required: true,
+                  message: '领用原因不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-input
+                  class="module-input"
+                  v-model="orderOutboundDetail.reason"
+                  placeholder="请输入领用原因"
+                />
+              </el-form-item>
+              <el-form-item
+                :prop="'orderOutboundDetailList.' + index + '.eqpId'"
+                :rules="{
+                  required: true,
+                  message: '领用人不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-input
+                  class="module-input"
+                  v-model="orderOutboundDetail.owner"
+                  placeholder="请输入领用人"
+                />
+              </el-form-item>
+              <el-form-item>
+                <el-input
+                  class="module-input"
+                  v-model="orderOutboundDetail.taskOrderNumber"
+                  placeholder="请输入关联单号"
+                />
+              </el-form-item>
+              <el-button type="danger" link @click="deleteRepair(index)">
+                <Icon icon="ep:delete" />
+              </el-button>
+            </div>
+          </div>
+          <el-button type="primary" link @click="addRepair">+ 新增</el-button>
+        </div>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>
+<script lang="ts" setup>
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import * as SparePartApi from '@/api/model/sparePart'
+
+defineOptions({ name: 'InOfStorageForm' })
+const message = useMessage() // 消息弹窗
+
+const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogTitle = ref('') // 弹窗的标题
+const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+
+const formData = ref<any>({
+  warehouseId: '',
+  orderOutboundDetailList: []
+})
+const formRules = reactive({
+  warehouseId: [{ required: true, message: '出库单号不能为空', trigger: 'blur' }],
+  orderOutboundDetailList: [{ required: true, message: '出库备件不能为空', trigger: 'blur' }]
+})
+const formRef = ref() // 表单 Ref
+const repairList = ref<Tree[]>([]) // 树形结构
+
+const addRepair = () => {
+  formData.value.orderOutboundDetailList.push({
+    repairNumber: '',
+    repairName: '',
+    repairModel: '',
+    quantity: undefined
+  })
+}
+
+const deleteRepair = (index) => {
+  const orderOutboundDetailList = [...formData.value.orderOutboundDetailList]
+  orderOutboundDetailList.splice(index, 1)
+  formData.value.orderOutboundDetailList = orderOutboundDetailList
+}
+
+/** 打开弹窗 */
+const open = async (row?) => {
+  dialogVisible.value = true
+  dialogTitle.value = '出库'
+  resetForm()
+  console.log(row)
+  // 修改时，设置数据
+  if (row) {
+    formLoading.value = true
+    try {
+      formData.value = row
+    } finally {
+      formLoading.value = false
+    }
+  }
+
+  console.log(formData.value)
+
+  const data = await SparePartApi.getSparePartPage({ page: 1, pageSize: 10000 })
+  repairList.value = data.list
+}
+defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+/** 提交表单 */
+const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const submitForm = async () => {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = formData.value
+    await SparePartApi.createOrderOutbound(data)
+    message.success('出库成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+const resetForm = () => {
+  formData.value = {
+    outboundNumber: '',
+    repairOrderType: '',
+    outboundType: '',
+    warehouseId: '',
+    outboundDate: undefined,
+    orderOutboundDetailList: []
+  }
+  formRef.value?.resetFields()
+}
+</script>
+<style lang="scss" scoped>
+.select {
+  width: 100%;
+}
+
+.expiry-period {
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  .number {
+    flex: 1;
+  }
+}
+
+.eqp-module {
+  max-width: 900px;
+  overflow: auto;
+  padding: 14px;
+  border: 1px dashed #ccc;
+  .module-header {
+    display: flex;
+    gap: 20px;
+    > div {
+      min-width: 200px;
+    }
+  }
+  .module-container {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    .module-input {
+      width: 200px;
+    }
+  }
+}
+.upload {
+  width: 500px;
+}
+.department-id {
+  width: 100%;
+}
+</style>

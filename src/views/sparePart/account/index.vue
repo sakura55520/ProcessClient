@@ -17,7 +17,7 @@
           <el-form-item label="备件名称" prop="repairName">
             <el-input
               v-model="queryParams.repairName"
-              placeholder="请输入物料编码"
+              placeholder="请输入备件名称"
               clearable
               @keyup.enter="handleQuery"
               class="!w-240px"
@@ -35,28 +35,35 @@
           <el-form-item>
             <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
             <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
-            <el-button type="warning" plain @click="openOutOfStorageForm">
+            <el-button type="warning" plain @click="openOutOfStorageForm()">
               <Icon icon="ep:upload" />备件出库
             </el-button>
-            <el-button type="primary" plain @click="openInOfStorageForm">
+            <el-button type="primary" plain @click="openInOfStorageForm()">
               <Icon icon="ep:download" /> 备件入库
             </el-button>
           </el-form-item>
         </el-form>
       </ContentWrap>
       <ContentWrap>
-        <el-table v-loading="loading" :data="list">
+        <el-table
+          v-loading="loading"
+          :data="list"
+          highlight-current-row
+          @current-change="handleCurrentChange"
+        >
           <el-table-column
             label="物料编码"
             align="center"
             prop="repairNumber"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="备件名称"
             align="center"
             prop="repairName"
             :show-overflow-tooltip="true"
+            width="120"
           />
           <el-table-column
             label="规格型号"
@@ -69,20 +76,45 @@
             align="center"
             prop="repairInfoDTO.categoryVos"
             :show-overflow-tooltip="true"
-          />
+            width="120"
+          >
+            <template #default="scope">
+              <div class="tags">
+                <el-tag
+                  :key="category.id"
+                  v-for="category in scope.row.repairInfoDTO.categoryVos"
+                  >{{ category.category }}</el-tag
+                >
+              </div>
+            </template>
+          </el-table-column>
           <el-table-column
             label="关联设备"
             align="center"
             prop="repairInfoDTO.eqpModules"
             :show-overflow-tooltip="true"
             width="150"
-          />
+          >
+            <template #default="scope">
+              <div class="tags">
+                <el-tag
+                  :key="eqpModule.id"
+                  v-for="eqpModule in scope.row.repairInfoDTO.eqpModules"
+                  >{{ eqpModule.eqpId }}</el-tag
+                >
+              </div>
+            </template>
+          </el-table-column>
           <el-table-column
             label="是否原厂"
             align="center"
             prop="repairInfoDTO.oemPart"
             :show-overflow-tooltip="true"
-          />
+          >
+            <template #default="scope">
+              {{ scope.row.repairInfoDTO.oemPart ? '是' : '否' }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="库存量"
             align="center"
@@ -111,10 +143,10 @@
           <el-table-column label="操作" align="center" width="160">
             <template #default="scope">
               <div class="flex items-center justify-center">
-                <el-button type="primary" link @click="openOutOfStorageForm(scope.row.id)">
+                <el-button type="primary" link @click="openOutOfStorageForm(scope.row)">
                   出库
                 </el-button>
-                <el-button type="primary" link @click="openInOfStorageForm(scope.row.id)">
+                <el-button type="primary" link @click="openInOfStorageForm(scope.row)">
                   入库
                 </el-button>
               </div>
@@ -128,15 +160,80 @@
           @pagination="getList"
         />
       </ContentWrap>
+      <ContentWrap>
+        <div class="title">出入库明细</div>
+        <el-divider class="divider" />
+        <el-table v-loading="IOLoading" :data="IOList">
+          <el-table-column
+            label="备件名称"
+            align="center"
+            prop="repairName"
+            :show-overflow-tooltip="true"
+            width="120"
+          />
+          <el-table-column
+            label="类型"
+            align="center"
+            prop="repairName"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="数量"
+            align="center"
+            prop="repairName"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="仓库"
+            align="center"
+            prop="repairName"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="出/入库单号"
+            align="center"
+            prop="repairName"
+            :show-overflow-tooltip="true"
+            width="120"
+          />
+          <el-table-column
+            label="时间"
+            align="center"
+            prop="repairInfoDTO.lifeMonitor"
+            :formatter="dateFormatter"
+            width="180"
+          />
+          <el-table-column
+            label="关联工单"
+            align="center"
+            prop="repairInfoDTO.repairModel"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="寿命监控"
+            align="center"
+            prop="repairInfoDTO.lifeMonitor"
+            :show-overflow-tooltip="true"
+          />
+        </el-table>
+        <Pagination
+          :total="IOTotal"
+          v-model:page="IOQueryParams.pageNo"
+          v-model:limit="IOQueryParams.pageSize"
+          @pagination="getIOList"
+        />
+      </ContentWrap>
     </div>
   </div>
 
-  <in-of-storage-form ref="inOfStorageFormRef" @success="getList" />
-  <out-of-storage-form ref="outOfStorageFormRef" @success="getList" />
+  <InOfStorageForm ref="inOfStorageFormRef" @success="getList" />
+  <OutOfStorageForm ref="outOfStorageFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
+import InOfStorageForm from './InOfStorageForm.vue'
+import OutOfStorageForm from './OutOfStorageForm.vue'
 
 defineOptions({ name: 'SparePartAccount' })
 
@@ -149,6 +246,15 @@ const queryParams = reactive({
   warehouseIds: undefined,
   repairName: undefined,
   repairNumber: undefined
+})
+const IOLoading = ref(false) // 列表的加载中
+const IOTotal = ref(0) // 列表的总页数
+const IOList = ref([]) // 列表的数
+const IOQueryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  warehouseId: undefined,
+  repairId: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -183,13 +289,30 @@ const handleSelected = async (row) => {
 }
 
 const inOfStorageFormRef = ref()
-const openInOfStorageForm = (id?: number) => {
-  inOfStorageFormRef.value.open(id)
+const openInOfStorageForm = (row?) => {
+  inOfStorageFormRef.value.open(row)
 }
 
 const outOfStorageFormRef = ref()
 const openOutOfStorageForm = (id?: number) => {
   outOfStorageFormRef.value.open(id)
+}
+
+const getIOList = async () => {
+  IOLoading.value = true
+  try {
+    const data = await SparePartApi.getRepairDetails(IOQueryParams)
+    IOList.value = data.list
+    IOTotal.value = data.total
+  } finally {
+    IOLoading.value = false
+  }
+}
+
+const handleCurrentChange = async (row) => {
+  IOQueryParams.warehouseId = row.warehouseId
+  IOQueryParams.repairId = row.id
+  await getIOList()
 }
 
 /** 初始化 */
@@ -208,5 +331,19 @@ onMounted(() => {
   .right {
     width: calc(100% - 320px);
   }
+}
+
+.tags {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+}
+
+.title {
+  font-size: 16px;
+}
+
+.divider {
+  margin: 8px 0px;
 }
 </style>
