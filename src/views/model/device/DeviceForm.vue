@@ -53,7 +53,7 @@
           <el-form-item label="规格型号" prop="eqpModel">
             <el-select class="select" v-model="formData.eqpModel" placeholder="请选择规格型号">
               <el-option
-                v-for="dict in eqpModelList"
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_MODEL)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -269,8 +269,6 @@ const formRules = reactive({
 const formRef = ref() // 表单 Ref
 const deptList = ref<Tree[]>([]) // 树形结构
 
-const eqpModelList = ref<any[]>([])
-
 const addModule = () => {
   formData.value.eqpModuleVos.push({
     moduleTypeName: '',
@@ -356,19 +354,6 @@ const resetForm = () => {
   }
   formRef.value?.resetFields()
 }
-
-watch(
-  () => formData.value.category,
-  (val) => {
-    eqpModelList.value = getIntDictOptions(`system_eqp_model_${val}`)
-
-    if (eqpModelList.value.every((item) => item.value !== formData.value.eqpModel))
-      formData.value.eqpModel = ''
-  },
-  {
-    immediate: true
-  }
-)
 </script>
 <style lang="scss" scoped>
 .select {
