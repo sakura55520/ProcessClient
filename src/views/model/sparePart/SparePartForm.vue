@@ -24,12 +24,18 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="备件类型" prop="categoryVos">
-            <el-select class="select" v-model="formData.categoryVos" placeholder="请选择备件类型">
+            <el-select
+              class="select"
+              v-model="formData.categoryVos"
+              placeholder="请选择备件类型"
+              multiple
+              value-key="category"
+            >
               <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_CATEGORY)"
+                v-for="dict in repairCategoryList"
                 :key="dict.value"
                 :label="dict.label"
-                :value="dict.value"
+                :value="dict"
               />
             </el-select>
           </el-form-item>
@@ -63,8 +69,8 @@
         <el-col :span="12">
           <el-form-item label="原厂备件" prop="oemPart">
             <el-select class="select" v-model="formData.oemPart" placeholder="请选择是否为原厂备件">
-              <el-option label="是" :value="false" />
-              <el-option label="否" :value="true" />
+              <el-option label="是" :value="true" />
+              <el-option label="否" :value="false" />
             </el-select>
           </el-form-item>
         </el-col>
@@ -198,7 +204,7 @@ const formData = ref({
   id: undefined,
   repairName: '',
   repairNumber: '',
-  categoryVos: '',
+  categoryVos: [],
   level: '',
   repairModel: '',
   oemPart: undefined,
@@ -233,6 +239,11 @@ const formRef = ref() // 表单 Ref
 
 const repairList = ref<any>([])
 
+const repairCategoryList = getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_CATEGORY).map((item) => ({
+  ...item,
+  category: item.value
+}))
+
 /** 打开弹窗 */
 const open = async (type: string, row) => {
   dialogVisible.value = true
@@ -257,6 +268,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 /** 提交表单 */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 const submitForm = async () => {
+  console.log(formData.value)
   // 校验表单
   if (!formRef) return
   const valid = await formRef.value.validate()
@@ -286,7 +298,7 @@ const resetForm = () => {
     id: undefined,
     repairName: '',
     repairNumber: '',
-    categoryVos: '',
+    categoryVos: [],
     level: '',
     repairModel: '',
     oemPart: undefined,
