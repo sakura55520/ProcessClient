@@ -104,6 +104,10 @@ const updateOptionsAuthority = (widgetList, permissionList) => {
         item.options.hidden = !ele.readable
       }
     })
+    // tabs容器层
+    if (!isEmpty(item.tabs)) {
+      updateOptionsAuthority(item.tabs, permissionList)
+    }
     // 表格容器层
     if (!isEmpty(item.rows)) {
       item.rows.forEach((v) => {
