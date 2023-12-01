@@ -131,6 +131,10 @@ const getFormPermissionList = (list, result) => {
         editable: !item.options.disabled
       })
     }
+    // tabs容器层
+    if (!isEmpty(item.tabs)) {
+      getFormPermissionList(item.tabs, result)
+    }
     // 表格容器层
     if (!isEmpty(item.rows)) {
       item.rows.forEach((v) => {
