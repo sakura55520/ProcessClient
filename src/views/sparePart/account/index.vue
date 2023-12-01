@@ -232,8 +232,8 @@
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
-import InOfStorageForm from './InOfStorageForm.vue'
-import OutOfStorageForm from './OutOfStorageForm.vue'
+import InOfStorageForm from '../InOfStorageForm.vue'
+import OutOfStorageForm from '../OutOfStorageForm.vue'
 
 defineOptions({ name: 'SparePartAccount' })
 

@@ -13,7 +13,7 @@ const DEFAULT_CONFIG: TreeHelperConfig = {
 export const deviceProps = {
   children: 'children',
   label: 'name',
-  value: 'number',
+  value: 'uuid',
   isLeaf: 'leaf',
   emitPath: false // 用于 cascader 组件：在选中节点改变时，是否返回由该节点所在的各级菜单的值所组成的数组，若设置 false，则只返回该节点的值
 }
