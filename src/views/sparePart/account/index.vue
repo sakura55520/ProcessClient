@@ -106,7 +106,7 @@
                 <el-tag
                   :key="eqpModule.id"
                   v-for="eqpModule in scope.row.repairInfoDTO.eqpModules"
-                  >{{ eqpModule.eqpId }}</el-tag
+                  >{{ eqpMap[eqpModule.eqpId].name }}</el-tag
                 >
               </div>
             </template>
@@ -246,6 +246,8 @@ import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
 import InOfStorageForm from '../InOfStorageForm.vue'
 import OutOfStorageForm from '../OutOfStorageForm.vue'
+import { isEmpty } from 'lodash-es'
+import * as FactoryApi from '@/api/model/factory'
 
 defineOptions({ name: 'SparePartAccount' })
 
@@ -269,6 +271,20 @@ const IOQueryParams = reactive({
   repairId: undefined
 })
 const queryFormRef = ref() // 搜索的表单
+const eqpMap = ref({})
+
+const handleTree = (treeData) => {
+  treeData.forEach((item) => {
+    if (item.levelName === 'eqp') eqpMap.value[item.eqpId] = item
+
+    if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees)
+  })
+}
+
+const getEqpMap = async () => {
+  const data = await FactoryApi.getEqpTree(1)
+  handleTree(data)
+}
 
 /** 查询列表 */
 const getList = async () => {
@@ -306,8 +322,8 @@ const openInOfStorageForm = (row?) => {
 }
 
 const outOfStorageFormRef = ref()
-const openOutOfStorageForm = (id?: number) => {
-  outOfStorageFormRef.value.open(id)
+const openOutOfStorageForm = (row?: number) => {
+  outOfStorageFormRef.value.open(row)
 }
 
 const getIOList = async () => {
@@ -328,8 +344,9 @@ const handleCurrentChange = async (row) => {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  await getEqpMap()
+  await getList()
 })
 </script>
 <style lang="scss" scoped>
@@ -348,7 +365,6 @@ onMounted(() => {
 .tags {
   display: flex;
   gap: 5px;
-  justify-content: center;
 }
 
 .title {

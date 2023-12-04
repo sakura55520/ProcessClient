@@ -197,7 +197,6 @@ const formRules = reactive({
   orderOutboundDetailList: [{ required: true, message: '出库备件不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const repairList = ref<Tree[]>([]) // 树形结构
 
 const getSparePart = async (repairNumber, index) => {
   const repair = await SparePartApi.getSparePart(repairNumber)
@@ -229,16 +228,14 @@ const open = async (row?) => {
   if (row) {
     formLoading.value = true
     try {
-      formData.value = row
+      formData.value = {
+        ...formData.value,
+        ...row
+      }
     } finally {
       formLoading.value = false
     }
   }
-
-  console.log(formData.value)
-
-  const data = await SparePartApi.getSparePartPage({ page: 1, pageSize: 10000 })
-  repairList.value = data.list
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -270,7 +267,7 @@ const resetForm = () => {
     repairOrderType: '',
     outboundType: '',
     warehouseId: '',
-    outboundDate: undefined,
+    outboundDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
     orderOutboundDetailList: []
   }
   formRef.value?.resetFields()
