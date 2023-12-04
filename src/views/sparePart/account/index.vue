@@ -70,7 +70,13 @@
             align="center"
             prop="repairInfoDTO.repairModel"
             :show-overflow-tooltip="true"
-          />
+          >
+            <template #default="scope"
+              >{{
+                getDictLabel(DICT_TYPE.SYSTEM_REPAIR_MODEL, scope.row.repairInfoDTO.repairModel)
+              }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="备件类型"
             align="center"
@@ -83,7 +89,7 @@
                 <el-tag
                   :key="category.id"
                   v-for="category in scope.row.repairInfoDTO.categoryVos"
-                  >{{ category.category }}</el-tag
+                  >{{ getDictLabel(DICT_TYPE.SYSTEM_REPAIR_CATEGORY, category.category) }}</el-tag
                 >
               </div>
             </template>
@@ -118,8 +124,8 @@
           <el-table-column
             label="库存量"
             align="center"
-            prop="stock"
             :show-overflow-tooltip="true"
+            prop="stock"
           />
           <!-- <el-table-column
             label="仓库"
@@ -132,8 +138,13 @@
             align="center"
             prop="repairInfoDTO.lifeMonitor"
             :formatter="dateFormatter"
-            width="180"
-          />
+          >
+            <template #default="scope">
+              {{
+                `${scope.row.repairInfoDTO.lifeMonitor} ${scope.row.repairInfoDTO.lifeMonitorUnit}`
+              }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="单价"
             align="center"
@@ -230,6 +241,7 @@
   <OutOfStorageForm ref="outOfStorageFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
 import InOfStorageForm from '../InOfStorageForm.vue'

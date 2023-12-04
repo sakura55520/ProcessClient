@@ -12,6 +12,8 @@
     @change="handleChange"
     filterable
     placeholder="请选择设备"
+    collapse-tags
+    :max-collapse-tags="3"
   />
 </template>
 
@@ -45,7 +47,12 @@ const handleChange = () => {
   const list: any[] = []
   if (props.multiple) {
     getNodes(treeData.value, treeValue.value, list)
-    const checkedList = list.filter((item) => item.eqpId && !item.hide)
+    const checkedList = list
+      .filter((item) => item.eqpId && !item.hide)
+      .map((item) => {
+        delete item.id
+        return item
+      })
     treeValue.value = checkedList.map((item) => item.uuid)
     emits('update:modelValue', checkedList)
   } else {
@@ -56,24 +63,16 @@ const handleChange = () => {
 
 const handleTree = (treeData, newTree) => {
   treeData.forEach((item) => {
-    if (item.hide) return
+    if (item.hide || item.levelName === 'chamber') return
 
-    let node
-    if (item.eqpId) {
-      node = {
-        ...item,
-        uuid: item.levelName + '_' + item.id,
-        disabled: !props.multiple && !item.eqpId,
-        children: []
-      }
-    } else {
-      node = {
-        ...item,
-        uuid: item.levelName + '_' + item.id,
-        disabled: !props.multiple && !item.eqpId,
-        children: []
-      }
+    let node = {
+      ...item,
+      uuid: item.levelName + '_' + item.id,
+      disabled: !props.multiple && !item.eqpId,
+      moduleId: item.eqpId ? item.childrenTrees?.[0]?.moduleId : undefined,
+      children: []
     }
+
     if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees, node.children)
 
     newTree.push(node)
@@ -81,7 +80,7 @@ const handleTree = (treeData, newTree) => {
 }
 
 const getTree = async () => {
-  const data = await FactoryApi.getEqpTree(0)
+  const data = await FactoryApi.getEqpTree(1)
   const newTree = []
   handleTree(data, newTree)
   treeData.value = newTree

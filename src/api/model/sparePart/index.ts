@@ -7,7 +7,7 @@ export const getSparePartPage = (params) => {
 
 // 查询备件详情
 export const getSparePart = (id: number) => {
-  return request.get({ url: '/system/repair/' + id })
+  return request.get({ url: `/system/repair/${id}/detail` })
 }
 
 // 创建备件
