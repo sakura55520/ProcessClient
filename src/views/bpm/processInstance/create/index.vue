@@ -95,20 +95,21 @@ const selectProcessInstance = ref() // 选择的流程实例
 
 /** 处理选择流程的按钮操作 **/
 const handleSelect = async (row) => {
-  console.log(row,'row');
+  console.log(row, 'row')
   // 设置选择的流程
   selectProcessInstance.value = row
 
   // 情况一：流程表单
   if (row.formType == 10) {
+    // 加载流程图
+    bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(row.id)
+
     // 设置表单
     // setConfAndFields2(detailForm, row.formConf, row.formFields)
     nextTick(() => {
       proxy.$refs.render.setFormJson(JSON.parse(row.formConf))
     })
 
-    // 加载流程图
-    bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(row.id)
     // 情况二：业务表单
   } else if (row.formCustomCreatePath) {
     await router.push({
@@ -120,8 +121,8 @@ const handleSelect = async (row) => {
 
 /** 提交按钮 */
 const submitForm = async () => {
-  console.log(proxy.$refs.render,'render')
-  proxy.$refs.render.getFormData().then(async (formData)=>{
+  console.log(proxy.$refs.render, 'render')
+  proxy.$refs.render.getFormData().then(async (formData) => {
     await ProcessInstanceApi.createProcessInstance({
       processDefinitionId: selectProcessInstance.value.id,
       variables: formData || {}
