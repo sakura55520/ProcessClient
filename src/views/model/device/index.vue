@@ -60,14 +60,22 @@
             prop="category"
             :show-overflow-tooltip="true"
             width="120"
-          />
+          >
+            <template #default="scope">
+              <div>{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_CATEGORY, scope.row.category) }}</div>
+            </template>
+          </el-table-column>
           <el-table-column
             label="规格型号"
             align="center"
             prop="eqpModel"
             :show-overflow-tooltip="true"
             width="120"
-          />
+          >
+            <template #default="scope">
+              <div>{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_MODEL, scope.row.eqpModel) }}</div>
+            </template>
+          </el-table-column>
           <el-table-column
             label="固定资产编号"
             align="center"
@@ -156,6 +164,7 @@
   <DeviceImportForm ref="importFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as DeviceApi from '@/api/model/device'

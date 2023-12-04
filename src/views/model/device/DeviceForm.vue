@@ -308,7 +308,7 @@ const open = async (type: string, row?) => {
       formData.value = {
         ...row,
         departmentId: row.dept.id,
-        manufactureDate: dayjs(row.manufactureDate)
+        manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss')
       }
     } finally {
       formLoading.value = false
