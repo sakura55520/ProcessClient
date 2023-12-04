@@ -1,12 +1,11 @@
 <template>
-  <el-row :gutter="20">
-    <!-- 左侧部门树 -->
-    <el-col :span="5" :xs="24">
+  <div class="process-container">
+    <div class="left">
       <ContentWrap class="h-1/1">
-        <ProcessTree @node-click="handleDeptNodeClick" />
+        <ProcessTree @node-click="handleSelected" />
       </ContentWrap>
-    </el-col>
-    <el-col :span="19" :xs="24">
+    </div>
+    <div class="right">
       <ContentWrap>
         <!-- 搜索工作栏 -->
         <el-form
@@ -228,10 +227,9 @@
           v-model:page="queryParams.pageNo"
           v-model:limit="queryParams.pageSize"
           @pagination="getList"
-        />
-      </ContentWrap>
-    </el-col>
-  </el-row>
+        /> </ContentWrap
+    ></div>
+  </div>
   <!-- 表单弹窗：添加/修改流程 -->
   <ModelForm ref="formRef" @success="getList" />
 
@@ -239,8 +237,13 @@
   <ModelImportForm ref="importFormRef" @success="getList" />
 
   <!-- 弹窗：表单详情 -->
-  <Dialog title="表单详情" v-model="formDetailVisible" width="800" >
-    <v-form-render :form-json="formJson" :form-data="formData" :option-data="optionData" ref="render"/>
+  <Dialog title="表单详情" v-model="formDetailVisible" width="800">
+    <v-form-render
+      :form-json="formJson"
+      :form-data="formData"
+      :option-data="optionData"
+      ref="render"
+    />
   </Dialog>
 
   <!-- 弹窗：流程模型图的预览 -->
@@ -311,9 +314,9 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/** 处理部门被点击 */
-const handleDeptNodeClick = async (row) => {
-  console.log(1)
+const handleSelected = async (row) => {
+  queryParams.category = row.dictValue
+  await getList()
 }
 
 /** 添加/修改操作 */
@@ -445,5 +448,15 @@ onMounted(() => {
 .tag-list {
   display: flex;
   gap: 5px;
+}
+.process-container {
+  display: flex;
+  gap: 20px;
+  .left {
+    width: 300px;
+  }
+  .right {
+    width: calc(100% - 320px);
+  }
 }
 </style>
