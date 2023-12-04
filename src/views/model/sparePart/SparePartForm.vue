@@ -41,13 +41,13 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="备件级别" prop="level">
-            <el-select class="select" v-model="formData.level" placeholder="请选择备件类型">
+          <el-form-item label="备件级别" prop="repairLevel">
+            <el-select class="select" v-model="formData.repairLevel" placeholder="请选择备件类型">
               <el-option
                 v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_LEVEL)"
                 :key="dict.value"
                 :label="dict.label"
-                :value="dict.value"
+                :value="dict.value + ''"
               />
             </el-select>
           </el-form-item>
@@ -88,12 +88,13 @@
               v-model="formData.replacePartInfos"
               placeholder="请选择代替配件"
               multiple
+              value-key="replaceId"
             >
               <el-option
                 v-for="repair in repairList"
-                :key="repair.id"
+                :key="repair.replaceId"
                 :label="repair.repairName"
-                :value="repair.id"
+                :value="repair"
               />
             </el-select>
           </el-form-item>
@@ -205,7 +206,7 @@ const formData = ref({
   repairName: '',
   repairNumber: '',
   categoryVos: [],
-  level: '',
+  repairLevel: '',
   repairModel: '',
   oemPart: undefined,
   manufacturer: '',
@@ -261,7 +262,7 @@ const open = async (type: string, row) => {
   }
 
   const data = await SparePartApi.getSparePartPage({ page: 1, pageSize: 10000 })
-  repairList.value = data.list
+  repairList.value = data.list.map((item) => ({ replaceId: item.id, repairName: item.repairName }))
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -299,7 +300,7 @@ const resetForm = () => {
     repairName: '',
     repairNumber: '',
     categoryVos: [],
-    level: '',
+    repairLevel: '',
     repairModel: '',
     oemPart: undefined,
     manufacturer: '',

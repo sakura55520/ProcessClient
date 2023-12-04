@@ -22,6 +22,7 @@
               v-model="formData.outboundDate"
               type="datetime"
               placeholder="请选择日期"
+              value-format="YYYY-MM-DD HH:mm:ss"
             />
           </el-form-item>
         </el-col>
@@ -69,6 +70,8 @@
                   class="module-input"
                   v-model="orderOutboundDetail.repairNumber"
                   placeholder="请输入物料编码"
+                  @change="(value) => getSparePart(value, index)"
+                  keyEnter
                 />
               </el-form-item>
               <el-form-item>
@@ -168,6 +171,8 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as SparePartApi from '@/api/model/sparePart'
+import dayjs from 'dayjs'
+import { guid } from '@/utils'
 
 defineOptions({ name: 'InOfStorageForm' })
 const message = useMessage() // 消息弹窗
@@ -177,11 +182,11 @@ const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 
 const formData = ref<any>({
-  outboundNumber: '',
+  outboundNumber: guid(),
   repairOrderType: '',
   outboundType: '',
   warehouseId: '',
-  outboundDate: undefined,
+  inboundDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
   orderOutboundDetailList: []
 })
 const formRules = reactive({
@@ -193,6 +198,11 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 const repairList = ref<Tree[]>([]) // 树形结构
+
+const getSparePart = async (repairNumber, index) => {
+  const repair = await SparePartApi.getSparePart(repairNumber)
+  formData.value.formData.orderOutboundDetailList[index] = repair
+}
 
 const addRepair = () => {
   formData.value.orderOutboundDetailList.push({
@@ -256,7 +266,7 @@ const submitForm = async () => {
 /** 重置表单 */
 const resetForm = () => {
   formData.value = {
-    outboundNumber: '',
+    outboundNumber: guid(),
     repairOrderType: '',
     outboundType: '',
     warehouseId: '',

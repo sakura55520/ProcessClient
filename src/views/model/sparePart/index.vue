@@ -66,7 +66,7 @@
         <template #default="scope">
           <div class="tags">
             <el-tag :key="category.id" v-for="category in scope.row.categoryVos">{{
-              category.category
+              getDictLabel(DICT_TYPE.SYSTEM_REPAIR_CATEGORY, category.category)
             }}</el-tag>
           </div>
         </template>
@@ -77,7 +77,11 @@
         prop="repairModel"
         :show-overflow-tooltip="true"
         width="120"
-      />
+      >
+        <template #default="scope"
+          >{{ getDictLabel(DICT_TYPE.SYSTEM_REPAIR_MODEL, scope.row.repairModel) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="生产厂家"
         align="center"
@@ -97,7 +101,7 @@
             <el-tag
               :key="replacePartInfo.id"
               v-for="replacePartInfo in scope.row.replacePartInfos"
-              >{{ replacePartInfo.repairName }}</el-tag
+              >{{ repairMap[replacePartInfo.repairId]?.repairName }}</el-tag
             >
           </div>
         </template>
@@ -107,12 +111,12 @@
         align="center"
         prop="eqpModules"
         :show-overflow-tooltip="true"
-        width="150"
+        width="250"
       >
         <template #default="scope">
           <div class="tags">
             <el-tag :key="eqpModule.id" v-for="eqpModule in scope.row.eqpModules">{{
-              eqpModule.eqpId
+              eqpMap[eqpModule.eqpId].name
             }}</el-tag>
           </div>
         </template>
@@ -175,11 +179,14 @@
   <SparePartImportForm ref="importFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as SparePartApi from '@/api/model/sparePart'
 import SparePartForm from './SparePartForm.vue'
 import SparePartImportForm from './SparePartImportForm.vue'
+import * as FactoryApi from '@/api/model/factory'
+import { isEmpty } from 'lodash-es'
 
 defineOptions({ name: 'ModelDevice' })
 
@@ -196,6 +203,28 @@ const queryParams = reactive({
   repairNumber: undefined
 })
 const queryFormRef = ref() // 搜索的表单
+const eqpMap = ref({})
+const repairMap = ref({})
+
+const getRepairMap = async () => {
+  const data = await SparePartApi.getSparePartPage({ page: 1, pageSize: 10000 })
+  data.list.forEach((item) => {
+    repairMap.value[item.id] = item
+  })
+}
+
+const handleTree = (treeData) => {
+  treeData.forEach((item) => {
+    if (item.levelName === 'eqp') eqpMap.value[item.eqpId] = item
+
+    if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees)
+  })
+}
+
+const getEqpMap = async () => {
+  const data = await FactoryApi.getEqpTree(1)
+  handleTree(data)
+}
 
 /** 查询列表 */
 const getList = async () => {
@@ -263,8 +292,10 @@ const handleDelete = async (id: number) => {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  await getRepairMap()
+  await getEqpMap()
+  await getList()
 })
 </script>
 <style lang="scss" scoped>
@@ -285,6 +316,5 @@ onMounted(() => {
 .tags {
   display: flex;
   gap: 5px;
-  justify-content: center;
 }
 </style>
