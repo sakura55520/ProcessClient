@@ -266,7 +266,7 @@ import * as ModelApi from '@/api/bpm/model'
 import * as FormApi from '@/api/bpm/form'
 import ModelForm from './ModelForm.vue'
 import ModelImportForm from '@/views/bpm/model/ModelImportForm.vue'
-import ProcessTree from './ProcessTree.vue'
+import ProcessTree from '../../../components/ProcessTree/ProcessTree.vue'
 
 defineOptions({ name: 'BpmModel' })
 
