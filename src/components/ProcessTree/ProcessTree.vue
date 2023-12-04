@@ -1,42 +1,51 @@
 <template>
   <div class="head-container">
-    <!-- <el-input v-model="deptName" class="mb-20px" clearable placeholder="请输入部门名称">
-      <template #prefix>
-        <Icon icon="ep:search" />
-      </template>
-    </el-input> -->
-    <el-button type="primary" plain class="add-process" @click="openForm('create')">
+    <!-- <el-button type="primary" plain class="add-process" @click="openForm('create')">
       <Icon icon="ep:plus" class="mr-5px" /> 新建分类
-    </el-button>
+    </el-button> -->
+    <div class="title">过程分类</div>
+    <el-divider class="divider" />
   </div>
   <div class="head-container">
     <el-tree
       ref="treeRef"
+      class="tree-select"
       :data="processTree"
       :expand-on-click-node="false"
-      :filter-node-method="filterNode"
       :props="defaultProps"
       default-expand-all
       highlight-current
       node-key="id"
-      @node-click="handleNodeClick"
+      @current-change="handleNodeClick"
     >
       <template #default="{ node, data }">
         <span class="custom-tree-node">
           <span>{{ node.label }}</span>
           <span class="node-btn">
-            <el-button type="primary" link @click="openForm('create', null, data.id)">
+            <el-button
+              v-if="data.parentId === 0"
+              type="primary"
+              link
+              @click="openForm('create', data)"
+            >
               <Icon icon="ep:plus" />
             </el-button>
             <el-button
+              v-if="data.parentId != 0"
               type="primary"
               link
               style="margin-left: 8px"
-              @click="openForm('update', data, data.parentId)"
+              @click="openForm('update', data)"
             >
               <Icon icon="ep:edit" />
             </el-button>
-            <el-button type="danger" link style="margin-left: 8px" @click="handleDelete(data.id)">
+            <el-button
+              v-if="data.parentId != 0"
+              type="danger"
+              link
+              style="margin-left: 8px"
+              @click="handleDelete(data)"
+            >
               <Icon icon="ep:delete" />
             </el-button>
           </span>
@@ -50,37 +59,55 @@
 
 <script lang="ts" setup>
 import { ElTree } from 'element-plus'
-import * as DeptApi from '@/api/system/dept'
+import * as ProcessApi from '@/api/model/process'
 import { defaultProps, handleTree } from '@/utils/tree'
 import ProcessForm from './ProcessForm.vue'
 
 defineOptions({ name: 'SystemUserDeptTree' })
 
-const deptName = ref('')
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+
 const processTree = ref<Tree[]>([]) // 树形结构
 const treeRef = ref<InstanceType<typeof ElTree>>()
 
 /** 获得部门树 */
 const getTree = async () => {
-  const res = await DeptApi.getSimpleDeptList()
+  const res = await ProcessApi.getProcessTree()
   processTree.value = []
   processTree.value.push(...handleTree(res))
 }
 
-/** 基于名字过滤 */
-const filterNode = (name: string, data: Tree) => {
-  if (!name) return true
-  return data.name.includes(name)
-}
-
 /** 添加/修改操作 */
 const formRef = ref()
-const openForm = (type: string, processTypeInfo?, parentId?: number) => {
-  formRef.value.open(type, processTypeInfo, parentId)
+const openForm = (type: string, info?) => {
+  console.log(info)
+  let nodeInfo
+  if (type === 'create') {
+    let dictType = ''
+    if (info.dictValue === '设备保养') dictType = 'process_maintanence_type'
+    if (info.dictValue === '设备点检') dictType = 'process_check_type'
+    if (info.dictValue === '设备保养') dictType = 'process_repair_type'
+    nodeInfo = {
+      parentId: info.id,
+      dictType
+    }
+  } else {
+    nodeInfo = info
+  }
+  formRef.value.open(type, nodeInfo)
 }
 
-const handleDelete = (id: number) => {
-  console.log(id)
+const handleDelete = async (row) => {
+  try {
+    // 删除的二次确认
+    await message.delConfirm()
+    // 发起删除
+    await ProcessApi.deleteProcessTree(row)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getTree()
+  } catch {}
 }
 
 /** 处理部门被点击 */
@@ -89,17 +116,18 @@ const handleNodeClick = async (row: { [key: string]: any }) => {
 }
 const emits = defineEmits(['node-click'])
 
-/** 监听deptName */
-watch(deptName, (val) => {
-  treeRef.value!.filter(val)
-})
-
 /** 初始化 */
 onMounted(async () => {
   await getTree()
 })
 </script>
 <style lang="scss" scoped>
+.head-container {
+  width: 100%;
+}
+.tree-select {
+  width: 100%;
+}
 .add-process {
   width: 100%;
   margin-bottom: 10px;
@@ -119,5 +147,11 @@ onMounted(async () => {
   .node-btn {
     display: block;
   }
+}
+.title {
+  font-size: 16px;
+}
+.divider {
+  margin: 8px 0px;
 }
 </style>

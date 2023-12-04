@@ -9,12 +9,14 @@
     >
       <el-form-item label="上级菜单">
         <el-tree-select
+          class="select"
           v-model="formData.parentId"
           :data="menuTree"
           :default-expanded-keys="[0]"
           :props="defaultProps"
           check-strictly
           node-key="id"
+          :disabled="true"
         />
       </el-form-item>
       <el-form-item label="过程分类名称" prop="name">
@@ -28,7 +30,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as ModelApi from '@/api/bpm/model'
+import * as ProcessApi from '@/api/model/process'
 import { defaultProps } from '@/utils/tree'
 
 defineOptions({ name: 'ModelForm' })
@@ -45,9 +47,11 @@ const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
-  id: 0,
+  id: undefined,
   parentId: 0,
-  name: ''
+  name: '',
+  sort: 0,
+  status: 0
 })
 const formRules = reactive({
   name: [{ required: true, message: '过程分类名称不能为空', trigger: 'blur' }]
@@ -55,22 +59,20 @@ const formRules = reactive({
 const formRef = ref() // 表单 Ref
 
 /** 打开弹窗 */
-const open = async (type: string, processTypeInfo, parentId) => {
+const open = async (type: string, info) => {
+  console.log(info)
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
-  if (parentId) {
-    formData.value.parentId = parentId
-  }
-  // 修改时，设置数据
-  if (processTypeInfo) {
-    formLoading.value = true
-    try {
-      formData.value = processTypeInfo
-    } finally {
-      formLoading.value = false
+  formLoading.value = true
+  try {
+    formData.value = {
+      ...formData.value,
+      ...info
     }
+  } finally {
+    formLoading.value = false
   }
   // 获得菜单列表
   await getTree()
@@ -87,12 +89,15 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as ModelApi.ProcessTypeVO
+    const data = {
+      ...formData.value,
+      dictValue: formData.value.name
+    }
     if (formType.value === 'create') {
-      await ModelApi.createProcessType(data)
+      await ProcessApi.createProcessTree(data)
       message.success(t('common.createSuccess'))
     } else {
-      await ModelApi.updateProcessType(data)
+      await ProcessApi.updateProcessTree(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -115,10 +120,17 @@ const getTree = async () => {
 /** 重置表单 */
 const resetForm = () => {
   formData.value = {
-    id: 0,
+    id: undefined,
     parentId: 0,
-    name: ''
+    name: '',
+    sort: 0,
+    status: 0
   }
   formRef.value?.resetFields()
 }
 </script>
+<style lang="scss" scoped>
+.select {
+  width: 100%;
+}
+</style>

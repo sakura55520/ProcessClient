@@ -88,7 +88,7 @@
       <el-table-column
         label="代替配件"
         align="center"
-        prop="replacePartInfo"
+        prop="replacePartInfos"
         :show-overflow-tooltip="true"
         width="150"
       >

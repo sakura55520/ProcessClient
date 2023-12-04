@@ -82,10 +82,10 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="代替配件" prop="replacePartInfo">
+          <el-form-item label="代替配件" prop="replacePartInfos">
             <el-select
               class="select"
-              v-model="formData.replacePartInfo"
+              v-model="formData.replacePartInfos"
               placeholder="请选择代替配件"
               multiple
             >
@@ -209,7 +209,7 @@ const formData = ref({
   repairModel: '',
   oemPart: undefined,
   manufacturer: '',
-  replacePartInfo: [],
+  replacePartInfos: [],
   eqpModules: [],
   lifeMonitorUnit: '天',
   lifeMonitor: undefined,
@@ -303,7 +303,7 @@ const resetForm = () => {
     repairModel: '',
     oemPart: undefined,
     manufacturer: '',
-    replacePartInfo: [],
+    replacePartInfos: [],
     eqpModules: [],
     lifeMonitorUnit: '天',
     lifeMonitor: undefined,
