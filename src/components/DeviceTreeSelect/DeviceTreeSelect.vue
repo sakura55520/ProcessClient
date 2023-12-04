@@ -11,6 +11,7 @@
     :multiple="multiple"
     @change="handleChange"
     filterable
+    placeholder="请选择设备"
   />
 </template>
 
@@ -31,15 +32,6 @@ const treeValue = ref()
 const treeSelect = ref()
 const treeData = ref<Tree[]>([])
 
-const getNode = (treeData, uuid) => {
-  treeData.forEach((item) => {
-    if (item.uuid === uuid) return item
-    if (!isEmpty(item.children)) {
-      getNode(item.children, uuid)
-    }
-  })
-}
-
 const getNodes = (treeData, uuids, checkedList) => {
   treeData.forEach((item) => {
     if (uuids.includes(item.uuid)) checkedList.push(item)
@@ -50,16 +42,15 @@ const getNodes = (treeData, uuids, checkedList) => {
 }
 
 const handleChange = () => {
+  const list: any[] = []
   if (props.multiple) {
-    const list: any[] = []
     getNodes(treeData.value, treeValue.value, list)
     const checkedList = list.filter((item) => item.eqpId && !item.hide)
     treeValue.value = checkedList.map((item) => item.uuid)
     emits('update:modelValue', checkedList)
   } else {
-    const currentNode: any = getNode(treeData.value, treeValue.value)
-    treeValue.value = currentNode?.uuid
-    emits('update:modelValue', currentNode)
+    getNodes(treeData.value, [treeValue.value], list)
+    emits('update:modelValue', list[0]?.eqpId)
   }
 }
 
@@ -67,11 +58,21 @@ const handleTree = (treeData, newTree) => {
   treeData.forEach((item) => {
     if (item.hide) return
 
-    let node = {
-      ...item,
-      uuid: item.levelName + '_' + item.id,
-      disabled: !props.multiple && !item.eqpId,
-      children: []
+    let node
+    if (item.eqpId) {
+      node = {
+        ...item,
+        uuid: item.levelName + '_' + item.id,
+        disabled: !props.multiple && !item.eqpId,
+        children: []
+      }
+    } else {
+      node = {
+        ...item,
+        uuid: item.levelName + '_' + item.id,
+        disabled: !props.multiple && !item.eqpId,
+        children: []
+      }
     }
     if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees, node.children)
 
@@ -89,7 +90,7 @@ const getTree = async () => {
 /** 初始化 */
 onMounted(() => {
   if (props.multiple) treeValue.value = props.modelValue?.map((item) => 'eqp_' + item.eqpId) || []
-  else treeValue.value = 'eqp_' + props.modelValue?.eqpId || ''
+  else treeValue.value = props.modelValue ? 'eqp_' + props.modelValue : undefined
   getTree()
 })
 </script>

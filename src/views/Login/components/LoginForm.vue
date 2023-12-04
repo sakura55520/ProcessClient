@@ -272,6 +272,7 @@ const handleLogin = async (params) => {
     if (redirect.value.indexOf('sso') !== -1) {
       window.location.href = window.location.href.replace('/login?redirect=', '')
     } else {
+      console.log(redirect.value)
       push({ path: redirect.value || permissionStore.addRouters[0].path })
     }
   } finally {
