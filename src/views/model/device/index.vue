@@ -78,7 +78,7 @@
           <el-table-column
             label="使用部门"
             align="center"
-            prop="department"
+            prop="dept.name"
             :show-overflow-tooltip="true"
             width="120"
           />
