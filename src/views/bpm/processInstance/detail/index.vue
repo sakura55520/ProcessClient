@@ -69,7 +69,13 @@
       <!-- 情况一：流程表单 -->
       <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="0" :span="24">
         <!-- style="pointer-events:none;" -->
-        <v-form-render ref="render" style="" :form-json="JSON.parse(processInstance.processDefinition.formConf)" :form-data="{}" :option-data="{}"/>
+        <v-form-render
+          ref="render"
+          style=""
+          :form-json="JSON.parse(processInstance.processDefinition.formConf)"
+          :form-data="{}"
+          :option-data="{}"
+        />
       </el-col>
       <!-- 情况二：业务表单 -->
       <div v-if="processInstance?.processDefinition?.formType === 20">
@@ -215,6 +221,8 @@ const getProcessInstance = async () => {
 
     // 设置表单信息
     const processDefinition = data.processDefinition
+    bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(processDefinition.id as number)
+
     if (processDefinition.formType === 10) {
       setConfAndFields2(
         detailForm,
@@ -225,9 +233,7 @@ const getProcessInstance = async () => {
     } else {
       BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath)
     }
-
     // 加载流程图
-    bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(processDefinition.id as number)
   } finally {
     processInstanceLoading.value = false
   }
