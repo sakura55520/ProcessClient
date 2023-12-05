@@ -38,72 +38,61 @@
         align="center"
         prop="repairNumber"
         :show-overflow-tooltip="true"
-        width="120"
       />
       <el-table-column
         label="备件名称"
         align="center"
         prop="repairName"
         :show-overflow-tooltip="true"
-        width="120"
       />
       <el-table-column
         label="规格型号"
         align="center"
         prop="repairModel"
         :show-overflow-tooltip="true"
-        width="120"
-      />
-      <el-table-column
-        label="数量"
-        align="center"
-        prop="quantity"
-        :show-overflow-tooltip="true"
-        width="100"
-      />
+      >
+        <template #default="scope"
+          >{{ getDictLabel(DICT_TYPE.SYSTEM_REPAIR_MODEL, scope.row.repairModel) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="数量" align="center" prop="quantity" :show-overflow-tooltip="true" />
       <el-table-column
         label="出库仓库"
         align="center"
         prop="warehouse"
         :show-overflow-tooltip="true"
-        width="120"
       />
       <el-table-column
         label="出库类型"
         align="center"
         prop="outboundType"
         :show-overflow-tooltip="true"
-        width="100"
-      />
+      >
+        <template #default="scope"
+          >{{ getDictLabel(DICT_TYPE.OUTBOUND_TYPE, scope.row.outboundType) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="关联工单"
         align="center"
         prop="taskOrderNumber"
         :show-overflow-tooltip="true"
-        width="120"
       />
       <!-- <el-table-column label="时间" align="center" prop="" :formatter="dateFormatter" width="180" /> -->
-      <el-table-column
-        label="领用人"
-        align="center"
-        prop="owner"
-        :show-overflow-tooltip="true"
-        width="100"
-      />
+      <el-table-column label="领用人" align="center" prop="owner" :show-overflow-tooltip="true" />
       <el-table-column
         label="领用原因"
         align="center"
         prop="reason"
         :show-overflow-tooltip="true"
-        width="120"
       />
-      <el-table-column label="操作" align="center" width="160">
+      <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <el-button type="primary" link @click="openOutOfStorageForm(scope.row)">
               创建出库单
             </el-button>
-            <el-button type="primary" link @click="handleDelete(scope.row.id)"> 关闭 </el-button>
+            <el-button type="danger" link @click="handleDelete(scope.row.id)"> 关闭 </el-button>
           </div>
         </template>
       </el-table-column>
@@ -119,6 +108,7 @@
   <OutOfStorageForm ref="outOfStorageFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
 import OutOfStorageForm from '../OutOfStorageForm.vue'
@@ -177,8 +167,8 @@ const handleDelete = async (id: number) => {
 }
 
 const outOfStorageFormRef = ref()
-const openOutOfStorageForm = (id?: number) => {
-  outOfStorageFormRef.value.open(id)
+const openOutOfStorageForm = (row?) => {
+  outOfStorageFormRef.value.open(row)
 }
 
 /** 初始化 */

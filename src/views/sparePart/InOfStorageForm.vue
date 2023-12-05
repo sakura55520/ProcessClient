@@ -16,12 +16,13 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="日期" prop="inboundDate">
+          <el-form-item label="日期" prop="inBoundDate">
             <el-date-picker
               style="width: 100%"
-              v-model="formData.inboundDate"
+              v-model="formData.inBoundDate"
               type="datetime"
               placeholder="请选择日期"
+              value-format="YYYY-MM-DD HH:mm:ss"
             />
           </el-form-item>
         </el-col>
@@ -65,6 +66,7 @@
                   class="module-input"
                   v-model="orderInboundDetail.repairNumber"
                   placeholder="请输入物料编码"
+                  @change="(value) => getSparePart(value, index)"
                 />
               </el-form-item>
               <el-form-item>
@@ -76,12 +78,19 @@
                 />
               </el-form-item>
               <el-form-item>
-                <el-input
+                <el-select
                   class="module-input"
                   v-model="orderInboundDetail.repairModel"
                   placeholder="输入物料编码自动生成"
                   disabled
-                />
+                >
+                  <el-option
+                    v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_MODEL)"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
               </el-form-item>
               <el-form-item
                 :prop="'orderInboundDetailList.' + index + '.quantity'"
@@ -116,6 +125,8 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as SparePartApi from '@/api/model/sparePart'
+import dayjs from 'dayjs'
+import { guid } from '@/utils'
 
 defineOptions({ name: 'InOfStorageForm' })
 const message = useMessage() // 消息弹窗
@@ -125,22 +136,31 @@ const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 
 const formData = ref<any>({
-  inboundNumber: '',
+  inboundNumber: guid(),
   repairOrderType: '',
   inboundType: '',
   warehouseId: '',
-  inboundDate: undefined,
+  inBoundDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
   orderInboundDetailList: []
 })
 const formRules = reactive({
   inboundNumber: [{ required: true, message: '入库单号不能为空', trigger: 'blur' }],
-  inboundDate: [{ required: true, message: '日期不能为空', trigger: 'blur' }],
+  inBoundDate: [{ required: true, message: '日期不能为空', trigger: 'blur' }],
   warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'blur' }],
   inboundType: [{ required: true, message: '入库类型不能为空', trigger: 'blur' }],
   orderInboundDetailList: [{ required: true, message: '入库备件不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const repairList = ref<Tree[]>([]) // 树形结构
+
+const getSparePart = async (repairNumber, index) => {
+  const repair = await SparePartApi.getSparePart(repairNumber)
+  const orderInboundDetail = formData.value.orderInboundDetailList[index]
+  formData.value.orderInboundDetailList[index] = {
+    ...orderInboundDetail,
+    ...repair,
+    repairId: repair.id
+  }
+}
 
 const addRepair = () => {
   formData.value.orderInboundDetailList.push({
@@ -166,14 +186,22 @@ const open = async (row?) => {
   if (row) {
     formLoading.value = true
     try {
-      formData.value = row
+      formData.value = {
+        ...formData.value,
+        ...row,
+        orderInboundDetailList: [
+          {
+            repairId: row.repairId,
+            repairName: row.repairName,
+            repairNumber: row.repairNumber,
+            repairModel: row.repairModel || row.repairInfoDTO?.repairModel
+          }
+        ]
+      }
     } finally {
       formLoading.value = false
     }
   }
-
-  const data = await SparePartApi.getSparePartPage({ page: 1, pageSize: 10000 })
-  repairList.value = data.list
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -201,11 +229,11 @@ const submitForm = async () => {
 /** 重置表单 */
 const resetForm = () => {
   formData.value = {
-    inboundNumber: '',
+    inboundNumber: guid(),
     repairOrderType: '',
     inboundType: '',
     warehouseId: '',
-    inboundDate: undefined,
+    inBoundDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
     orderInboundDetailList: []
   }
   formRef.value?.resetFields()

@@ -70,7 +70,13 @@
             align="center"
             prop="repairInfoDTO.repairModel"
             :show-overflow-tooltip="true"
-          />
+          >
+            <template #default="scope"
+              >{{
+                getDictLabel(DICT_TYPE.SYSTEM_REPAIR_MODEL, scope.row.repairInfoDTO.repairModel)
+              }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="备件类型"
             align="center"
@@ -83,7 +89,7 @@
                 <el-tag
                   :key="category.id"
                   v-for="category in scope.row.repairInfoDTO.categoryVos"
-                  >{{ category.category }}</el-tag
+                  >{{ getDictLabel(DICT_TYPE.SYSTEM_REPAIR_CATEGORY, category.category) }}</el-tag
                 >
               </div>
             </template>
@@ -100,7 +106,7 @@
                 <el-tag
                   :key="eqpModule.id"
                   v-for="eqpModule in scope.row.repairInfoDTO.eqpModules"
-                  >{{ eqpModule.eqpId }}</el-tag
+                  >{{ eqpMap[eqpModule.eqpId].name }}</el-tag
                 >
               </div>
             </template>
@@ -118,8 +124,8 @@
           <el-table-column
             label="库存量"
             align="center"
-            prop="stock"
             :show-overflow-tooltip="true"
+            prop="stock"
           />
           <!-- <el-table-column
             label="仓库"
@@ -132,15 +138,20 @@
             align="center"
             prop="repairInfoDTO.lifeMonitor"
             :formatter="dateFormatter"
-            width="180"
-          />
+          >
+            <template #default="scope">
+              {{
+                `${scope.row.repairInfoDTO.lifeMonitor} ${scope.row.repairInfoDTO.lifeMonitorUnit}`
+              }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="单价"
             align="center"
             prop="repairInfoDTO.repairCost"
             :show-overflow-tooltip="true"
           />
-          <el-table-column label="操作" align="center" width="160">
+          <el-table-column label="操作" align="center" width="160" fixed="right">
             <template #default="scope">
               <div class="flex items-center justify-center">
                 <el-button type="primary" link @click="openOutOfStorageForm(scope.row)">
@@ -169,52 +180,49 @@
             align="center"
             prop="repairName"
             :show-overflow-tooltip="true"
-            width="120"
+            width="150"
           />
-          <el-table-column
-            label="类型"
-            align="center"
-            prop="repairName"
-            :show-overflow-tooltip="true"
-          />
+          <el-table-column label="类型" align="center" prop="type" :show-overflow-tooltip="true" />
           <el-table-column
             label="数量"
             align="center"
-            prop="repairName"
+            prop="quantity"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="仓库"
             align="center"
-            prop="repairName"
+            prop="warehouse"
             :show-overflow-tooltip="true"
+            width="150"
           />
           <el-table-column
             label="出/入库单号"
             align="center"
-            prop="repairName"
+            prop="number"
             :show-overflow-tooltip="true"
-            width="120"
+            width="250"
           />
           <el-table-column
             label="时间"
             align="center"
-            prop="repairInfoDTO.lifeMonitor"
+            prop="date"
             :formatter="dateFormatter"
             width="180"
           />
           <el-table-column
             label="关联工单"
             align="center"
-            prop="repairInfoDTO.repairModel"
+            prop="taskOrderNumber"
             :show-overflow-tooltip="true"
+            width="250"
           />
-          <el-table-column
+          <!-- <el-table-column
             label="寿命监控"
             align="center"
             prop="repairInfoDTO.lifeMonitor"
             :show-overflow-tooltip="true"
-          />
+          /> -->
         </el-table>
         <Pagination
           :total="IOTotal"
@@ -230,10 +238,13 @@
   <OutOfStorageForm ref="outOfStorageFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
 import InOfStorageForm from '../InOfStorageForm.vue'
 import OutOfStorageForm from '../OutOfStorageForm.vue'
+import { isEmpty } from 'lodash-es'
+import * as FactoryApi from '@/api/model/factory'
 
 defineOptions({ name: 'SparePartAccount' })
 
@@ -257,6 +268,20 @@ const IOQueryParams = reactive({
   repairId: undefined
 })
 const queryFormRef = ref() // 搜索的表单
+const eqpMap = ref({})
+
+const handleTree = (treeData) => {
+  treeData.forEach((item) => {
+    if (item.levelName === 'eqp') eqpMap.value[item.eqpId] = item
+
+    if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees)
+  })
+}
+
+const getEqpMap = async () => {
+  const data = await FactoryApi.getEqpTree(1)
+  handleTree(data)
+}
 
 /** 查询列表 */
 const getList = async () => {
@@ -294,8 +319,8 @@ const openInOfStorageForm = (row?) => {
 }
 
 const outOfStorageFormRef = ref()
-const openOutOfStorageForm = (id?: number) => {
-  outOfStorageFormRef.value.open(id)
+const openOutOfStorageForm = (row?: number) => {
+  outOfStorageFormRef.value.open(row)
 }
 
 const getIOList = async () => {
@@ -311,13 +336,14 @@ const getIOList = async () => {
 
 const handleCurrentChange = async (row) => {
   IOQueryParams.warehouseId = row.warehouseId
-  IOQueryParams.repairId = row.id
+  IOQueryParams.repairId = row.repairId
   await getIOList()
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  await getEqpMap()
+  await getList()
 })
 </script>
 <style lang="scss" scoped>
@@ -336,7 +362,6 @@ onMounted(() => {
 .tags {
   display: flex;
   gap: 5px;
-  justify-content: center;
 }
 
 .title {

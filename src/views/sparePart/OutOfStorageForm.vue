@@ -22,6 +22,7 @@
               v-model="formData.outboundDate"
               type="datetime"
               placeholder="请选择日期"
+              value-format="YYYY-MM-DD HH:mm:ss"
             />
           </el-form-item>
         </el-col>
@@ -69,6 +70,8 @@
                   class="module-input"
                   v-model="orderOutboundDetail.repairNumber"
                   placeholder="请输入物料编码"
+                  @change="(value) => getSparePart(value, index)"
+                  keyEnter
                 />
               </el-form-item>
               <el-form-item>
@@ -168,6 +171,8 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as SparePartApi from '@/api/model/sparePart'
+import dayjs from 'dayjs'
+import { guid } from '@/utils'
 
 defineOptions({ name: 'InOfStorageForm' })
 const message = useMessage() // 消息弹窗
@@ -177,11 +182,11 @@ const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 
 const formData = ref<any>({
-  outboundNumber: '',
+  outboundNumber: guid(),
   repairOrderType: '',
   outboundType: '',
   warehouseId: '',
-  outboundDate: undefined,
+  inboundDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
   orderOutboundDetailList: []
 })
 const formRules = reactive({
@@ -192,7 +197,16 @@ const formRules = reactive({
   orderOutboundDetailList: [{ required: true, message: '出库备件不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const repairList = ref<Tree[]>([]) // 树形结构
+
+const getSparePart = async (repairNumber, index) => {
+  const repair = await SparePartApi.getSparePart(repairNumber)
+  const orderOutboundDetail = formData.value.orderOutboundDetailList[index]
+  formData.value.orderOutboundDetailList[index] = {
+    ...orderOutboundDetail,
+    ...repair,
+    repairId: repair.id
+  }
+}
 
 const addRepair = () => {
   formData.value.orderOutboundDetailList.push({
@@ -214,21 +228,26 @@ const open = async (row?) => {
   dialogVisible.value = true
   dialogTitle.value = '备件出库'
   resetForm()
-  console.log(row)
   // 修改时，设置数据
   if (row) {
     formLoading.value = true
     try {
-      formData.value = row
+      formData.value = {
+        ...formData.value,
+        ...row,
+        orderOutboundDetailList: [
+          {
+            repairId: row.repairId,
+            repairName: row.repairName,
+            repairNumber: row.repairNumber,
+            repairModel: row.repairModel || row.repairInfoDTO?.repairModel
+          }
+        ]
+      }
     } finally {
       formLoading.value = false
     }
   }
-
-  console.log(formData.value)
-
-  const data = await SparePartApi.getSparePartPage({ page: 1, pageSize: 10000 })
-  repairList.value = data.list
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -256,11 +275,11 @@ const submitForm = async () => {
 /** 重置表单 */
 const resetForm = () => {
   formData.value = {
-    outboundNumber: '',
+    outboundNumber: guid(),
     repairOrderType: '',
     outboundType: '',
     warehouseId: '',
-    outboundDate: undefined,
+    outboundDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
     orderOutboundDetailList: []
   }
   formRef.value?.resetFields()

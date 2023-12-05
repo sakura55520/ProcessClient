@@ -7,7 +7,7 @@ export const getDevicePage = (params) => {
 
 // 查询设备详情
 export const getDevice = (id: number) => {
-  return request.get({ url: '/system/eqp/' + id })
+  return request.get({ url: `/system/eqp/${id}/detail` })
 }
 
 // 修改设备
