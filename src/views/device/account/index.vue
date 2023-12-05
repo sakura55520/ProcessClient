@@ -10,7 +10,7 @@
       <ContentWrap>
         <div class="title">设备基本信息</div>
         <el-divider class="divider" />
-        <div class="device">
+        <div class="device" v-if="eqpId">
           <div class="info">
             <div class="label">设备名称</div>
             <div class="value">{{ eqp.eqpName }}</div>
@@ -86,6 +86,7 @@
             </div>
           </div>
         </div>
+        <div v-else class="noEqp"> 请选择设备 </div>
       </ContentWrap>
     </div>
     <div class="right">
@@ -256,6 +257,13 @@ onMounted(() => {
           }
         }
       }
+    }
+    .noEqp {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 460px;
+      color: #8f8f8f;
     }
   }
   .right {
