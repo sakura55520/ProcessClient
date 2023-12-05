@@ -74,7 +74,7 @@
     </el-table>
     <Pagination
       :total="total"
-      v-model:page="queryParams.page"
+      v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
     />
@@ -82,7 +82,7 @@
 </template>
 <script lang="ts" setup>
 import { dateFormatter } from '@/utils/formatTime'
-import * as SparePartApi from '@/api/model/sparePart'
+import * as DeviceApi from '@/api/model/device'
 
 defineOptions({ name: 'Check' })
 const props = defineProps({
@@ -93,19 +93,17 @@ const emits = defineEmits(['openFormDetail', 'handleSelected'])
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref([]) // 列表的数
-const queryParams = reactive({
-  page: 1,
+const queryParams = reactive<any>({
+  pageNo: 1,
   pageSize: 10,
-  warehouseIds: undefined,
-  repairName: undefined,
-  repairNumber: undefined
+  eqpId: undefined
 })
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SparePartApi.getInboundDetails(queryParams)
+    const data = await DeviceApi.getRepairPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -121,7 +119,8 @@ onMounted(() => {
 watch(
   () => props.eqpId,
   (val) => {
-    console.log(val)
+    queryParams.eqpId = val
+    getList()
   }
 )
 </script>

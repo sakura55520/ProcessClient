@@ -29,3 +29,18 @@ export const deleteDevice = (id: number) => {
 export const exportDevice = (params) => {
   return request.download({ url: '/system/eqp/export', params })
 }
+
+// 点检台账分页
+export const getCheckPage = (params) => {
+  return request.get({ url: '/bpm/device-check/ledger-page', params })
+}
+
+// 点检维修分页
+export const getRepairPage = (params) => {
+  return request.get({ url: '/bpm/device-repair/ledger-page', params })
+}
+
+// 点检保养分页
+export const getMaintanencePage = (params) => {
+  return request.get({ url: '/bpm/device-maintanence/ledger-page', params })
+}
