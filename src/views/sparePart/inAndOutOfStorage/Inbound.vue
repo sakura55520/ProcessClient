@@ -162,8 +162,8 @@ const handleDelete = async (id: number) => {
 }
 
 const inOfStorageFormRef = ref()
-const openInOfStorageForm = (id?: number) => {
-  inOfStorageFormRef.value.open(id)
+const openInOfStorageForm = (row?) => {
+  inOfStorageFormRef.value.open(row)
 }
 
 /** 初始化 */

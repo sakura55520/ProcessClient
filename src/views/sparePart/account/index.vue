@@ -180,52 +180,49 @@
             align="center"
             prop="repairName"
             :show-overflow-tooltip="true"
-            width="120"
+            width="150"
           />
-          <el-table-column
-            label="类型"
-            align="center"
-            prop="repairName"
-            :show-overflow-tooltip="true"
-          />
+          <el-table-column label="类型" align="center" prop="type" :show-overflow-tooltip="true" />
           <el-table-column
             label="数量"
             align="center"
-            prop="repairName"
+            prop="quantity"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="仓库"
             align="center"
-            prop="repairName"
+            prop="warehouse"
             :show-overflow-tooltip="true"
+            width="150"
           />
           <el-table-column
             label="出/入库单号"
             align="center"
-            prop="repairName"
+            prop="number"
             :show-overflow-tooltip="true"
-            width="120"
+            width="250"
           />
           <el-table-column
             label="时间"
             align="center"
-            prop="repairInfoDTO.lifeMonitor"
+            prop="date"
             :formatter="dateFormatter"
             width="180"
           />
           <el-table-column
             label="关联工单"
             align="center"
-            prop="repairInfoDTO.repairModel"
+            prop="taskOrderNumber"
             :show-overflow-tooltip="true"
+            width="250"
           />
-          <el-table-column
+          <!-- <el-table-column
             label="寿命监控"
             align="center"
             prop="repairInfoDTO.lifeMonitor"
             :show-overflow-tooltip="true"
-          />
+          /> -->
         </el-table>
         <Pagination
           :total="IOTotal"
@@ -339,7 +336,7 @@ const getIOList = async () => {
 
 const handleCurrentChange = async (row) => {
   IOQueryParams.warehouseId = row.warehouseId
-  IOQueryParams.repairId = row.id
+  IOQueryParams.repairId = row.repairId
   await getIOList()
 }
 

@@ -78,12 +78,19 @@
                 />
               </el-form-item>
               <el-form-item>
-                <el-input
+                <el-select
                   class="module-input"
                   v-model="orderInboundDetail.repairModel"
                   placeholder="输入物料编码自动生成"
                   disabled
-                />
+                >
+                  <el-option
+                    v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_MODEL)"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
               </el-form-item>
               <el-form-item
                 :prop="'orderInboundDetailList.' + index + '.quantity'"
@@ -181,7 +188,15 @@ const open = async (row?) => {
     try {
       formData.value = {
         ...formData.value,
-        ...row
+        ...row,
+        orderInboundDetailList: [
+          {
+            repairId: row.repairId,
+            repairName: row.repairName,
+            repairNumber: row.repairNumber,
+            repairModel: row.repairModel || row.repairInfoDTO?.repairModel
+          }
+        ]
       }
     } finally {
       formLoading.value = false
