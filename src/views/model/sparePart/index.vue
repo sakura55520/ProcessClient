@@ -152,13 +152,13 @@
         :formatter="dateFormatter"
         :show-overflow-tooltip="true"
       /> -->
-      <el-table-column label="操作" align="center" width="160">
+      <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <el-button type="primary" link @click="openForm('update', scope.row)">
               <Icon icon="ep:edit" />修改
             </el-button>
-            <el-button type="primary" link @click="handleDelete(scope.row.id)">
+            <el-button type="danger" link @click="handleDelete(scope.row.id)">
               <Icon icon="ep:delete" />删除
             </el-button>
           </div>
