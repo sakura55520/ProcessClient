@@ -1,6 +1,11 @@
 <template>
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
+    <el-table
+      v-loading="loading"
+      :data="list"
+      highlight-current-row
+      @current-change="(row) => $emit('handleSelected', row)"
+    >
       <el-table-column
         label="保养时间"
         align="center"
@@ -83,7 +88,7 @@ defineOptions({ name: 'Check' })
 const props = defineProps({
   eqpId: Number
 })
-const emits = defineEmits(['openFormDetail'])
+const emits = defineEmits(['openFormDetail', 'handleSelected'])
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数

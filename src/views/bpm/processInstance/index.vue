@@ -111,8 +111,14 @@
       <!-- 列表 -->
       <ContentWrap>
         <el-table v-loading="loading" :data="list">
-          <el-table-column label="流程编号" align="center" prop="id" width="300px" />
-          <el-table-column label="流程名称" align="center" prop="name" width="150px" />
+          <el-table-column
+            label="流程编号"
+            align="center"
+            prop="id"
+            width="200px"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column label="流程名称" align="center" prop="name" width="170px" />
           <el-table-column label="流程分类" align="center" prop="category" width="150px">
             <template #default="scope">
               <dict-tag :type="DICT_TYPE.BPM_MODEL_CATEGORY" :value="scope.row.category" />
