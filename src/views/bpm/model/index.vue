@@ -238,7 +238,7 @@
 
   <!-- 弹窗：表单详情 -->
   <Dialog title="表单详情" v-model="formDetailVisible" width="800">
-    <v-form-render
+    <m-form-render
       :form-json="formJson"
       :form-data="formData"
       :option-data="optionData"

@@ -69,7 +69,7 @@
       <!-- 情况一：流程表单 -->
       <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="0" :span="24">
         <!-- style="pointer-events:none;" -->
-        <v-form-render
+        <m-form-render
           ref="render"
           style=""
           :form-json="JSON.parse(processInstance.processDefinition.formConf)"

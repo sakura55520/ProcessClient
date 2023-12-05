@@ -34,7 +34,7 @@
         </el-button>
       </div>
       <el-col style="margin-top: 20px">
-        <v-form-render
+        <m-form-render
           :form-json="formJson"
           :form-data="formData"
           :option-data="optionData"

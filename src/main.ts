@@ -20,7 +20,7 @@ import { setupGlobCom } from '@/components'
 import { setupElementPlus } from '@/plugins/elementPlus'
 
 // 引入动态表单插件
-import VForm3 from '@/../lib/MForm/designer.umd.js'
+import MForm3 from '@/../lib/MForm/designer.umd.js'
 import '../lib/MForm/designer.style.css'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
@@ -98,7 +98,7 @@ const setupAll = async () => {
 
   app.use(VueDOMPurifyHTML)
   app.use(ElementPlus)
-  app.use(VForm3)  //同时注册了v-form-designer、v-form-render等组件
+  app.use(MForm3)  //同时注册了m-form-designer、m-form-render等组件
 
   app.mount('#app')
 }
