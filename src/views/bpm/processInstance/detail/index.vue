@@ -69,7 +69,7 @@
       <!-- 情况一：流程表单 -->
       <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="0" :span="24">
         <!-- style="pointer-events:none;" -->
-        <v-form-render
+        <m-form-render
           ref="render"
           style=""
           :form-json="JSON.parse(processInstance.processDefinition.formConf)"
@@ -217,7 +217,16 @@ const getProcessInstance = async () => {
       message.error('查询不到流程信息！')
       return
     }
+    
     processInstance.value = data
+    $req.get({
+      url:'/bpm/process-instance/get',
+      params:{
+        id:processInstance.value.id
+      }
+    }).then((res: any)=>{
+      proxy.$refs.render?.setFormData(res.formVariables)
+    })
 
     // 设置表单信息
     const processDefinition = data.processDefinition

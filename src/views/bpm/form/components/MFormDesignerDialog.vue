@@ -1,6 +1,6 @@
 <template>
   <el-dialog :fullscreen="true" :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="95%" :before-close="handleClose">
-    <v-form-designer ref="designer" :global-dsv="dsv"></v-form-designer>
+    <m-form-designer ref="designer" :global-dsv="dsv"></m-form-designer>
     <template #footer>
       <span class="dialog-footer">
         <el-button @click="handleClose()">取 消</el-button>
