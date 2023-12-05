@@ -8,8 +8,8 @@
   <div class="device-container">
     <div class="left">
       <ContentWrap>
-        <h3>设备基本信息</h3>
-        <el-divider />
+        <div class="title">设备基本信息</div>
+        <el-divider class="divider" />
         <div class="device">
           <div class="info">
             <div class="label">设备名称</div>
@@ -102,7 +102,7 @@
           </el-tab-pane>
         </el-tabs>
       </ContentWrap>
-      <ContentWrap> Process </ContentWrap>
+      <ProcessInstanceTasks :loading="tasksLoad" :tasks="tasks" />
     </div>
   </div>
   <FormDetail ref="FormDetail" @openFormDetail="openFormDetail" />
@@ -117,8 +117,10 @@ import Check from './Check.vue'
 import Maintanence from './Maintanence.vue'
 import FormDetail from './FormDetail.vue'
 import * as DeviceApi from '@/api/model/device'
+import * as TaskApi from '@/api/bpm/task'
 import dayjs from 'dayjs'
 import { downloadByUrl } from '@/utils/filt'
+import ProcessInstanceTasks from '@/components/ProcessInstanceTasks/ProcessInstanceTasks.vue'
 
 const activeName = ref('check')
 const eqpId = ref()
@@ -145,9 +147,49 @@ const openFormDetail = (type, id) => {
   FormDetailRef.value.open(id)
 }
 
+const tasksLoad = ref(true) // 任务的加载中
+const tasks = ref<any[]>([]) // 任务列表
+
+/** 加载任务列表 */
+const getTaskList = async (id) => {
+  try {
+    // 获得未取消的任务
+    tasksLoad.value = true
+    const data = await TaskApi.getTaskListByProcessInstanceId(id)
+    tasks.value = []
+
+    data.forEach((task) => {
+      if (task.result !== 4) {
+        tasks.value.push(task)
+      }
+    })
+
+    tasks.value.sort((a, b) => {
+      if (a.endTime && b.endTime) {
+        return a.endTime - b.endTime
+      } else if (a.endTime) {
+        return -1
+      } else if (b.endTime) {
+        return 1
+      } else {
+        return a.createTime - b.createTime
+      }
+    })
+  } finally {
+    tasksLoad.value = false
+  }
+}
+
+const handleSelected = (row) => {
+  getTaskList(row.processInstanceId)
+}
+
+const handleDownload = (uploadFile) => {
+  downloadByUrl({ fileName: uploadFile.name, url: uploadFile.url })
+}
+
 const getEqpDetail = async () => {
   const data = await DeviceApi.getDevice(eqpId.value)
-  console.log(data)
   eqp.value = {
     ...data,
     manufactureDate: data.manufactureDate
@@ -156,16 +198,12 @@ const getEqpDetail = async () => {
   }
 }
 
-const handleSelected = (row) => {
-  console.log(row)
-}
-
-const handleDownload = (uploadFile) => {
-  downloadByUrl({ fileName: uploadFile.name, url: uploadFile.url })
-}
-
 watch(eqpId, (val) => {
   getEqpDetail()
+})
+
+onMounted(() => {
+  getTaskList('54f5dce0-9272-11ee-becf-0242e27c38d2')
 })
 </script>
 <style lang="scss" scoped>
@@ -183,6 +221,14 @@ watch(eqpId, (val) => {
   gap: 20px;
   .left {
     width: 400px;
+
+    .title {
+      font-size: 16px;
+    }
+
+    .divider {
+      margin: 8px 0px;
+    }
     .device {
       display: grid;
       grid-template-columns: 1fr 1fr;
