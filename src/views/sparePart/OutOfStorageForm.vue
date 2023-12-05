@@ -228,14 +228,21 @@ const open = async (row?) => {
   dialogVisible.value = true
   dialogTitle.value = '备件出库'
   resetForm()
-  console.log(row)
   // 修改时，设置数据
   if (row) {
     formLoading.value = true
     try {
       formData.value = {
         ...formData.value,
-        ...row
+        ...row,
+        orderOutboundDetailList: [
+          {
+            repairId: row.repairId,
+            repairName: row.repairName,
+            repairNumber: row.repairNumber,
+            repairModel: row.repairModel || row.repairInfoDTO?.repairModel
+          }
+        ]
       }
     } finally {
       formLoading.value = false
