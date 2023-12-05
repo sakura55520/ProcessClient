@@ -20,8 +20,8 @@ import { setupGlobCom } from '@/components'
 import { setupElementPlus } from '@/plugins/elementPlus'
 
 // 引入动态表单插件
-import VForm3 from '@/../lib/vform/designer.umd.js'
-import '../lib/vform/designer.style.css'
+import VForm3 from '@/../lib/MForm/designer.umd.js'
+import '../lib/MForm/designer.style.css'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import {registerIcon} from '@/utils/el-icons'
