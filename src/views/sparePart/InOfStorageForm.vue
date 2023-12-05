@@ -147,7 +147,12 @@ const formRef = ref() // 表单 Ref
 
 const getSparePart = async (repairNumber, index) => {
   const repair = await SparePartApi.getSparePart(repairNumber)
-  formData.value.formData.orderOutboundDetailList[index] = repair
+  const orderInboundDetail = formData.value.orderInboundDetailList[index]
+  formData.value.orderInboundDetailList[index] = {
+    ...orderInboundDetail,
+    ...repair,
+    repairId: repair.id
+  }
 }
 
 const addRepair = () => {

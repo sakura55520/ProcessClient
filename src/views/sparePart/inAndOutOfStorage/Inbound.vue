@@ -38,14 +38,12 @@
         align="center"
         prop="repairNumber"
         :show-overflow-tooltip="true"
-        width="120"
       />
       <el-table-column
         label="备件名称"
         align="center"
         prop="repairName"
         :show-overflow-tooltip="true"
-        width="120"
       />
       <el-table-column
         label="规格型号"
@@ -53,43 +51,42 @@
         prop="repairModel"
         :show-overflow-tooltip="true"
         width="120"
-      />
-      <el-table-column
-        label="数量"
-        align="center"
-        prop="quantity"
-        :show-overflow-tooltip="true"
-        width="100"
-      />
+      >
+        <template #default="scope"
+          >{{ getDictLabel(DICT_TYPE.SYSTEM_REPAIR_MODEL, scope.row.repairModel) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="数量" align="center" prop="quantity" :show-overflow-tooltip="true" />
       <el-table-column
         label="入库仓库"
         align="center"
         prop="warehouse"
         :show-overflow-tooltip="true"
-        width="120"
       />
       <el-table-column
         label="入库类型"
         align="center"
         prop="inboundType"
         :show-overflow-tooltip="true"
-        width="100"
-      />
+      >
+        <template #default="scope"
+          >{{ getDictLabel(DICT_TYPE.INBOUND_TYPE, scope.row.inboundType) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="关联工单"
         align="center"
         prop="taskOrderNumber"
         :show-overflow-tooltip="true"
-        width="120"
       />
       <!-- <el-table-column label="时间" align="center" prop="" :formatter="dateFormatter" width="180" /> -->
-      <el-table-column label="操作" align="center" width="160">
+      <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <el-button type="primary" link @click="openInOfStorageForm(scope.row)">
               创建入库单
             </el-button>
-            <el-button type="primary" link @click="handleDelete(scope.row.id)"> 关闭 </el-button>
+            <el-button type="danger" link @click="handleDelete(scope.row.id)"> 关闭 </el-button>
           </div>
         </template>
       </el-table-column>
@@ -105,6 +102,7 @@
   <InOfStorageForm ref="inOfStorageFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
 import InOfStorageForm from '../InOfStorageForm.vue'
