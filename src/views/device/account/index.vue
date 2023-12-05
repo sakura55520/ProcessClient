@@ -21,7 +21,7 @@
           </div>
           <div class="info">
             <div class="label">设备规格型号</div>
-            <div class="value">{{ eqp.eqpModel }}</div>
+            <div class="value">{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_MODEL, eqp.eqpModel) }}</div>
           </div>
           <div class="info">
             <div class="label">固定资产编号</div>
@@ -33,7 +33,7 @@
           </div>
           <div class="info">
             <div class="label">使用部门</div>
-            <div class="value">{{ eqp.department }}</div>
+            <div class="value">{{ eqp.dept?.name }}</div>
           </div>
           <div class="info">
             <div class="label">安装地点</div>
@@ -57,15 +57,33 @@
           </div>
           <div class="info">
             <div class="label">使用期限</div>
-            <div class="value">{{ eqp.expiryPeriod }}</div>
+            <div class="value">{{ eqp.expiryPeriod + ' ' + eqp.expiryPeriodUnit }}</div>
           </div>
           <div class="info">
             <div class="label">设备照片</div>
-            <div class="value">{{ eqp.equipmentPhotos }}</div>
+            <div class="list">
+              <el-image
+                style="width: 150px; height: 150px"
+                v-for="item in eqp.equipmentPhotos"
+                :key="item.id"
+                :src="item.url"
+                fit="cover"
+              />
+            </div>
           </div>
           <div class="info">
             <div class="label">文档资料</div>
-            <div class="value">{{ eqp.documentDatas }}</div>
+            <div class="list">
+              <el-button
+                @click="() => handleDownload(item)"
+                type="primary"
+                link
+                v-for="item in eqp.documentDatas"
+                :key="item.id"
+              >
+                {{ item.name }}
+              </el-button>
+            </div>
           </div>
         </div>
       </ContentWrap>
@@ -74,13 +92,13 @@
       <ContentWrap>
         <el-tabs v-model="activeName">
           <el-tab-pane label="点检记录" name="check">
-            <Check :eqpId="eqpId" />
+            <Check :eqpId="eqpId" @handleSelected="handleSelected" />
           </el-tab-pane>
           <el-tab-pane label="保养记录" name="maintanence">
-            <Maintanence :eqpId="eqpId" />
+            <Maintanence :eqpId="eqpId" @handleSelected="handleSelected" />
           </el-tab-pane>
           <el-tab-pane label="维修记录" name="repair">
-            <Repair :eqpId="eqpId" />
+            <Repair :eqpId="eqpId" @handleSelected="handleSelected" />
           </el-tab-pane>
         </el-tabs>
       </ContentWrap>
@@ -90,13 +108,17 @@
   <FormDetail ref="FormDetail" @openFormDetail="openFormDetail" />
 </template>
 
-<script setup>
+<script lang="ts" setup>
+import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import Repair from './Repair.vue'
 import Check from './Check.vue'
 import Maintanence from './Maintanence.vue'
 import FormDetail from './FormDetail.vue'
+import * as DeviceApi from '@/api/model/device'
+import dayjs from 'dayjs'
+import { downloadByUrl } from '@/utils/filt'
 
 const activeName = ref('check')
 const eqpId = ref()
@@ -106,13 +128,14 @@ const eqp = ref({
   eqpModel: '',
   assetNumber: '',
   status: '',
-  department: '',
+  dept: '',
   installLocation: '',
   manufacturer: '',
   contactPerson: '',
   contactInfo: '',
   manufactureDate: '',
   expiryPeriod: '',
+  expiryPeriodUnit: '',
   equipmentPhotos: '',
   documentDatas: ''
 })
@@ -122,8 +145,27 @@ const openFormDetail = (type, id) => {
   FormDetailRef.value.open(id)
 }
 
+const getEqpDetail = async () => {
+  const data = await DeviceApi.getDevice(eqpId.value)
+  console.log(data)
+  eqp.value = {
+    ...data,
+    manufactureDate: data.manufactureDate
+      ? dayjs(data.manufactureDate).format('YYYY-MM-DD HH:mm:ss')
+      : ''
+  }
+}
+
+const handleSelected = (row) => {
+  console.log(row)
+}
+
+const handleDownload = (uploadFile) => {
+  downloadByUrl({ fileName: uploadFile.name, url: uploadFile.url })
+}
+
 watch(eqpId, (val) => {
-  console.log(val)
+  getEqpDetail()
 })
 </script>
 <style lang="scss" scoped>
@@ -146,9 +188,26 @@ watch(eqpId, (val) => {
       grid-template-columns: 1fr 1fr;
       gap: 20px;
       .info {
+        .label {
+          font-size: 14px;
+        }
         .value {
+          display: flex;
+          align-items: center;
           background: #f0f0f0;
-          height: 30px;
+          min-height: 30px;
+          font-size: 14px;
+          padding: 0px 6px;
+          border-radius: 5px;
+        }
+        .list {
+          display: flex;
+          flex-direction: column;
+          align-items: start;
+          gap: 5px;
+          .el-button + .el-button {
+            margin-left: 0px;
+          }
         }
       }
     }
