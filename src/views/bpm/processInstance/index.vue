@@ -155,19 +155,15 @@
             width="180"
             :formatter="dateFormatter"
           />
-          <el-table-column label="操作" align="center" width="150px" fixed="right">
+          <el-table-column label="操作" align="center" width="250px" fixed="right">
             <template #default="scope">
+              <el-button link type="primary" @click="handleDetail(scope.row)"> 详情 </el-button>
+              <el-button link type="primary"> 接手 </el-button>
+              <el-button link type="primary"> 完成 </el-button>
+              <el-button link type="primary"> 指派 </el-button>
               <el-button
                 link
-                type="primary"
-                v-hasPermi="['bpm:process-instance:cancel']"
-                @click="handleDetail(scope.row)"
-              >
-                详情
-              </el-button>
-              <el-button
-                link
-                type="primary"
+                type="danger"
                 v-if="scope.row.result === 1"
                 v-hasPermi="['bpm:process-instance:query']"
                 @click="handleCancel(scope.row)"

@@ -22,7 +22,7 @@
       </div>
       <div v-else>
         <el-form-item label="ID">
-          <el-input v-model="elementBaseInfo.id" clearable @change="updateBaseInfo('id')" />
+          <el-input v-model="elementBaseInfo.id" clearable @change="handleIDUpdate" />
         </el-form-item>
         <el-form-item label="名称">
           <el-input v-model="elementBaseInfo.name" clearable @change="updateBaseInfo('name')" />
@@ -33,6 +33,8 @@
 </template>
 <script lang="ts" setup>
 defineOptions({ name: 'ElementBaseInfo' })
+
+const message = useMessage() // 消息弹窗
 
 const props = defineProps({
   businessObject: {
@@ -47,6 +49,7 @@ const props = defineProps({
 const needProps = ref<any>({})
 const bpmnElement = ref()
 const elementBaseInfo = ref<any>({})
+const oldID = ref()
 // 流程表单的下拉框的数据
 // const forms = ref([])
 // 流程模型的校验
@@ -57,17 +60,13 @@ const rules = reactive({
 
 const bpmnInstances = () => (window as any)?.bpmnInstances
 const resetBaseInfo = () => {
-  console.log(window, 'window')
-  console.log(bpmnElement.value, 'bpmnElement')
-
   bpmnElement.value = bpmnInstances()?.bpmnElement
-  console.log(bpmnElement.value, 'resetBaseInfo11111111111')
   elementBaseInfo.value = bpmnElement.value.businessObject
+  oldID.value = elementBaseInfo.value['id']
   needProps.value['type'] = bpmnElement.value.businessObject.$type
   // elementBaseInfo.value['typess'] = bpmnElement.value.businessObject.$type
 
   // elementBaseInfo.value = JSON.parse(JSON.stringify(bpmnElement.value.businessObject))
-  console.log(elementBaseInfo.value, 'elementBaseInfo22222222222')
 }
 const handleKeyUpdate = (value) => {
   // 校验 value 的值，只有 XML NCName 通过的情况下，才进行赋值。否则，会导致流程图报错，无法绘制的问题
@@ -82,6 +81,7 @@ const handleKeyUpdate = (value) => {
 
   // 在 BPMN 的 XML 中，流程标识 key，其实对应的是 id 节点
   elementBaseInfo.value['id'] = value
+  oldID.value = value
 
   setTimeout(() => {
     updateBaseInfo('id')
@@ -103,8 +103,18 @@ const handleNameUpdate = (value) => {
 // this.elementBaseInfo['documentation'] = value;
 // this.updateBaseInfo('documentation');
 // }
+
+const handleIDUpdate = (value) => {
+  if (!value.match(/[a-zA-Z_][\-_.0-9a-zA-Z$]*/)) {
+    message.warning('ID以字母开头且不含中文')
+    elementBaseInfo.value['id'] = oldID.value
+    return
+  }
+  oldID.value = value
+  updateBaseInfo('id')
+}
+
 const updateBaseInfo = (key) => {
-  console.log(key, 'key')
   // 触发 elementBaseInfo 对应的字段
   const attrObj = Object.create(null)
   // console.log(attrObj, 'attrObj')
@@ -114,20 +124,14 @@ const updateBaseInfo = (key) => {
   //   id: elementBaseInfo.value[key]
   //   // di: { id: `${elementBaseInfo.value[key]}_di` }
   // }
-  console.log(elementBaseInfo, 'elementBaseInfo11111111111')
   needProps.value = { ...elementBaseInfo.value, ...needProps.value }
 
   if (key === 'id') {
-    console.log('jinru')
-    console.log(window, 'window')
-    console.log(bpmnElement.value, 'bpmnElement')
-    console.log(toRaw(bpmnElement.value), 'bpmnElement')
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
       id: elementBaseInfo.value[key],
       di: { id: `${elementBaseInfo.value[key]}_di` }
     })
   } else {
-    console.log(attrObj, 'attrObj')
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), attrObj)
   }
 }
@@ -144,11 +148,8 @@ onMounted(() => {
 watch(
   () => props.businessObject,
   (val) => {
-    console.log(val, 'val11111111111111111111')
     if (val) {
-      // nextTick(() => {
       resetBaseInfo()
-      // })
     }
   }
 )

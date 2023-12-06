@@ -3,7 +3,7 @@
     <el-form label-width="90px">
       <el-table :data="formPermissionList" border style="width: 100%" size="small">
         <el-table-column prop="name" label="表单字段" />
-        <el-table-column prop="readable">
+        <el-table-column prop="readable" width="80">
           <template #header>
             <div class="table-btn">
               <el-checkbox
@@ -20,7 +20,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column prop="editable">
+        <el-table-column prop="editable" width="80">
           <template #header>
             <div class="table-btn">
               <el-checkbox
@@ -102,6 +102,7 @@ const updateOptionsAuthority = (widgetList, permissionList) => {
       if (ele.id === item.id && item.options) {
         item.options.disabled = !ele.editable
         item.options.hidden = !ele.readable
+        if (!ele.editable) item.options.required = false
       }
     })
     // tabs容器层

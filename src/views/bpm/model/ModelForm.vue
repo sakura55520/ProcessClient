@@ -50,6 +50,16 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="流程分类" prop="processTreeId">
+        <process-tree-select v-model:modelValue="formData.processTreeId" />
+      </el-form-item>
+      <el-form-item label="设备" prop="eqpIds">
+        <device-tree-select
+          v-model:modelValue="formData.eqpIds"
+          :multiple="true"
+          :checkable="true"
+        />
+      </el-form-item>
       <el-form-item label="流程描述" prop="description">
         <el-input v-model="formData.description" clearable type="textarea" />
       </el-form-item>
@@ -113,9 +123,6 @@
             <i class="el-icon-question" style="padding-left: 5px"></i>
           </el-tooltip>
         </el-form-item>
-        <el-form-item prop="eqpId" label="设备">
-          <device-tree-select v-model:modelValue="formData.eqpId" />
-        </el-form-item>
       </div>
     </el-form>
     <template #footer>
@@ -147,29 +154,36 @@ const formData = ref({
   formId: '',
   formCustomCreatePath: '',
   formCustomViewPath: '',
-  eqpId: ''
+  processTreeId: undefined,
+  eqpIds: []
 })
 const formRules = reactive({
   category: [{ required: true, message: '参数分类不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '参数名称不能为空', trigger: 'blur' }],
   key: [{ required: true, message: '参数键名不能为空', trigger: 'blur' }],
   value: [{ required: true, message: '参数键值不能为空', trigger: 'blur' }],
-  visible: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }]
+  visible: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }],
+  processTreeId: [{ required: true, message: '流程分类不能为空', trigger: 'blur' }],
+  eqpIds: [{ required: true, message: '设备不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const formList = ref([]) // 流程表单的下拉框的数据
 
 /** 打开弹窗 */
-const open = async (type: string, id?: number) => {
+const open = async (type: string, row?) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
   // 修改时，设置数据
-  if (id) {
+  if (row) {
     formLoading.value = true
     try {
-      formData.value = await ModelApi.getModel(id)
+      const data = await ModelApi.getModel(row.id)
+      formData.value = {
+        ...data,
+        eqpIds: row.eqps
+      }
     } finally {
       formLoading.value = false
     }
@@ -189,7 +203,8 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as ModelApi.ModelVO
+    const eqpIds = formData.value.eqpIds.map((item: any) => item.eqpId)
+    const data: any = { ...formData.value, eqpIds }
     if (formType.value === 'create') {
       await ModelApi.createModel(data)
       // 提示，引导用户做后续的操作
@@ -228,7 +243,8 @@ const resetForm = () => {
     formId: '',
     formCustomCreatePath: '',
     formCustomViewPath: '',
-    eqpId: ''
+    processTreeId: undefined,
+    eqpIds: []
   }
   formRef.value?.resetFields()
 }

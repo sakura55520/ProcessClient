@@ -91,14 +91,10 @@
               <dict-tag :type="DICT_TYPE.BPM_MODEL_CATEGORY" :value="scope.row.category" />
             </template>
           </el-table-column>
-          <el-table-column label="设备" align="center" prop="device" width="170">
+          <el-table-column label="设备" align="center" prop="eqps" width="170">
             <template #default="scope">
               <div class="tag-list">
-                <el-tag
-                  v-for="{ name } in [{ name: 'A01' }, { name: 'A02' }, { name: 'A03' }]"
-                  :key="name"
-                  >{{ name }}</el-tag
-                >
+                <el-tag v-for="eqp in scope.row.eqps" :key="eqp.eqpId">{{ eqp.eqpName }}</el-tag>
               </div>
             </template>
           </el-table-column>
@@ -173,7 +169,7 @@
               <el-button
                 link
                 type="primary"
-                @click="openForm('update', scope.row.id)"
+                @click="openForm('update', scope.row)"
                 v-hasPermi="['bpm:model:update']"
               >
                 修改流程
@@ -266,7 +262,7 @@ import * as ModelApi from '@/api/bpm/model'
 import * as FormApi from '@/api/bpm/form'
 import ModelForm from './ModelForm.vue'
 import ModelImportForm from '@/views/bpm/model/ModelImportForm.vue'
-import ProcessTree from '../../../components/ProcessTree/ProcessTree.vue'
+import ProcessTree from '@/components/ProcessTree/ProcessTree.vue'
 
 defineOptions({ name: 'BpmModel' })
 
@@ -321,8 +317,8 @@ const handleSelected = async (row) => {
 
 /** 添加/修改操作 */
 const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
+const openForm = (type: string, row?) => {
+  formRef.value.open(type, row)
 }
 
 /** 添加/修改操作 */

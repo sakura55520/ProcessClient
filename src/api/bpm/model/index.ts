@@ -75,3 +75,11 @@ export const createProcessType = async (data: ProcessTypeVO) => {
 export const updateProcessType = async (data: ProcessTypeVO) => {
   return await request.put({ url: '/bpm/model/processType', data })
 }
+
+export const getModelModuleRelationList = async (params) => {
+  return await request.get({ url: '/bpm/model-module-relation/list', params })
+}
+
+export const createModelModuleRelation = async (data) => {
+  return await request.post({ url: '/bpm/model-module-relation/create', data })
+}
