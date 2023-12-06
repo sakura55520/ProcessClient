@@ -35,6 +35,7 @@
       </div>
       <el-col style="margin-top: 20px">
         <m-form-render
+          v-if="formJson"
           :form-json="formJson"
           :form-data="formData"
           :option-data="optionData"
@@ -62,7 +63,7 @@ defineOptions({ name: 'BpmProcessInstanceCreate' })
 const router = useRouter() // 路由
 const message = useMessage() // 消息
 
-const formJson = ref({})
+const formJson = ref(null)
 const formData = ref({})
 const optionData = ref({})
 const render = ref(null)
@@ -107,7 +108,7 @@ const handleSelect = async (row) => {
     // 设置表单
     // setConfAndFields2(detailForm, row.formConf, row.formFields)
     nextTick(() => {
-      proxy.$refs.render.setFormJson(JSON.parse(row.formConf))
+      formJson.value = JSON.parse(row.formConf)
     })
 
     // 情况二：业务表单

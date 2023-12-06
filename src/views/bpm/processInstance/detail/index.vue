@@ -64,7 +64,7 @@
     <!-- 申请信息 -->
     <el-card v-loading="processInstanceLoading" class="box-card">
       <template #header>
-        <span class="el-icon-document">申请信息【{{ processInstance.name }}】</span>
+        <span class="el-icon-document">{{ processInstance.id }}申请信息1【{{ processInstance.name }}】</span>
       </template>
       <!-- 情况一：流程表单 -->
       <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="0" :span="24">
@@ -75,6 +75,7 @@
           :form-json="JSON.parse(processInstance.processDefinition.formConf)"
           :form-data="{}"
           :option-data="{}"
+          :global-dsv="{orderId:processInstance.id}"
         />
       </el-col>
       <!-- 情况二：业务表单 -->
