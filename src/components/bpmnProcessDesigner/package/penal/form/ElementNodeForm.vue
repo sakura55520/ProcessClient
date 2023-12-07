@@ -1,44 +1,43 @@
 <template>
   <div class="panel-tab__content">
-    <el-form label-width="90px">
-      <el-table :data="formPermissionList" border style="width: 100%" size="small">
-        <el-table-column prop="name" label="表单字段" />
-        <el-table-column prop="readable">
-          <template #header>
-            <div class="table-btn">
-              <el-checkbox
-                v-model="readableAll"
-                @change="setReadableAll"
-                :indeterminate="readableIndeterminate"
-              /><div>可读</div>
-            </div>
-          </template>
-          <template #default="scope">
+    <!-- <el-switch v-model="approval" /> -->
+    <el-table :data="formPermissionList" border style="width: 100%" size="small">
+      <el-table-column prop="name" label="表单字段" />
+      <el-table-column prop="readable" width="80">
+        <template #header>
+          <div class="table-btn">
             <el-checkbox
-              v-model="scope.row.readable"
-              @change="permissionChange('readable', scope.$index, $event)"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="editable">
-          <template #header>
-            <div class="table-btn">
-              <el-checkbox
-                v-model="editableAll"
-                @change="setEditableAll"
-                :indeterminate="editableIndeterminate"
-              /><div>编辑</div>
-            </div>
-          </template>
-          <template #default="scope">
+              v-model="readableAll"
+              @change="setReadableAll"
+              :indeterminate="readableIndeterminate"
+            /><div>可读</div>
+          </div>
+        </template>
+        <template #default="scope">
+          <el-checkbox
+            v-model="scope.row.readable"
+            @change="permissionChange('readable', scope.$index, $event)"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column prop="editable" width="80">
+        <template #header>
+          <div class="table-btn">
             <el-checkbox
-              v-model="scope.row.editable"
-              @change="permissionChange('editable', scope.$index, $event)"
-            />
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-form>
+              v-model="editableAll"
+              @change="setEditableAll"
+              :indeterminate="editableIndeterminate"
+            /><div>编辑</div>
+          </div>
+        </template>
+        <template #default="scope">
+          <el-checkbox
+            v-model="scope.row.editable"
+            @change="permissionChange('editable', scope.$index, $event)"
+          />
+        </template>
+      </el-table-column>
+    </el-table>
   </div>
 </template>
 
@@ -51,6 +50,8 @@ const props = defineProps({
   id: String,
   type: String
 })
+
+// const approval = ref(false)
 
 const bpmnELement = ref()
 
@@ -102,6 +103,7 @@ const updateOptionsAuthority = (widgetList, permissionList) => {
       if (ele.id === item.id && item.options) {
         item.options.disabled = !ele.editable
         item.options.hidden = !ele.readable
+        if (!ele.editable) item.options.required = false
       }
     })
     // tabs容器层
