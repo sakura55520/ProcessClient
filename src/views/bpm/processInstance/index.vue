@@ -33,7 +33,7 @@
               class="!w-240px"
             />
           </el-form-item>
-          <el-form-item label="流程分类" prop="category">
+          <!-- <el-form-item label="流程分类" prop="category">
             <el-select
               v-model="queryParams.category"
               placeholder="请选择流程分类"
@@ -47,7 +47,7 @@
                 :value="dict.value"
               />
             </el-select>
-          </el-form-item>
+          </el-form-item> -->
           <el-form-item label="状态" prop="status">
             <el-select
               v-model="queryParams.status"
@@ -121,7 +121,7 @@
           <el-table-column label="流程名称" align="center" prop="name" width="170px" />
           <el-table-column label="流程分类" align="center" prop="category" width="150px">
             <template #default="scope">
-              <dict-tag :type="DICT_TYPE.BPM_MODEL_CATEGORY" :value="scope.row.category" />
+              <el-tag>{{ processTypeMap[scope.row.category]?.name }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="当前审批任务" align="center" prop="tasks" width="150px">
@@ -189,6 +189,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { ElMessageBox } from 'element-plus'
 import * as ProcessInstanceApi from '@/api/bpm/processInstance'
+import * as ProcessApi from '@/api/model/process'
 
 defineOptions({ name: 'BpmProcessInstance' })
 
@@ -205,11 +206,21 @@ const queryParams = reactive({
   name: '',
   processDefinitionId: undefined,
   category: undefined,
+  processTreeId: undefined,
   status: undefined,
   result: undefined,
   createTime: []
 })
 const queryFormRef = ref() // 搜索的表单
+
+const processTypeMap = ref({})
+
+const getProcessTypeMap = async () => {
+  const data = await ProcessApi.getProcessTree()
+  data.forEach((item) => {
+    processTypeMap.value[item.id] = item
+  })
+}
 
 /** 查询列表 */
 const getList = async () => {
@@ -269,13 +280,14 @@ const handleCancel = async (row) => {
 }
 
 const handleSelected = async (row) => {
-  queryParams.category = row.dictValue
+  queryParams.category = row.id
   await getList()
 }
 
 /** 初始化 **/
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  await getProcessTypeMap()
+  await getList()
 })
 </script>
 <style lang="scss" scoped>
