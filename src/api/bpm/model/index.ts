@@ -14,6 +14,8 @@ export type ModelVO = {
   name: string
   description: string
   category: string
+  processTreeId: number
+  eqps: any[]
   formType: number
   formId: number
   formCustomCreatePath: string

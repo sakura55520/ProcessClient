@@ -78,9 +78,13 @@ const initModeler = (item) => {
 
 /** 添加/修改模型 */
 const save = async (params) => {
+  const processTreeId = Number(model.value?.category)
+  const eqpIds = model.value?.eqps.map((item: any) => item.eqpId)
   const data = {
     ...model.value,
-    ...params
+    ...params,
+    processTreeId,
+    eqpIds
   } as unknown as ModelApi.ModelVO
   // 提交
   if (data.id) {

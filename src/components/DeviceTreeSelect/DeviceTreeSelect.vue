@@ -88,10 +88,16 @@ const getTree = async () => {
 
 /** 初始化 */
 onMounted(() => {
-  if (props.multiple) treeValue.value = props.modelValue?.map((item) => 'eqp_' + item.eqpId) || []
-  else treeValue.value = props.modelValue ? 'eqp_' + props.modelValue : undefined
   getTree()
 })
+watch(
+  () => props.modelValue,
+  () => {
+    if (props.multiple) treeValue.value = props.modelValue?.map((item) => 'eqp_' + item.eqpId) || []
+    else treeValue.value = props.modelValue ? 'eqp_' + props.modelValue : undefined
+  },
+  { immediate: true }
+)
 </script>
 <style lang="scss" scoped>
 .tree-select {

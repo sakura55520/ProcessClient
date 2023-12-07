@@ -23,7 +23,7 @@
         <flow-condition :business-object="elementBusinessObject" :type="elementType" />
       </el-collapse-item>
       <el-collapse-item name="form" v-if="formVisible" key="form">
-        <template #title><Icon icon="ep:list" />表单</template>
+        <template #title><Icon icon="ep:list" />表单权限</template>
         <element-node-form :id="elementId" :type="elementType" />
       </el-collapse-item>
       <el-collapse-item name="task" v-if="elementType.indexOf('Task') !== -1" key="task">

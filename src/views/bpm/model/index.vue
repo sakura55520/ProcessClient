@@ -33,7 +33,7 @@
               class="!w-240px"
             />
           </el-form-item>
-          <el-form-item label="流程分类" prop="category">
+          <!-- <el-form-item label="流程分类" prop="category">
             <el-select
               v-model="queryParams.category"
               placeholder="请选择流程分类"
@@ -47,7 +47,7 @@
                 :value="dict.value"
               />
             </el-select>
-          </el-form-item>
+          </el-form-item> -->
           <el-form-item>
             <el-button @click="handleQuery"
               ><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button
@@ -88,10 +88,16 @@
           </el-table-column>
           <el-table-column label="流程分类" align="center" prop="category" width="130">
             <template #default="scope">
-              <dict-tag :type="DICT_TYPE.BPM_MODEL_CATEGORY" :value="scope.row.category" />
+              <el-tag>{{ processTypeMap[scope.row.category]?.name }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="设备" align="center" prop="eqps" width="170">
+          <el-table-column
+            label="设备"
+            align="center"
+            prop="eqps"
+            width="250"
+            :show-overflow-tooltip="true"
+          >
             <template #default="scope">
               <div class="tag-list">
                 <el-tag v-for="eqp in scope.row.eqps" :key="eqp.eqpId">{{ eqp.eqpName }}</el-tag>
@@ -260,6 +266,7 @@ import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { MyProcessViewer } from '@/components/bpmnProcessDesigner/package'
 import * as ModelApi from '@/api/bpm/model'
 import * as FormApi from '@/api/bpm/form'
+import * as ProcessApi from '@/api/model/process'
 import ModelForm from './ModelForm.vue'
 import ModelImportForm from '@/views/bpm/model/ModelImportForm.vue'
 import ProcessTree from '@/components/ProcessTree/ProcessTree.vue'
@@ -278,13 +285,22 @@ const queryParams = reactive({
   pageSize: 10,
   key: undefined,
   name: undefined,
-  category: undefined
+  processTreeId: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
 const formJson = ref({})
 const formData = ref({})
 const optionData = ref({})
+
+const processTypeMap = ref({})
+
+const getProcessTypeMap = async () => {
+  const data = await ProcessApi.getProcessTree()
+  data.forEach((item) => {
+    processTypeMap.value[item.id] = item
+  })
+}
 
 /** 查询列表 */
 const getList = async () => {
@@ -311,7 +327,7 @@ const resetQuery = () => {
 }
 
 const handleSelected = async (row) => {
-  queryParams.category = row.dictValue
+  queryParams.processTreeId = row.id
   await getList()
 }
 
@@ -436,8 +452,9 @@ const handleBpmnDetail = async (row) => {
 }
 
 /** 初始化 **/
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  await getProcessTypeMap()
+  await getList()
 })
 </script>
 <style lang="scss" scoped>

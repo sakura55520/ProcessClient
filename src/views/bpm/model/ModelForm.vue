@@ -35,23 +35,11 @@
           placeholder="请输入流程名称"
         />
       </el-form-item>
-      <el-form-item v-if="formData.id" label="流程分类" prop="category">
-        <el-select
-          v-model="formData.category"
-          clearable
-          placeholder="请选择流程分类"
-          style="width: 100%"
-        >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_CATEGORY)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value + ''"
-          />
-        </el-select>
-      </el-form-item>
       <el-form-item label="流程分类" prop="processTreeId">
-        <process-tree-select v-model:modelValue="formData.processTreeId" />
+        <process-tree-select
+          v-model:modelValue="formData.processTreeId"
+          :disabled="!!formData.id"
+        />
       </el-form-item>
       <el-form-item label="设备" prop="eqpIds">
         <device-tree-select
@@ -182,7 +170,8 @@ const open = async (type: string, row?) => {
       const data = await ModelApi.getModel(row.id)
       formData.value = {
         ...data,
-        eqpIds: row.eqps
+        processTreeId: Number(data.category),
+        eqpIds: data.eqps
       }
     } finally {
       formLoading.value = false
@@ -204,7 +193,8 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     const eqpIds = formData.value.eqpIds.map((item: any) => item.eqpId)
-    const data: any = { ...formData.value, eqpIds }
+    const category = formData.value.processTreeId + ''
+    const data: any = { ...formData.value, eqpIds, category }
     if (formType.value === 'create') {
       await ModelApi.createModel(data)
       // 提示，引导用户做后续的操作

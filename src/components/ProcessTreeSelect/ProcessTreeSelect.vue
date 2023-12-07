@@ -5,6 +5,7 @@
     :data="treeData"
     :render-after-expand="false"
     :props="defaultProps"
+    :disabled="disabled"
     @change="$emit('update:modelValue', $event)"
     filterable
   />
@@ -16,7 +17,8 @@ import * as ProcessApi from '@/api/model/process'
 import { isEmpty } from 'lodash-es'
 
 defineProps({
-  modelValue: Object
+  modelValue: Object,
+  disabled: Boolean
 })
 
 const treeData = ref<Tree[]>([])
