@@ -1,6 +1,6 @@
 <template>
-  <el-row :gutter="20">
-    <el-col :span="16" :xs="24">
+  <div class="editor-container">
+    <div class="left">
       <ContentWrap>
         <!-- 流程设计器，负责绘制流程等 -->
         <MyProcessDesigner
@@ -16,8 +16,8 @@
           @save="save"
         />
       </ContentWrap>
-    </el-col>
-    <el-col :span="8" :xs="24">
+    </div>
+    <div class="right">
       <ContentWrap class="h-1/1">
         <!-- 流程属性器，负责编辑每个流程节点的属性 -->
         <MyProcessPenal
@@ -28,8 +28,8 @@
           :model="model"
         />
       </ContentWrap>
-    </el-col>
-  </el-row>
+    </div>
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -78,9 +78,11 @@ const initModeler = (item) => {
 
 /** 添加/修改模型 */
 const save = async (params) => {
+  const processTreeId = Number(model.value?.category)
   const data = {
     ...model.value,
-    ...params
+    ...params,
+    processTreeId
   } as unknown as ModelApi.ModelVO
   // 提交
   if (data.id) {
@@ -96,7 +98,7 @@ const save = async (params) => {
 
 /** 关闭按钮 */
 const close = () => {
-  router.push({ path: '/bpm/manager/model' })
+  router.push({ path: '/model/process' })
 }
 
 /** 初始化 */
@@ -127,10 +129,15 @@ onMounted(async () => {
 })
 </script>
 <style lang="scss">
-.process-panel__container {
-  // position: absolute;
-  // top: 90px;
-  // left: 60px;
-  // z-index: 999;
+.editor-container {
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  .left {
+    width: calc(100% - 420px);
+  }
+  .right {
+    width: 400px;
+  }
 }
 </style>

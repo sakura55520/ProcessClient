@@ -81,7 +81,6 @@ const getTree = async () => {
 /** 添加/修改操作 */
 const formRef = ref()
 const openForm = (type: string, info?) => {
-  console.log(info)
   let nodeInfo
   if (type === 'create') {
     let dictType = ''

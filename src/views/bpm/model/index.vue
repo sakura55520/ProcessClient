@@ -33,7 +33,7 @@
               class="!w-240px"
             />
           </el-form-item>
-          <el-form-item label="流程分类" prop="category">
+          <!-- <el-form-item label="流程分类" prop="category">
             <el-select
               v-model="queryParams.category"
               placeholder="请选择流程分类"
@@ -47,7 +47,7 @@
                 :value="dict.value"
               />
             </el-select>
-          </el-form-item>
+          </el-form-item> -->
           <el-form-item>
             <el-button @click="handleQuery"
               ><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button
@@ -88,17 +88,19 @@
           </el-table-column>
           <el-table-column label="流程分类" align="center" prop="category" width="130">
             <template #default="scope">
-              <dict-tag :type="DICT_TYPE.BPM_MODEL_CATEGORY" :value="scope.row.category" />
+              <el-tag>{{ processTypeMap[scope.row.category]?.name }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="设备" align="center" prop="device" width="170">
+          <el-table-column
+            label="设备"
+            align="center"
+            prop="eqps"
+            width="250"
+            :show-overflow-tooltip="true"
+          >
             <template #default="scope">
               <div class="tag-list">
-                <el-tag
-                  v-for="{ name } in [{ name: 'A01' }, { name: 'A02' }, { name: 'A03' }]"
-                  :key="name"
-                  >{{ name }}</el-tag
-                >
+                <el-tag v-for="eqp in scope.row.eqps" :key="eqp.eqpId">{{ eqp.eqpName }}</el-tag>
               </div>
             </template>
           </el-table-column>
@@ -173,7 +175,7 @@
               <el-button
                 link
                 type="primary"
-                @click="openForm('update', scope.row.id)"
+                @click="openForm('update', scope.row)"
                 v-hasPermi="['bpm:model:update']"
               >
                 修改流程
@@ -265,9 +267,10 @@ import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { MyProcessViewer } from '@/components/bpmnProcessDesigner/package'
 import * as ModelApi from '@/api/bpm/model'
 import * as FormApi from '@/api/bpm/form'
+import * as ProcessApi from '@/api/model/process'
 import ModelForm from './ModelForm.vue'
 import ModelImportForm from '@/views/bpm/model/ModelImportForm.vue'
-import ProcessTree from '../../../components/ProcessTree/ProcessTree.vue'
+import ProcessTree from '@/components/ProcessTree/ProcessTree.vue'
 
 defineOptions({ name: 'BpmModel' })
 
@@ -283,13 +286,22 @@ const queryParams = reactive({
   pageSize: 10,
   key: undefined,
   name: undefined,
-  category: undefined
+  processTreeId: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
 const formJson = ref(null)
 const formData = ref({})
 const optionData = ref({})
+
+const processTypeMap = ref({})
+
+const getProcessTypeMap = async () => {
+  const data = await ProcessApi.getProcessTree()
+  data.forEach((item) => {
+    processTypeMap.value[item.id] = item
+  })
+}
 
 /** 查询列表 */
 const getList = async () => {
@@ -316,14 +328,14 @@ const resetQuery = () => {
 }
 
 const handleSelected = async (row) => {
-  queryParams.category = row.dictValue
+  queryParams.processTreeId = row.id
   await getList()
 }
 
 /** 添加/修改操作 */
 const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
+const openForm = (type: string, row?) => {
+  formRef.value.open(type, row)
 }
 
 /** 添加/修改操作 */
@@ -441,8 +453,9 @@ const handleBpmnDetail = async (row) => {
 }
 
 /** 初始化 **/
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  await getProcessTypeMap()
+  await getList()
 })
 </script>
 <style lang="scss" scoped>
@@ -454,10 +467,10 @@ onMounted(() => {
   display: flex;
   gap: 20px;
   .left {
-    width: 300px;
+    width: 220px;
   }
   .right {
-    width: calc(100% - 320px);
+    width: calc(100% - 240px);
   }
 }
 </style>
