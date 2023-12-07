@@ -44,6 +44,7 @@
       <el-form-item label="设备" prop="eqpIds">
         <device-tree-select
           v-model:modelValue="formData.eqpIds"
+          :selectKey="true"
           :multiple="true"
           :checkable="true"
         />
@@ -170,8 +171,7 @@ const open = async (type: string, row?) => {
       const data = await ModelApi.getModel(row.id)
       formData.value = {
         ...data,
-        processTreeId: Number(data.category),
-        eqpIds: data.eqps
+        processTreeId: Number(data.category)
       }
     } finally {
       formLoading.value = false
@@ -192,9 +192,8 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const eqpIds = formData.value.eqpIds.map((item: any) => item.eqpId)
     const category = formData.value.processTreeId + ''
-    const data: any = { ...formData.value, eqpIds, category }
+    const data: any = { ...formData.value, category }
     if (formType.value === 'create') {
       await ModelApi.createModel(data)
       // 提示，引导用户做后续的操作

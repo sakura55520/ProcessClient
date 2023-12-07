@@ -79,12 +79,10 @@ const initModeler = (item) => {
 /** 添加/修改模型 */
 const save = async (params) => {
   const processTreeId = Number(model.value?.category)
-  const eqpIds = model.value?.eqps?.map((item: any) => item.eqpId)
   const data = {
     ...model.value,
     ...params,
-    processTreeId,
-    eqpIds
+    processTreeId
   } as unknown as ModelApi.ModelVO
   // 提交
   if (data.id) {
@@ -100,7 +98,7 @@ const save = async (params) => {
 
 /** 关闭按钮 */
 const close = () => {
-  router.push({ path: '/bpm/manager/model' })
+  router.push({ path: '/model/process' })
 }
 
 /** 初始化 */
