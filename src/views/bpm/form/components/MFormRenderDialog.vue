@@ -1,14 +1,14 @@
 <template>
-  <el-dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="80%" :before-close="handleClose">
+  <Dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="80%" :before-close="handleClose">
     <div style="minHeight:500px">
-      <m-form-render :form-json="formJson" :form-data="formData" :option-data="optionData" ref="render"/>
+      <m-form-render v-if="formJson" :form-json="formJson" :form-data="formData" :option-data="optionData" :global-dsv="{}" ref="render"/>
     </div>
     <template #footer>
       <span class="dialog-footer">
         <el-button @click="handleClose()">取 消</el-button>
       </span>
     </template>
-  </el-dialog>
+  </Dialog>
 </template>
 
 <script setup>
@@ -44,7 +44,7 @@ const props = defineProps({
   },
 })
 
-const formJson = ref({})
+const formJson = ref(null)
 const formData = ref({})
 const optionData = ref({})
 const render = ref(null)
@@ -57,9 +57,11 @@ function handleClose () {
 onMounted(async () => {
   const id = props.formId
   const res = await FormApi.getForm(id)
-  proxy.$refs.render.setFormJson(JSON.parse(res.conf))
-  console.log(res,'res');
-  console.log(proxy.$refs.render,'render');
+  formJson.value = JSON.parse(res.conf)
+  proxy.$nextTick(()=>{
+    console.log(proxy.$refs.render,'render');
+    proxy.$refs.render.setFormJson(JSON.parse(res.conf))
+  })
 })
 </script>
 

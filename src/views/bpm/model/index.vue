@@ -241,6 +241,7 @@
   <!-- 弹窗：表单详情 -->
   <Dialog title="表单详情" v-model="formDetailVisible" width="800">
     <m-form-render
+      v-if="formJson"
       :form-json="formJson"
       :form-data="formData"
       :option-data="optionData"
@@ -289,7 +290,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 
-const formJson = ref({})
+const formJson = ref(null)
 const formData = ref({})
 const optionData = ref({})
 
