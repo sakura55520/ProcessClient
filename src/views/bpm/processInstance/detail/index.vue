@@ -1,3 +1,4 @@
+<!-- 流程详情 -->
 <template>
   <ContentWrap>
     <!-- 审批信息 -->
@@ -64,7 +65,7 @@
     <!-- 申请信息 -->
     <el-card v-loading="processInstanceLoading" class="box-card">
       <template #header>
-        <span class="el-icon-document">{{ processInstance.id }}申请信息1【{{ processInstance.name }}】</span>
+        <span class="el-icon-document">申请信息【{{ processInstance.name }}】</span>
       </template>
       <!-- 情况一：流程表单 -->
       <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="0" :span="24">
@@ -226,6 +227,7 @@ const getProcessInstance = async () => {
         id:processInstance.value.id
       }
     }).then((res: any)=>{
+      proxy.$refs.render?.setFormJson(res.formConf)
       proxy.$refs.render?.setFormData(res.formVariables)
     })
 
