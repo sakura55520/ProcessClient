@@ -27,7 +27,11 @@
         prop="result"
         :show-overflow-tooltip="true"
         width="120"
-      />
+      >
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.PROCESS_WRAPPER_STATUS" :value="scope.row.result" />
+        </template>
+      </el-table-column>
       <el-table-column
         label="点检设备"
         align="center"
@@ -55,13 +59,6 @@
         :show-overflow-tooltip="true"
         width="100"
       />
-      <el-table-column
-        label="点检记录"
-        align="center"
-        prop="taskOrderNumber"
-        :show-overflow-tooltip="true"
-        width="120"
-      />
       <el-table-column label="操作" align="center" width="160">
         <template #default="scope">
           <div class="flex items-center justify-center">
@@ -81,6 +78,7 @@
   </ContentWrap>
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as DeviceApi from '@/api/model/device'
 
