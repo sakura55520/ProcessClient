@@ -44,3 +44,13 @@ export const getRepairPage = (params) => {
 export const getMaintanencePage = (params) => {
   return request.get({ url: '/bpm/device-maintanence/ledger-page', params })
 }
+
+// 过程管理分页
+export const getProcessPage = (params) => {
+  return request.get({ url: `/bpm/device-${params.type}/app-my-page`, params })
+}
+
+// 删除工单
+export const deleteProcess = (params) => {
+  return request.delete({ url: `/bpm/device-${params.type}/delete`, params })
+}
