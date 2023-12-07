@@ -25,7 +25,8 @@ import { isEmpty } from 'lodash-es'
 const props = defineProps({
   modelValue: Object,
   checkable: Boolean,
-  multiple: Boolean
+  multiple: Boolean,
+  selectKey: Boolean
 })
 
 const emits = defineEmits(['update:modelValue'])
@@ -47,14 +48,13 @@ const handleChange = () => {
   const list: any[] = []
   if (props.multiple) {
     getNodes(treeData.value, treeValue.value, list)
-    const checkedList = list
-      .filter((item) => item.eqpId && !item.hide)
-      .map((item) => {
-        delete item.id
-        return item
-      })
+    const checkedList = list.filter((item) => item.eqpId && !item.hide)
     treeValue.value = checkedList.map((item) => item.uuid)
-    emits('update:modelValue', checkedList)
+    const value = checkedList.map((item) => {
+      delete item.id
+      return props.selectKey ? item.eqpId : item
+    })
+    emits('update:modelValue', value)
   } else {
     getNodes(treeData.value, [treeValue.value], list)
     emits('update:modelValue', list[0]?.eqpId)
@@ -93,7 +93,9 @@ onMounted(() => {
 watch(
   () => props.modelValue,
   () => {
-    if (props.multiple) treeValue.value = props.modelValue?.map((item) => 'eqp_' + item.eqpId) || []
+    if (props.multiple)
+      treeValue.value =
+        props.modelValue?.map((item) => 'eqp_' + (props.selectKey ? item : item.eqpId)) || []
     else treeValue.value = props.modelValue ? 'eqp_' + props.modelValue : undefined
   },
   { immediate: true }
