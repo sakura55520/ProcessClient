@@ -295,10 +295,10 @@ onMounted(async () => {
   display: flex;
   gap: 20px;
   .left {
-    width: 300px;
+    width: 220px;
   }
   .right {
-    width: calc(100% - 320px);
+    width: calc(100% - 240px);
   }
 }
 </style>
