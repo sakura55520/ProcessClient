@@ -39,7 +39,7 @@ const loginOut = () => {
     .then(async () => {
       await userStore.loginOut()
       tagsViewStore.delAllViews()
-      replace('/login?redirect=/index')
+      replace('/login?redirect=/')
     })
     .catch(() => {})
 }
@@ -64,10 +64,6 @@ const toDocument = () => {
         <ElDropdownItem>
           <Icon icon="ep:tools" />
           <div @click="toProfile">{{ t('common.profile') }}</div>
-        </ElDropdownItem>
-        <ElDropdownItem>
-          <Icon icon="ep:menu" />
-          <div @click="toDocument">{{ t('common.document') }}</div>
         </ElDropdownItem>
         <ElDropdownItem divided @click="loginOut">
           <Icon icon="ep:switch-button" />
