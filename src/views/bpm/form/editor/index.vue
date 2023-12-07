@@ -1,7 +1,7 @@
 <template>
   <ContentWrap>
     <!-- 表单设计器 -->
-    <m-form-designer></m-form-designer>
+    <m-form-designer />
   </ContentWrap>
 
   <!-- 表单保存的弹窗 -->
@@ -93,7 +93,7 @@ const submitForm = async () => {
 /** 关闭按钮 */
 const close = () => {
   delView(unref(currentRoute))
-  push('/bpm/manager/form')
+  push('/model/process')
 }
 
 /** 初始化 **/
