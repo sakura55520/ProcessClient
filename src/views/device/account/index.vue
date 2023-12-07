@@ -262,7 +262,7 @@ onMounted(() => {
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 460px;
+      min-height: 360px;
       color: #8f8f8f;
     }
   }
