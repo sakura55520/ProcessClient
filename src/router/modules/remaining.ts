@@ -245,18 +245,18 @@ const remainingRouter: AppRouteRecordRaw[] = [
       hidden: true
     },
     children: [
-      {
-        path: '/manager/form/edit',
-        component: () => import('@/views/bpm/form/editor/index.vue'),
-        name: 'BpmFormEditor',
-        meta: {
-          noCache: true,
-          hidden: true,
-          canTo: true,
-          title: '设计流程表单',
-          activeMenu: '/bpm/manager/form'
-        }
-      },
+      // {
+      //   path: '/manager/form/edit',
+      //   component: () => import('@/views/bpm/form/editor/index.vue'),
+      //   name: 'BpmFormEditor',
+      //   meta: {
+      //     noCache: true,
+      //     hidden: true,
+      //     canTo: true,
+      //     title: '设计流程表单',
+      //     activeMenu: '/bpm/manager/form'
+      //   }
+      // },
       {
         path: '/manager/model/edit',
         component: () => import('@/views/bpm/model/editor/index.vue'),

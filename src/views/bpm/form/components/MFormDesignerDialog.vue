@@ -1,40 +1,41 @@
 <template>
-  <el-dialog :fullscreen="true" :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="95%" :before-close="handleClose">
-    <m-form-designer ref="designer" :global-dsv="dsv"></m-form-designer>
-    <template #footer>
-      <span class="dialog-footer">
-        <el-button @click="handleClose()">取 消</el-button>
-        <el-button v-if="props.dialogState !== '查看'" type="primary" @click="submitData"
-          >确 定</el-button
-        >
-      </span>
-    </template>
-
-    <el-dialog v-model="saveDialogVisible" title="保存表单" width="600">
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
-        <el-form-item label="表单名" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入表单名" />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio
-              v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-              :key="dict.value"
-              :label="dict.value"
-            >
-              {{ dict.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="formData.remark" placeholder="请输入备注" type="textarea" />
-        </el-form-item>
-      </el-form>
+  <div class="dialog">
+    <el-dialog :fullscreen="true" v-model="props.dialogVisible" width="100%" :before-close="handleClose">
+      <m-form-designer ref="designer" :global-dsv="dsv"></m-form-designer>
       <template #footer>
-        <el-button :disabled="formLoading" type="primary" @click="saveForm">确 定</el-button>
-        <el-button @click="saveDialogVisible = false">取 消</el-button>
+        <span class="dialog-footer">
+          <el-button @click="handleClose()">取 消</el-button>
+          <el-button v-if="props.dialogState !== '查看'" type="primary" @click="submitData"
+            >确 定</el-button
+          >
+        </span>
       </template>
     </el-dialog>
+  </div>
+  <el-dialog v-model="saveDialogVisible" title="保存表单" width="600">
+    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
+      <el-form-item label="表单名" prop="name">
+        <el-input v-model="formData.name" placeholder="请输入表单名" />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-radio-group v-model="formData.status">
+          <el-radio
+            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+            :key="dict.value"
+            :label="dict.value"
+          >
+            {{ dict.label }}
+          </el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input v-model="formData.remark" placeholder="请输入备注" type="textarea" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="saveForm">确 定</el-button>
+      <el-button @click="saveDialogVisible = false">取 消</el-button>
+    </template>
   </el-dialog>
 </template>
 
@@ -148,4 +149,14 @@ onMounted(async () => {
 })
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+  .dialog :deep(.el-dialog__body) {
+    padding: 0px;
+  }
+  .dialog :deep(.el-header) {
+    padding: 0px;
+  }
+  .dialog :deep(.el-dialog__header) {
+    // display: none;
+  }
+</style>
