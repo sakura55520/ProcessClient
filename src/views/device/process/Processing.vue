@@ -215,6 +215,10 @@ onMounted(async () => {
   await getList()
 })
 
+onActivated(() => {
+  getList()
+})
+
 watch(
   () => props.processType,
   (val) => {
