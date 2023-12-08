@@ -134,7 +134,9 @@ const getFormPermissionList = (list, result) => {
     if (item.category !== 'container' && item.options) {
       result.push({
         id: item.id,
-        name: item.options.label || item.options.name
+        name: item.options.label || item.options.name,
+        hidden: item.options.hidden,
+        disabled: item.options.disabled
       })
     }
     // tabs容器层
