@@ -148,7 +148,7 @@ const openFormDetail = (type, id) => {
   FormDetailRef.value.open(id)
 }
 
-const tasksLoad = ref(true) // 任务的加载中
+const tasksLoad = ref(false) // 任务的加载中
 const tasks = ref<any[]>([]) // 任务列表
 
 /** 加载任务列表 */
@@ -201,10 +201,6 @@ const getEqpDetail = async () => {
 
 watch(eqpId, (val) => {
   getEqpDetail()
-})
-
-onMounted(() => {
-  getTaskList('54f5dce0-9272-11ee-becf-0242e27c38d2')
 })
 </script>
 <style lang="scss" scoped>
