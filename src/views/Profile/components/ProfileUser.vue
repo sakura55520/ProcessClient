@@ -22,7 +22,7 @@
       <li class="list-group-item">
         <Icon class="mr-5px" icon="carbon:tree-view-alt" />
         {{ t('profile.user.dept') }}
-        <div v-if="userInfo?.dept" class="pull-right">{{ userInfo?.dept.name }}</div>
+        <div v-if="userInfo?.dept" class="pull-right">{{ userInfo?.dept?.name }}</div>
       </li>
       <li class="list-group-item">
         <Icon class="mr-5px" icon="ep:suitcase" />

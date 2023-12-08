@@ -123,6 +123,8 @@ import dayjs from 'dayjs'
 import { downloadByUrl } from '@/utils/filt'
 import ProcessInstanceTasks from '@/components/ProcessInstanceTasks/ProcessInstanceTasks.vue'
 
+defineOptions({ name: 'DeviceAccount' })
+
 const activeName = ref('check')
 const eqpId = ref()
 const eqp = ref({
