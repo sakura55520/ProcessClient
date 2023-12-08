@@ -82,7 +82,7 @@
         width="180"
         :formatter="dateFormatter"
       /> -->
-      <el-table-column label="操作" align="center" width="250px" fixed="right">
+      <el-table-column label="操作" align="center" width="270px" fixed="right">
         <template #default="scope">
           <el-button link type="primary" @click="handleDetail(scope.row)"> 工单详情 </el-button>
           <el-button link type="primary"> 接手 </el-button>
