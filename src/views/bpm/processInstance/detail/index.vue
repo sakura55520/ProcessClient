@@ -25,7 +25,7 @@
             {{ processInstance.startUser.nickname }}
             <el-tag size="small" type="info">{{ processInstance.startUser.deptName }}</el-tag>
           </el-form-item>
-          <el-form-item label="审批建议" prop="reason">
+          <el-form-item label="审批建议">
             <el-input
               v-model="auditForms[index].reason"
               placeholder="请输入审批建议"
