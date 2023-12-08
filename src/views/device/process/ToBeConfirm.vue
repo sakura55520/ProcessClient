@@ -8,10 +8,10 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="流程名称" prop="name">
+      <el-form-item label="工单名称" prop="reason">
         <el-input
-          v-model="queryParams.name"
-          placeholder="请输入流程名称"
+          v-model="queryParams.reason"
+          placeholder="请输入工单名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
@@ -133,7 +133,7 @@ const list = ref([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  name: '',
+  reason: '',
   wrapResult: 0,
   bpmProcessTreeId: undefined,
   processTypeKey: undefined
