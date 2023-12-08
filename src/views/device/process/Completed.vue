@@ -20,14 +20,14 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
+        <!-- <el-button
           type="primary"
           plain
           v-hasPermi="['bpm:process-instance:create']"
           @click="handleCreate"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 发起流程
-        </el-button>
+        </el-button> -->
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -82,24 +82,9 @@
         width="180"
         :formatter="dateFormatter"
       /> -->
-      <el-table-column label="操作" align="center" width="270px" fixed="right">
+      <el-table-column label="操作" align="center" width="100px" fixed="right">
         <template #default="scope">
           <el-button link type="primary" @click="handleDetail(scope.row)"> 工单详情 </el-button>
-          <el-button link type="primary"> 接手 </el-button>
-          <el-button link type="primary"> 完成 </el-button>
-          <el-button link type="primary" v-if="scope.row.canDelegate"> 指派 </el-button>
-          <el-button link type="primary"> 流转 </el-button>
-          <el-button link type="danger" v-if="scope.row.canReject" @click="handleReject(scope.row)">
-            拒绝
-          </el-button>
-          <el-button
-            link
-            type="danger"
-            v-if="scope.row.result === 1"
-            @click="handleClose(scope.row)"
-          >
-            关闭
-          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -180,16 +165,6 @@ const handleDetail = (row) => {
       id: row.processInstanceId
     }
   })
-}
-
-const handleReject = async (row) => {
-  await message.delConfirm()
-  const params = { id: row.id, processTypeKey: queryParams.processTypeKey }
-  // 发起取消
-  // await DeviceApi.deleteProcess(params)
-  message.success('拒绝成功')
-  // 刷新列表
-  await getList()
 }
 
 /** 取消按钮操作 */
