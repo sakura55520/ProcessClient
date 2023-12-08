@@ -1,6 +1,6 @@
 <template>
   <el-card v-loading="loading" class="box-card process-container">
-    <el-timeline class="timeline">
+    <el-timeline v-if="tasks?.length !== 0" class="timeline">
       <el-timeline-item
         class="lineitem"
         v-for="(item, index) in tasks"
@@ -36,6 +36,7 @@
         </div>
       </el-timeline-item>
     </el-timeline>
+    <div v-else class="noTasks">暂无流转数据</div>
     <!-- 子任务  -->
     <ProcessInstanceChildrenTaskList ref="processInstanceChildrenTaskList" />
   </el-card>
@@ -141,6 +142,12 @@ const openChildrenTask = (item) => {
       gap: 10px;
     }
   }
+}
+
+.noTasks {
+  color: #8f8f8f;
+  text-align: center;
+  margin-top: 50px;
 }
 
 :deep(.el-timeline-item__tail) {

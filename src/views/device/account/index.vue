@@ -218,7 +218,9 @@ watch(eqpId, (val) => {
   gap: 20px;
   .left {
     width: 400px;
-
+    > div {
+      height: 100%;
+    }
     .title {
       font-size: 16px;
     }
