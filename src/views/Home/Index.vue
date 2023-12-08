@@ -1,4 +1,4 @@
-<template>
+<!-- <template>
   <div>
     <el-card shadow="never">
       <el-skeleton :loading="loading" animated>
@@ -379,4 +379,10 @@ const getAllApi = async () => {
 }
 
 getAllApi()
+</script> -->
+<template>
+  <DeviceAccount />
+</template>
+<script lang="ts" setup>
+import DeviceAccount from '@/views/device/account/index.vue'
 </script>
