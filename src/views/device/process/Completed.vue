@@ -42,12 +42,7 @@
         width="200px"
         :show-overflow-tooltip="true"
       />
-      <el-table-column label="工单名称" align="center" prop="name" width="170px" />
-      <el-table-column label="流程分类" align="center" prop="processTreeId" width="130">
-        <template #default="scope">
-          <el-tag>{{ processTypeMap?.[scope.row.processTreeId]?.name }}</el-tag>
-        </template>
-      </el-table-column>
+      <el-table-column label="工单名称" align="center" prop="reason" width="170px" />
       <el-table-column
         label="设备"
         align="center"
@@ -126,7 +121,6 @@ import * as DeviceApi from '@/api/model/device'
 defineOptions({ name: 'Completed' })
 
 const props = defineProps({
-  processTypeMap: Object,
   processType: Object
 })
 
@@ -142,13 +136,13 @@ const queryParams = reactive({
   name: '',
   wrapResult: 10,
   bpmProcessTreeId: undefined,
-  type: undefined
+  processTypeKey: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
 /** 查询列表 */
 const getList = async () => {
-  if (!queryParams.type) return
+  if (!queryParams.processTypeKey) return
   loading.value = true
   try {
     const data = await DeviceApi.getProcessPage(queryParams)
@@ -183,14 +177,14 @@ const handleDetail = (row) => {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
-      id: row.id
+      id: row.processInstanceId
     }
   })
 }
 
 const handleReject = async (row) => {
   await message.delConfirm()
-  const params = { id: row.id, type: queryParams.type }
+  const params = { id: row.id, processTypeKey: queryParams.processTypeKey }
   // 发起取消
   // await DeviceApi.deleteProcess(params)
   message.success('拒绝成功')
@@ -208,7 +202,7 @@ const handleClose = async (row) => {
   //   inputErrorMessage: '取消原因不能为空'
   // })
   await message.delConfirm()
-  const params = { id: row.id, type: queryParams.type }
+  const params = { id: row.id, processTypeKey: queryParams.processTypeKey }
   // 发起取消
   await DeviceApi.deleteProcess(params)
   message.success('关闭成功')
@@ -225,7 +219,7 @@ watch(
   () => props.processType,
   (val) => {
     queryParams.bpmProcessTreeId = val?.bpmProcessTreeId
-    queryParams.type = val?.type
+    queryParams.processTypeKey = val?.processTypeKey
     getList()
   }
 )
