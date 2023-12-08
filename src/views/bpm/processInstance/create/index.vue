@@ -5,7 +5,7 @@
       <el-table-column label="流程名称" align="center" prop="name" />
       <el-table-column label="流程分类" align="center" prop="category">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.BPM_MODEL_CATEGORY" :value="scope.row.category" />
+          <el-tag>{{ processTypeMap[scope.row.category]?.name }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="流程版本" align="center" prop="version">
@@ -54,6 +54,7 @@
 import { DICT_TYPE } from '@/utils/dict'
 import * as DefinitionApi from '@/api/bpm/definition'
 import * as ProcessInstanceApi from '@/api/bpm/processInstance'
+import * as ProcessApi from '@/api/model/process'
 import { setConfAndFields2 } from '@/utils/formCreate'
 import ProcessInstanceBpmnViewer from '../detail/ProcessInstanceBpmnViewer.vue'
 
@@ -134,9 +135,19 @@ const submitForm = async () => {
   })
 }
 
+const processTypeMap = ref({})
+
+const getProcessTypeMap = async () => {
+  const data = await ProcessApi.getProcessTree()
+  data.forEach((item) => {
+    processTypeMap.value[item.id] = item
+  })
+}
+
 /** 初始化 */
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  await getProcessTypeMap()
+  await getList()
 })
 </script>
 <style lang="scss" scoped>

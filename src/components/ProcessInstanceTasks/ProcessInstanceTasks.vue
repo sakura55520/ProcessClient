@@ -115,10 +115,10 @@ const openChildrenTask = (item) => {
 <style lang="scss" scoped>
 .process-container {
   overflow: auto;
+  height: 195px;
 }
 .timeline {
   display: flex;
-  height: 110px;
   margin-left: 100px;
   padding-top: 40px;
   width: v-bind(processWidth);

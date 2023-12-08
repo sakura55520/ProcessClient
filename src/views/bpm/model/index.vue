@@ -15,7 +15,7 @@
           :inline="true"
           label-width="68px"
         >
-          <el-form-item label="流程标识" prop="key">
+          <!-- <el-form-item label="流程标识" prop="key">
             <el-input
               v-model="queryParams.key"
               placeholder="请输入流程标识"
@@ -23,7 +23,7 @@
               @keyup.enter="handleQuery"
               class="!w-240px"
             />
-          </el-form-item>
+          </el-form-item> -->
           <el-form-item label="流程名称" prop="name">
             <el-input
               v-model="queryParams.name"
@@ -78,7 +78,7 @@
       <!-- 列表 -->
       <ContentWrap>
         <el-table v-loading="loading" :data="list">
-          <el-table-column label="流程标识" align="center" prop="key" width="200" />
+          <!-- <el-table-column label="流程标识" align="center" prop="key" width="200" /> -->
           <el-table-column label="流程名称" align="center" prop="name" width="200">
             <template #default="scope">
               <el-button type="primary" link @click="handleBpmnDetail(scope.row)">
@@ -104,7 +104,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="表单信息" align="center" prop="formType" width="200">
+          <el-table-column label="表单信息" align="center" prop="formType" width="180">
             <template #default="scope">
               <el-button
                 v-if="scope.row.formType === 10"
@@ -132,7 +132,7 @@
             width="180"
             :formatter="dateFormatter"
           />
-          <el-table-column label="最新部署的流程定义" align="center">
+          <el-table-column label="最新部署的流程定义" align="center" fixed="right">
             <el-table-column
               label="流程版本"
               align="center"

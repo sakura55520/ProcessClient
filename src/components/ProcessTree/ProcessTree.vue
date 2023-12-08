@@ -86,7 +86,7 @@ const openForm = (type: string, info?) => {
     let dictType = ''
     if (info.dictValue === '设备保养') dictType = 'process_maintanence_type'
     if (info.dictValue === '设备点检') dictType = 'process_check_type'
-    if (info.dictValue === '设备保养') dictType = 'process_repair_type'
+    if (info.dictValue === '设备维修') dictType = 'process_repair_type'
     nodeInfo = {
       parentId: info.id,
       dictType

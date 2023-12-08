@@ -76,7 +76,7 @@
           :form-json="JSON.parse(processInstance.processDefinition.formConf)"
           :form-data="{}"
           :option-data="{}"
-          :global-dsv="{orderId:processInstance.id}"
+          :global-dsv="{ orderId: processInstance.id }"
         />
       </el-col>
       <!-- 情况二：业务表单 -->
@@ -151,6 +151,7 @@ const detailForm = ref({
 
 /** 处理审批通过和不通过的操作 */
 const handleAudit = async (task, pass) => {
+  console.log(runningTasks.value, task)
   // 1.1 获得对应表单
   const index = runningTasks.value.indexOf(task)
   const auditFormRef = proxy.$refs['form' + index][0]
@@ -219,17 +220,19 @@ const getProcessInstance = async () => {
       message.error('查询不到流程信息！')
       return
     }
-    
+
     processInstance.value = data
-    $req.get({
-      url:'/bpm/process-instance/get',
-      params:{
-        id:processInstance.value.id
-      }
-    }).then((res: any)=>{
-      proxy.$refs.render?.setFormJson(res.formConf)
-      proxy.$refs.render?.setFormData(res.formVariables)
-    })
+    $req
+      .get({
+        url: '/bpm/process-instance/get',
+        params: {
+          id: processInstance.value.id
+        }
+      })
+      .then((res: any) => {
+        proxy.$refs.render?.setFormJson(res.formConf)
+        proxy.$refs.render?.setFormData(res.formVariables)
+      })
 
     // 设置表单信息
     const processDefinition = data.processDefinition

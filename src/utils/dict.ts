@@ -208,5 +208,8 @@ export enum DICT_TYPE {
   // ========== 设备模块 ===========
   SYSTEM_EQP_CATEGORY = 'system_eqp_category',
   SYSTEM_EQP_MODEL = 'system_eqp_model',
-  MODULE_TYPE_NAME = 'module_type_name'
+  MODULE_TYPE_NAME = 'module_type_name',
+
+  // 过程状态
+  PROCESS_WRAPPER_STATUS = 'process_wrapper_status'
 }

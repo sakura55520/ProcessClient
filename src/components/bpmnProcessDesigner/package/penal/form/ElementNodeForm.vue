@@ -3,37 +3,37 @@
     <!-- <el-switch v-model="approval" /> -->
     <el-table :data="formPermissionList" border style="width: 100%" size="small">
       <el-table-column prop="name" label="表单字段" />
-      <el-table-column prop="readable" width="80">
+      <el-table-column prop="hidden" width="80">
         <template #header>
           <div class="table-btn">
             <el-checkbox
-              v-model="readableAll"
-              @change="setReadableAll"
-              :indeterminate="readableIndeterminate"
-            /><div>可读</div>
+              v-model="hiddenAll"
+              @change="setHiddenAll"
+              :indeterminate="hiddenIndeterminate"
+            /><div>隐藏</div>
           </div>
         </template>
         <template #default="scope">
           <el-checkbox
-            v-model="scope.row.readable"
-            @change="permissionChange('readable', scope.$index, $event)"
+            v-model="scope.row.hidden"
+            @change="permissionChange('hidden', scope.$index, $event)"
           />
         </template>
       </el-table-column>
-      <el-table-column prop="editable" width="80">
+      <el-table-column prop="disabled" width="80">
         <template #header>
           <div class="table-btn">
             <el-checkbox
-              v-model="editableAll"
-              @change="setEditableAll"
-              :indeterminate="editableIndeterminate"
-            /><div>编辑</div>
+              v-model="disabledAll"
+              @change="setDisabledAll"
+              :indeterminate="disabledIndeterminate"
+            /><div>禁用</div>
           </div>
         </template>
         <template #default="scope">
           <el-checkbox
-            v-model="scope.row.editable"
-            @change="permissionChange('editable', scope.$index, $event)"
+            v-model="scope.row.disabled"
+            @change="permissionChange('disabled', scope.$index, $event)"
           />
         </template>
       </el-table-column>
@@ -60,27 +60,27 @@ const formWidgetList: any = inject('formWidgetList')
 const formPermissionMap: any = inject('formPermissionMap')
 
 const formPermissionList = ref<any>([])
-const readableAll = ref(false)
-const readableIndeterminate = ref(false)
-const editableAll = ref(false)
-const editableIndeterminate = ref(false)
+const hiddenAll = ref(false)
+const hiddenIndeterminate = ref(false)
+const disabledAll = ref(false)
+const disabledIndeterminate = ref(false)
 
 const permissionChange = (type, index, value) => {
   formPermissionList.value[index][type] = value
   formPermissionList.value = [...formPermissionList.value]
 }
 
-const setReadableAll = (value) => {
+const setHiddenAll = (value) => {
   formPermissionList.value = formPermissionList.value?.map((item: any) => ({
     ...item,
-    readable: value
+    hidden: value
   }))
 }
 
-const setEditableAll = (value) => {
+const setDisabledAll = (value) => {
   formPermissionList.value = formPermissionList.value?.map((item: any) => ({
     ...item,
-    editable: value
+    disabled: value
   }))
 }
 
@@ -101,9 +101,11 @@ const updateOptionsAuthority = (widgetList, permissionList) => {
     // 目标层
     permissionList.forEach((ele) => {
       if (ele.id === item.id && item.options) {
-        item.options.disabled = !ele.editable
-        item.options.hidden = !ele.readable
-        if (!ele.editable) item.options.required = false
+        if (ele.disabled) {
+          item.options.required = false
+          item.options.disabled = true
+        }
+        if (ele.hidden) item.options.hidden = true
       }
     })
     // tabs容器层
@@ -129,12 +131,12 @@ const updateOptionsAuthority = (widgetList, permissionList) => {
 
 const getFormPermissionList = (list, result) => {
   list.forEach((item) => {
-    if (item.options) {
+    if (item.category !== 'container' && item.options) {
       result.push({
         id: item.id,
         name: item.options.label || item.options.name,
-        readable: !item.options.hidden,
-        editable: !item.options.disabled
+        hidden: item.options.hidden,
+        disabled: item.options.disabled
       })
     }
     // tabs容器层
@@ -169,10 +171,10 @@ watch(
 watch(
   formPermissionList,
   (val) => {
-    readableAll.value = val?.every((item: any) => item.readable)
-    editableAll.value = val?.every((item: any) => item.editable)
-    readableIndeterminate.value = !readableAll.value && val?.some((item: any) => item.readable)
-    editableIndeterminate.value = !editableAll.value && val?.some((item: any) => item.editable)
+    hiddenAll.value = val?.every((item: any) => item.hidden)
+    disabledAll.value = val?.every((item: any) => item.disabled)
+    hiddenIndeterminate.value = !hiddenAll.value && val?.some((item: any) => item.hidden)
+    disabledIndeterminate.value = !disabledAll.value && val?.some((item: any) => item.disabled)
 
     const widgetList = cloneDeep(formWidgetList.value)
     updateOptionsAuthority(widgetList, formPermissionList.value)

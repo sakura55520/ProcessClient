@@ -11,7 +11,7 @@
       </el-table-column>
       <el-table-column label="定义分类" align="center" prop="category" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.BPM_MODEL_CATEGORY" :value="scope.row.category" />
+          <el-tag>{{ processTypeMap[scope.row.category]?.name }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="表单信息" align="center" prop="formType" width="200">
@@ -78,15 +78,14 @@
   </ContentWrap>
 
   <!-- 弹窗：表单详情 -->
-  <Dialog title="表单详情" v-model="formDetailVisible" width="800">
-  </Dialog>
+  <Dialog title="表单详情" v-model="formDetailVisible" width="800" />
 
   <!-- 弹窗：流程模型图的预览 -->
   <Dialog title="流程图" v-model="bpmnDetailVisible" width="800">
     <MyProcessViewer
       key="designer"
       v-model="bpmnXML"
-      :value="bpmnXML as any"
+      :value="bpmnXML"
       v-bind="bpmnControlForm"
       :prefix="bpmnControlForm.prefix"
     />
@@ -98,6 +97,7 @@ import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { MyProcessViewer } from '@/components/bpmnProcessDesigner/package'
 import * as DefinitionApi from '@/api/bpm/definition'
+import * as ProcessApi from '@/api/model/process'
 
 defineOptions({ name: 'BpmProcessDefinition' })
 
@@ -164,8 +164,18 @@ const handleBpmnDetail = async (row) => {
   bpmnDetailVisible.value = true
 }
 
+const processTypeMap = ref({})
+
+const getProcessTypeMap = async () => {
+  const data = await ProcessApi.getProcessTree()
+  data.forEach((item) => {
+    processTypeMap.value[item.id] = item
+  })
+}
+
 /** 初始化 **/
-onMounted(() => {
-  getList()
+onMounted(async () => {
+  await getProcessTypeMap()
+  await getList()
 })
 </script>
