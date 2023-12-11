@@ -51,9 +51,7 @@
         :show-overflow-tooltip="true"
       >
         <template #default="scope">
-          <div class="tag-list">
-            <el-tag v-for="eqp in scope.row.eqps" :key="eqp.eqpId">{{ eqp.eqpName }}</el-tag>
-          </div>
+          <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" maxCount="3" />
         </template>
       </el-table-column>
       <el-table-column label="当前审批任务" align="center" prop="tasks" width="150px">
@@ -82,7 +80,7 @@
         width="180"
         :formatter="dateFormatter"
       /> -->
-      <el-table-column label="操作" align="center" width="100px" fixed="right">
+      <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="scope">
           <el-button link type="primary" @click="handleDetail(scope.row)"> 工单详情 </el-button>
         </template>

@@ -82,16 +82,17 @@
             align="center"
             prop="repairInfoDTO.categoryVos"
             :show-overflow-tooltip="true"
-            width="120"
+            width="150"
           >
             <template #default="scope">
-              <div class="tags">
-                <el-tag
-                  :key="category.id"
-                  v-for="category in scope.row.repairInfoDTO.categoryVos"
-                  >{{ getDictLabel(DICT_TYPE.SYSTEM_REPAIR_CATEGORY, category.category) }}</el-tag
-                >
-              </div>
+              <Tags
+                :values="
+                  scope.row.repairInfoDTO?.categoryVos?.map((item) =>
+                    getDictLabel(DICT_TYPE.SYSTEM_REPAIR_CATEGORY, item.category)
+                  )
+                "
+                maxCount="2"
+              />
             </template>
           </el-table-column>
           <el-table-column
@@ -99,16 +100,15 @@
             align="center"
             prop="repairInfoDTO.eqpModules"
             :show-overflow-tooltip="true"
-            width="150"
+            width="200"
           >
             <template #default="scope">
-              <div class="tags">
-                <el-tag
-                  :key="eqpModule.id"
-                  v-for="eqpModule in scope.row.repairInfoDTO.eqpModules"
-                  >{{ eqpMap[eqpModule.eqpId].name }}</el-tag
-                >
-              </div>
+              <Tags
+                :values="
+                  scope.row.repairInfoDTO?.eqpModules?.map((item) => eqpMap?.[item.eqpId]?.name)
+                "
+                maxCount="2"
+              />
             </template>
           </el-table-column>
           <el-table-column
@@ -151,7 +151,7 @@
             prop="repairInfoDTO.repairCost"
             :show-overflow-tooltip="true"
           />
-          <el-table-column label="操作" align="center" width="160" fixed="right">
+          <el-table-column label="操作" align="center" width="100" fixed="right">
             <template #default="scope">
               <div class="flex items-center justify-center">
                 <el-button type="primary" link @click="openOutOfStorageForm(scope.row)">

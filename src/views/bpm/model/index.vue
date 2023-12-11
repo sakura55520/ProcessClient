@@ -99,9 +99,7 @@
             :show-overflow-tooltip="true"
           >
             <template #default="scope">
-              <div class="tag-list">
-                <el-tag v-for="eqp in scope.row.eqps" :key="eqp.eqpId">{{ eqp.eqpName }}</el-tag>
-              </div>
+              <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" maxCount="3" />
             </template>
           </el-table-column>
           <el-table-column label="表单信息" align="center" prop="formType" width="180">

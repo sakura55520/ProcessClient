@@ -100,7 +100,7 @@
         prop="createTime"
         width="180"
       />
-      <el-table-column :width="300" align="center" label="操作">
+      <el-table-column :width="300" align="center" label="操作" fixed="right">
         <template #default="scope">
           <el-button
             v-hasPermi="['system:role:update']"
