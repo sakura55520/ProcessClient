@@ -130,7 +130,7 @@
             :formatter="dateFormatter"
             width="180"
           />
-          <el-table-column label="操作" align="center" width="160">
+          <el-table-column label="操作" align="center" width="160" fixed="right">
             <template #default="scope">
               <div class="flex items-center justify-center">
                 <el-button
