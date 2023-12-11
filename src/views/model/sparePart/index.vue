@@ -70,7 +70,7 @@
                 getDictLabel(DICT_TYPE.SYSTEM_REPAIR_CATEGORY, item.category)
               )
             "
-            maxCount="2"
+            :maxCount="2"
           />
         </template>
       </el-table-column>
@@ -104,7 +104,7 @@
             :values="
               scope.row.replacePartInfos?.map((item) => repairMap[item.repairId]?.repairName)
             "
-            maxCount="2"
+            :maxCount="2"
           />
         </template>
       </el-table-column>
@@ -112,7 +112,7 @@
         <template #default="scope">
           <Tags
             :values="scope.row.eqpModules?.map((item) => eqpMap?.[item.eqpId]?.name)"
-            maxCount="3"
+            :maxCount="3"
           />
         </template>
       </el-table-column>

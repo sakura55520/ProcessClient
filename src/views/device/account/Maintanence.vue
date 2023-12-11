@@ -40,7 +40,7 @@
         min-width="180"
       >
         <template #default="scope">
-          <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" maxCount="3" />
+          <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
         </template>
       </el-table-column>
       <el-table-column
