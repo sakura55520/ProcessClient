@@ -19,14 +19,14 @@
         align="center"
         prop="type"
         :show-overflow-tooltip="true"
-        min-width="100"
+        min-width="80"
       />
       <el-table-column
         label="保养结果"
         align="center"
         prop="wrapResult"
         :show-overflow-tooltip="true"
-        min-width="100"
+        min-width="80"
       >
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.PROCESS_WRAPPER_STATUS" :value="scope.row.wrapResult" />
