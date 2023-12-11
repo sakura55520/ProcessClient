@@ -1,4 +1,5 @@
 <template>
+  {{modelValue}}
   <el-tree-select
     ref="treeSelect"
     class="tree-select"
@@ -23,7 +24,7 @@ import * as FactoryApi from '@/api/model/factory'
 import { isEmpty } from 'lodash-es'
 
 const props = defineProps({
-  modelValue: Object,
+  modelValue: Number,
   checkable: Boolean,
   multiple: Boolean,
   selectKey: Boolean

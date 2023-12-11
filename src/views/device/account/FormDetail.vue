@@ -20,7 +20,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const orderId = ref(null)
-const formJson = ref({"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
+const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
 const formData = ref({})
 const optionData = ref({})
 const DSV = ref({})
@@ -39,7 +39,7 @@ watch(dialogVisible, async (newVal) => {
     }
   })
   .then(async (res: any) => {
-    render.value?.setFormJson(res.formConf || {"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
+    render.value?.setFormJson(res.formConf || {"widgetList":[],"formConfig":{"jsonVersion": 3}})
     await nextTick()
     render.value?.setFormData(res.formVariables)
     DSV.value = {

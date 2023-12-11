@@ -63,7 +63,7 @@ defineOptions({ name: 'BpmProcessInstanceCreate' })
 const router = useRouter() // 路由
 const message = useMessage() // 消息
 
-const formJson = ref({"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
+const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
 const formData = ref({})
 const optionData = ref({})
 const render = ref(null)

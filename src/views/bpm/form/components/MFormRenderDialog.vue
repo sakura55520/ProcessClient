@@ -44,7 +44,7 @@ const props = defineProps({
   },
 })
 
-const formJson = ref({"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
+const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
 const formData = ref({})
 const optionData = ref({})
 const render = ref(null)
@@ -57,7 +57,7 @@ function handleClose () {
 onMounted(async () => {
   const id = props.formId
   const res = await FormApi.getForm(id)
- render.value?.setFormJson(JSON.parse(res.conf) || {"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
+ render.value?.setFormJson(JSON.parse(res.conf) ||  {"widgetList":[],"formConfig":{"jsonVersion": 3}})
 })
 </script>
 

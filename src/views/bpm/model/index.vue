@@ -99,7 +99,7 @@
             :show-overflow-tooltip="true"
           >
             <template #default="scope">
-              <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" maxCount="3" />
+              <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
             </template>
           </el-table-column>
           <el-table-column label="表单信息" align="center" prop="formType" width="180">
@@ -288,7 +288,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 
-const formJson = ref({"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
+const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
 const formData = ref({})
 const optionData = ref({})
 
@@ -429,7 +429,7 @@ const handleFormDetail = async (row) => {
     // 设置表单
     const data = await FormApi.getForm(row.formId)
     formDetailVisible.value = true
-    proxy.$refs.render.setFormJson(JSON.parse(res.conf) || {"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
+    proxy.$refs.render.setFormJson(JSON.parse(res.conf) || {"widgetList":[],"formConfig":{"jsonVersion": 3}})
     // 弹窗打开
   } else {
     await push({
