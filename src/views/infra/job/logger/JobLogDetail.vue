@@ -26,7 +26,14 @@
         <dict-tag :type="DICT_TYPE.INFRA_JOB_LOG_STATUS" :value="detailData.status" />
       </el-descriptions-item>
       <el-descriptions-item label="执行结果">
-        {{ detailData.result}}
+        <el-input
+          v-model="textarea"
+          :rows="2"
+          type="textarea"
+          placeholder=""
+        >
+          {{ detailData.result}}
+        </el-input>
       </el-descriptions-item>
     </el-descriptions>
   </Dialog>
