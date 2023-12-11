@@ -102,7 +102,7 @@
         <template #default="scope">
           <Tags
             :values="
-              scope.row.replacePartInfos?.map((item) => repairMap[item.repairId]?.repairName)
+              scope.row.replacePartInfos?.map((item) => repairMap[item.replaceId]?.repairName)
             "
             :maxCount="2"
           />
