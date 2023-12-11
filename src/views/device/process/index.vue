@@ -53,7 +53,7 @@ const handleSelected = async (row) => {
     bpmProcessTreeId: row.id,
     processTypeKey
   }
-  const data = await DeviceApi.getProcessCount({ processTypeId: row.id, processTypeKey })
+  const data = await DeviceApi.getProcessCount({ processTreeId: row.id, processTypeKey })
   data?.forEach((item) => {
     countMap.value[item.id] = item.count
   })
