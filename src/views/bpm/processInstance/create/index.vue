@@ -35,7 +35,6 @@
       </div>
       <el-col style="margin-top: 20px">
         <m-form-render
-          v-if="formJson"
           :form-json="formJson"
           :form-data="formData"
           :option-data="optionData"
@@ -64,7 +63,7 @@ defineOptions({ name: 'BpmProcessInstanceCreate' })
 const router = useRouter() // 路由
 const message = useMessage() // 消息
 
-const formJson = ref(null)
+const formJson = ref({"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
 const formData = ref({})
 const optionData = ref({})
 const render = ref(null)

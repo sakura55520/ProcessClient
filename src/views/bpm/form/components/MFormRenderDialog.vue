@@ -1,7 +1,7 @@
 <template>
   <Dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="80%" :before-close="handleClose">
     <div style="minHeight:500px">
-      <m-form-render v-if="formJson" :form-json="formJson" :form-data="formData" :option-data="optionData" :global-dsv="{}" ref="render"/>
+      <m-form-render :form-json="formJson" :form-data="formData" :option-data="optionData" :global-dsv="{}" ref="render"/>
     </div>
     <template #footer>
       <span class="dialog-footer">
@@ -44,7 +44,7 @@ const props = defineProps({
   },
 })
 
-const formJson = ref(null)
+const formJson = ref({"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
 const formData = ref({})
 const optionData = ref({})
 const render = ref(null)
@@ -57,11 +57,7 @@ function handleClose () {
 onMounted(async () => {
   const id = props.formId
   const res = await FormApi.getForm(id)
-  formJson.value = JSON.parse(res.conf)
-  proxy.$nextTick(()=>{
-    console.log(proxy.$refs.render,'render');
-    proxy.$refs.render.setFormJson(JSON.parse(res.conf))
-  })
+ render.value?.setFormJson(JSON.parse(res.conf))
 })
 </script>
 
