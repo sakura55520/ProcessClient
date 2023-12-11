@@ -240,6 +240,7 @@
   <!-- 弹窗：表单详情 -->
   <Dialog title="表单详情" v-model="formDetailVisible" width="800">
     <m-form-render
+      v-if="formJson"
       :form-json="formJson"
       :form-data="formData"
       :option-data="optionData"
@@ -289,7 +290,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 
-const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
+const formJson = ref(null)
 const formData = ref({})
 const optionData = ref({})
 
@@ -430,7 +431,8 @@ const handleFormDetail = async (row) => {
     // 设置表单
     const data = await FormApi.getForm(row.formId)
     formDetailVisible.value = true
-    proxy.$refs.render.setFormJson(JSON.parse(res.conf) || {"widgetList":[],"formConfig":{"jsonVersion": 3}})
+    formJson.value = JSON.parse(data.conf)
+    // proxy.$refs.render.setFormJson(JSON.parse(data.conf) || {"widgetList":[],"formConfig":{}})
     // 弹窗打开
   } else {
     await push({
