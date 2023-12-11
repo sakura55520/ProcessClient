@@ -1,7 +1,6 @@
 <template>
   <Dialog v-if="dialogVisible" v-model="dialogVisible" :title="dialogTitle" width="80%">
     <div style="minHeight:500px;">
-      {{ formJson }}
       <m-form-render :form-json="formJson" :form-data="formData" :option-data="optionData" :global-dsv="{orderId:orderId}" ref="render"/>
     </div>
     <template #footer>
