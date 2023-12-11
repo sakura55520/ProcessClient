@@ -28,6 +28,7 @@
       <el-descriptions-item label="执行结果">
         <el-input
           v-model="detailData.result"
+          :readonly="true"
           :rows="10"
           type="textarea"
           placeholder=""
