@@ -64,11 +64,14 @@
         width="150"
       >
         <template #default="scope">
-          <div class="tags">
-            <el-tag :key="category.id" v-for="category in scope.row.categoryVos">{{
-              getDictLabel(DICT_TYPE.SYSTEM_REPAIR_CATEGORY, category.category)
-            }}</el-tag>
-          </div>
+          <Tags
+            :values="
+              scope.row.categoryVos?.map((item) =>
+                getDictLabel(DICT_TYPE.SYSTEM_REPAIR_CATEGORY, item.category)
+              )
+            "
+            maxCount="2"
+          />
         </template>
       </el-table-column>
       <el-table-column
@@ -97,28 +100,20 @@
         width="150"
       >
         <template #default="scope">
-          <div class="tags">
-            <el-tag
-              :key="replacePartInfo.id"
-              v-for="replacePartInfo in scope.row.replacePartInfos"
-              >{{ repairMap[replacePartInfo.repairId]?.repairName }}</el-tag
-            >
-          </div>
+          <Tags
+            :values="
+              scope.row.replacePartInfos?.map((item) => repairMap[item.repairId]?.repairName)
+            "
+            maxCount="2"
+          />
         </template>
       </el-table-column>
-      <el-table-column
-        label="关联设备"
-        align="center"
-        prop="eqpModules"
-        :show-overflow-tooltip="true"
-        width="250"
-      >
+      <el-table-column label="关联设备" align="center" prop="eqpModules" width="250">
         <template #default="scope">
-          <div class="tags">
-            <el-tag :key="eqpModule.id" v-for="eqpModule in scope.row.eqpModules">{{
-              eqpMap[eqpModule.eqpId].name
-            }}</el-tag>
-          </div>
+          <Tags
+            :values="scope.row.eqpModules?.map((item) => eqpMap?.[item.eqpId]?.name)"
+            maxCount="3"
+          />
         </template>
       </el-table-column>
       <el-table-column
