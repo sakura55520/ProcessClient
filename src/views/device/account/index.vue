@@ -1,8 +1,14 @@
 <template>
   <ContentWrap>
     <div class="device-header">
-      <div>设备台账</div>
-      <div class="tree"> <device-tree-select v-model:modelValue="eqpId" /></div>
+      <div class="device">
+        <div>设备台账</div>
+        <div class="tree"> <device-tree-select v-model:modelValue="eqpId" /></div>
+      </div>
+      <el-button class="refresh" @click="handleRefresh">
+        <el-icon size="18"><RefreshRight /></el-icon>
+        <span>刷新</span>
+      </el-button>
     </div>
   </ContentWrap>
   <div class="device-container">
@@ -93,13 +99,13 @@
       <ContentWrap>
         <el-tabs v-model="activeName">
           <el-tab-pane label="点检记录" name="check">
-            <Check :eqpId="eqpId" @handleSelected="handleSelected" />
+            <Check ref="check" :eqpId="eqpId" @handleSelected="handleSelected" />
           </el-tab-pane>
           <el-tab-pane label="保养记录" name="maintanence">
-            <Maintanence :eqpId="eqpId" @handleSelected="handleSelected" />
+            <Maintanence ref="maintanence" :eqpId="eqpId" @handleSelected="handleSelected" />
           </el-tab-pane>
           <el-tab-pane label="维修记录" name="repair">
-            <Repair :eqpId="eqpId" @handleSelected="handleSelected" />
+            <Repair ref="repair" :eqpId="eqpId" @handleSelected="handleSelected" />
           </el-tab-pane>
         </el-tabs>
       </ContentWrap>
@@ -124,6 +130,12 @@ import { downloadByUrl } from '@/utils/filt'
 import ProcessInstanceTasks from '@/components/ProcessInstanceTasks/ProcessInstanceTasks.vue'
 
 defineOptions({ name: 'DeviceAccount' })
+
+const message = useMessage() // 消息弹窗
+
+const check = ref()
+const maintanence = ref()
+const repair = ref()
 
 const activeName = ref('check')
 const eqpId = ref()
@@ -191,7 +203,17 @@ const handleDownload = (uploadFile) => {
   downloadByUrl({ fileName: uploadFile.name, url: uploadFile.url })
 }
 
+const handleRefresh = () => {
+  if (!eqpId.value) return
+  getEqpDetail()
+  check.value.getList()
+  maintanence.value.getList()
+  repair.value.getList()
+  message.success('刷新成功')
+}
+
 const getEqpDetail = async () => {
+  if (!eqpId.value) return
   const data = await DeviceApi.getDevice(eqpId.value)
   eqp.value = {
     ...data,
@@ -208,10 +230,15 @@ watch(eqpId, (val) => {
 <style lang="scss" scoped>
 .device-header {
   display: flex;
-  gap: 20px;
   align-items: center;
-  .tree {
-    width: 200px;
+  justify-content: space-between;
+  .device {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    .tree {
+      width: 200px;
+    }
   }
 }
 .device-container {
