@@ -15,16 +15,26 @@
         width="250"
       />
       <el-table-column label="类型" align="center" prop="type" :show-overflow-tooltip="true" />
-      <el-table-column label="点检结果" align="center" prop="result" :show-overflow-tooltip="true">
+      <el-table-column
+        label="点检结果"
+        align="center"
+        prop="wrapResult"
+        :show-overflow-tooltip="true"
+        width="120"
+      >
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PROCESS_WRAPPER_STATUS" :value="scope.row.result" />
+          <dict-tag :type="DICT_TYPE.PROCESS_WRAPPER_STATUS" :value="scope.row.wrapResult" />
         </template>
       </el-table-column>
-      <el-table-column label="点检设备" align="center" prop="eqps" :show-overflow-tooltip="true">
+      <el-table-column
+        label="点检设备"
+        align="center"
+        prop="eqps"
+        :show-overflow-tooltip="true"
+        width="250"
+      >
         <template #default="scope">
-          <div class="tags">
-            <el-tag :key="eqp.id" v-for="eqp in scope.row.eqps">{{ eqp.eqpName }}</el-tag>
-          </div>
+          <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" maxCount="3" />
         </template>
       </el-table-column>
       <el-table-column

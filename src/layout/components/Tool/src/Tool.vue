@@ -47,6 +47,7 @@ const push = (key: string) => {
           </div>
           <div>
             <div class="tool-value" @click="push('/model/process')">过程管理建模</div>
+            <div class="tool-value" @click="push('/infra/job')">定时任务</div>
             <div class="tool-value" @click="push('/model/factory')">工厂建模</div>
             <div class="tool-value" @click="push('/model/device')">设备建模</div>
             <div class="tool-value" @click="push('/model/spare-part')">备件建模</div>

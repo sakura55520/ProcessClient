@@ -92,6 +92,7 @@
     <div class="right">
       <ContentWrap>
         <el-tabs v-model="activeName">
+          <template #addIcon>123 </template>
           <el-tab-pane label="点检记录" name="check">
             <Check :eqpId="eqpId" @handleSelected="handleSelected" />
           </el-tab-pane>
