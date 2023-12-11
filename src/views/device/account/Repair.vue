@@ -14,8 +14,8 @@
         :formatter="dateFormatter"
         width="250"
       />
-      <el-table-column label="类型" align="center" prop="type" :show-overflow-tooltip="true" />
-      <el-table-column label="维修结果" align="center" prop="result" :show-overflow-tooltip="true">
+      <el-table-column label="类型" align="center" prop="type" :show-overflow-tooltip="true" min-width="120"/>
+      <el-table-column label="维修结果" align="center" prop="result" :show-overflow-tooltip="true"  min-width="120">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.PROCESS_WRAPPER_STATUS" :value="scope.row.result" />
         </template>
@@ -44,7 +44,7 @@
       <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
-            <el-button type="primary" link @click="emits('openFormDetail', scope.row.id)">
+            <el-button type="primary" link @click="emits('openFormDetail', scope.row.processInstanceId)">
               查看
             </el-button>
           </div>

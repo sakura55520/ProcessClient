@@ -241,7 +241,6 @@
   <!-- 弹窗：表单详情 -->
   <Dialog title="表单详情" v-model="formDetailVisible" width="800">
     <m-form-render
-      v-if="formJson"
       :form-json="formJson"
       :form-data="formData"
       :option-data="optionData"
@@ -273,6 +272,7 @@ import ModelImportForm from '@/views/bpm/model/ModelImportForm.vue'
 import ProcessTree from '@/components/ProcessTree/ProcessTree.vue'
 
 defineOptions({ name: 'BpmModel' })
+const { proxy } = getCurrentInstance()
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
@@ -290,7 +290,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 
-const formJson = ref(null)
+const formJson = ref({"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
 const formData = ref({})
 const optionData = ref({})
 
@@ -431,7 +431,7 @@ const handleFormDetail = async (row) => {
     // 设置表单
     const data = await FormApi.getForm(row.formId)
     formDetailVisible.value = true
-    formJson.value = JSON.parse(data.conf)
+    proxy.$refs.render.setFormJson(JSON.parse(res.conf))
     // 弹窗打开
   } else {
     await push({

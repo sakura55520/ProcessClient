@@ -99,14 +99,14 @@
             <Maintanence :eqpId="eqpId" @handleSelected="handleSelected" />
           </el-tab-pane>
           <el-tab-pane label="维修记录" name="repair">
-            <Repair :eqpId="eqpId" @handleSelected="handleSelected" />
+            <Repair :eqpId="eqpId" @openFormDetail="openFormDetail" @handleSelected="handleSelected" />
           </el-tab-pane>
         </el-tabs>
       </ContentWrap>
       <ProcessInstanceTasks :loading="tasksLoad" :tasks="tasks" />
     </div>
   </div>
-  <FormDetail ref="FormDetail" @openFormDetail="openFormDetail" />
+  <FormDetail ref="FormDetailRef"/>
 </template>
 
 <script lang="ts" setup>
@@ -146,8 +146,9 @@ const eqp = ref({
 })
 
 const FormDetailRef = ref()
-const openFormDetail = (type, id) => {
-  FormDetailRef.value.open(id)
+const openFormDetail = (id) => {
+  FormDetailRef.value.dialogVisible = true
+  FormDetailRef.value.orderId = id
 }
 
 const tasksLoad = ref(false) // 任务的加载中
