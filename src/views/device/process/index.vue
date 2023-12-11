@@ -8,13 +8,13 @@
     <div class="right">
       <ContentWrap>
         <el-tabs v-model="activeName">
-          <el-tab-pane label="待确认" name="tobeConfirm">
+          <el-tab-pane :label="`待确认 (${countMap[0]})`" name="tobeConfirm">
             <ToBeConfirm :processType="processType" />
           </el-tab-pane>
-          <el-tab-pane label="处理中" name="processing">
+          <el-tab-pane :label="`处理中 (${countMap[1]})`" name="processing">
             <Processing :processType="processType" />
           </el-tab-pane>
-          <el-tab-pane label="已完成" name="completed">
+          <el-tab-pane :label="`已完成 (${countMap[10]})`" name="completed">
             <Completed :processType="processType" />
           </el-tab-pane>
         </el-tabs>
@@ -26,6 +26,7 @@
 import ToBeConfirm from './ToBeConfirm.vue'
 import Processing from './Processing.vue'
 import Completed from './Completed.vue'
+import * as DeviceApi from '@/api/model/device'
 
 defineOptions({ name: 'DeviceProcess' })
 const activeName = ref('tobeConfirm')
@@ -34,7 +35,13 @@ const processType = ref({
   processTypeKey: ''
 })
 
-const handleSelected = (row) => {
+const countMap = ref({
+  0: 0,
+  1: 0,
+  10: 0
+})
+
+const handleSelected = async (row) => {
   let processTypeKey = ''
   if (row.dictValue === '设备保养' || row.dictType === 'process_maintanence_type')
     processTypeKey = 'maintanence'
@@ -46,6 +53,10 @@ const handleSelected = (row) => {
     bpmProcessTreeId: row.id,
     processTypeKey
   }
+  const data = await DeviceApi.getProcessCount({ processTypeId: row.id, processTypeKey })
+  data?.forEach((item) => {
+    countMap.value[item.id] = item.count
+  })
 }
 </script>
 <style lang="scss" scoped>
