@@ -14,6 +14,7 @@
           ref="queryFormRef"
           :inline="true"
           label-width="68px"
+          @submit.native.prevent
         >
           <!-- <el-form-item label="流程标识" prop="key">
             <el-input
@@ -288,7 +289,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 
-const formJson = ref({"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
+const formJson = ref({ widgetList: [], formConfig: { cssCode: '', customClass: [] } })
 const formData = ref({})
 const optionData = ref({})
 
@@ -429,7 +430,9 @@ const handleFormDetail = async (row) => {
     // 设置表单
     const data = await FormApi.getForm(row.formId)
     formDetailVisible.value = true
-    proxy.$refs.render.setFormJson(JSON.parse(res.conf) || {"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
+    proxy.$refs.render.setFormJson(
+      JSON.parse(res.conf) || { widgetList: [], formConfig: { cssCode: '', customClass: [] } }
+    )
     // 弹窗打开
   } else {
     await push({

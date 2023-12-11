@@ -7,6 +7,7 @@
       :model="queryParams"
       class="-mb-15px"
       label-width="68px"
+      @submit.native.prevent
     >
       <el-form-item label="表单名" prop="name">
         <el-input
