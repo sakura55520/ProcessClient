@@ -27,5 +27,6 @@ const list = computed(() => {
   display: flex;
   gap: 5px;
   align-items: center;
+  justify-content: center;
 }
 </style>

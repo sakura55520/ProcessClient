@@ -12,27 +12,33 @@
         prop="createTime"
         :show-overflow-tooltip="true"
         :formatter="dateFormatter"
-        width="180"
+        min-width="180"
       />
       <el-table-column
         label="类型"
         align="center"
         prop="type"
         :show-overflow-tooltip="true"
-        width="100"
+        min-width="100"
       />
       <el-table-column
         label="点检结果"
         align="center"
         prop="wrapResult"
         :show-overflow-tooltip="true"
-        width="100"
+        min-width="100"
       >
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.PROCESS_WRAPPER_STATUS" :value="scope.row.wrapResult" />
         </template>
       </el-table-column>
-      <el-table-column label="点检设备" align="center" prop="eqps" :show-overflow-tooltip="true">
+      <el-table-column
+        label="点检设备"
+        align="center"
+        prop="eqps"
+        :show-overflow-tooltip="true"
+        min-width="180"
+      >
         <template #default="scope">
           <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" maxCount="3" />
         </template>
