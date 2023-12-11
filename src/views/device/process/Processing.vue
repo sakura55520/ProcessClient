@@ -7,6 +7,7 @@
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
+      @submit.native.prevent
     >
       <el-form-item label="工单名称" prop="reason">
         <el-input

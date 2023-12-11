@@ -106,6 +106,7 @@ const getList = async () => {
     loading.value = false
   }
 }
+defineExpose({ getList })
 
 /** 初始化 */
 onMounted(() => {
@@ -115,6 +116,7 @@ onMounted(() => {
 watch(
   () => props.eqpId,
   (val) => {
+    if (!val) return
     queryParams.eqpId = val
     getList()
   }

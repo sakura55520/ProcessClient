@@ -60,7 +60,11 @@
       <el-table-column label="操作" align="center" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
-            <el-button type="primary" link @click="emits('openFormDetail', scope.row.id)">
+            <el-button
+              type="primary"
+              link
+              @click="emits('openFormDetail', scope.row.processInstanceId)"
+            >
               查看
             </el-button>
           </div>
@@ -106,6 +110,7 @@ const getList = async () => {
     loading.value = false
   }
 }
+defineExpose({ getList })
 
 /** 初始化 */
 onMounted(() => {
@@ -115,6 +120,7 @@ onMounted(() => {
 watch(
   () => props.eqpId,
   (val) => {
+    if (!val) return
     queryParams.eqpId = val
     getList()
   }

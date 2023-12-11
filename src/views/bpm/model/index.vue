@@ -14,6 +14,7 @@
           ref="queryFormRef"
           :inline="true"
           label-width="68px"
+          @submit.native.prevent
         >
           <!-- <el-form-item label="流程标识" prop="key">
             <el-input
