@@ -131,6 +131,11 @@ function submitData() {
 function handleClose () {
   window.localStorage.removeItem('widget__list__backup')
   props.dialogClose()
+  ElNotification({
+    title: '更新表单权限',
+    message: '表单修改后，请在流程设计中更新表单权限!',
+    type: 'info'
+  })
 }
 
 onMounted(async () => {
