@@ -1,5 +1,4 @@
 <template>
-  {{modelValue}}
   <el-tree-select
     ref="treeSelect"
     class="tree-select"
