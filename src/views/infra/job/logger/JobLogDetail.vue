@@ -27,12 +27,11 @@
       </el-descriptions-item>
       <el-descriptions-item label="执行结果">
         <el-input
-          v-model="textarea"
-          :rows="2"
+          v-model="detailData.result"
+          :rows="10"
           type="textarea"
           placeholder=""
         >
-          {{ detailData.result}}
         </el-input>
       </el-descriptions-item>
     </el-descriptions>
