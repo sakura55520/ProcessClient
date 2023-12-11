@@ -144,7 +144,7 @@ onMounted(async () => {
   console.log(res,'res');
   formData.value = res
 
-  proxy.$refs.designer.setFormJson(JSON.parse(res.conf))
+  proxy.$refs.designer.setFormJson(JSON.parse(res.conf) || {"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
   console.log(proxy.$refs.designer,'proxy');
 })
 </script>
