@@ -13,6 +13,7 @@
           ref="queryFormRef"
           :inline="true"
           label-width="68px"
+          @submit.native.prevent
         >
           <el-form-item label="设备名称" prop="eqpName">
             <el-input
