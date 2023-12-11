@@ -429,7 +429,7 @@ const handleFormDetail = async (row) => {
     // 设置表单
     const data = await FormApi.getForm(row.formId)
     formDetailVisible.value = true
-    proxy.$refs.render.setFormJson(JSON.parse(res.conf))
+    proxy.$refs.render.setFormJson(JSON.parse(res.conf) || {"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
     // 弹窗打开
   } else {
     await push({

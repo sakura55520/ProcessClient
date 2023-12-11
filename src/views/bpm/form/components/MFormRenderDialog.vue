@@ -57,7 +57,7 @@ function handleClose () {
 onMounted(async () => {
   const id = props.formId
   const res = await FormApi.getForm(id)
- render.value?.setFormJson(JSON.parse(res.conf))
+ render.value?.setFormJson(JSON.parse(res.conf) || {"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
 })
 </script>
 

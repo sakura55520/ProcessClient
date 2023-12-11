@@ -39,7 +39,8 @@ watch(dialogVisible, async (newVal) => {
     }
   })
   .then(async (res: any) => {
-    render.value?.setFormJson(res.formConf)
+    render.value?.setFormJson(res.formConf || {"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
+    await nextTick()
     render.value?.setFormData(res.formVariables)
     DSV.value = {
       orderId: orderId.value

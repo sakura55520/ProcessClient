@@ -230,7 +230,7 @@ const getProcessInstance = async () => {
         }
       })
       .then((res: any) => {
-        proxy.$refs.render?.setFormJson(res.formConf)
+        proxy.$refs.render?.setFormJson(res.formConf || {"widgetList":[],"formConfig":{"cssCode":"","customClass":[]}})
         proxy.$refs.render?.setFormData(res.formVariables)
       })
 
