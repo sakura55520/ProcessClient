@@ -47,7 +47,12 @@ export const getMaintanencePage = (params) => {
 
 // 过程管理分页
 export const getProcessPage = (params) => {
-  return request.get({ url: `/bpm/device-${params.processTypeKey}/app-my-page`, params })
+  return request.get({ url: `/bpm/device-${params.processTypeKey}/web-my-page`, params })
+}
+
+// 过程管理分页
+export const getProcessCount = (params) => {
+  return request.get({ url: `/bpm/device-${params.processTypeKey}/web-my-list-count`, params })
 }
 
 // 删除工单
