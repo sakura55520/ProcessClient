@@ -1,6 +1,7 @@
 <template>
   <ContentWrap>
     <el-table
+      ref="table"
       v-loading="loading"
       :data="list"
       highlight-current-row
@@ -60,7 +61,11 @@
       <el-table-column label="操作" align="center" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
-            <el-button type="primary" link @click="emits('openFormDetail', scope.row.processInstanceId)">
+            <el-button
+              type="primary"
+              link
+              @click="emits('openFormDetail', scope.row.processInstanceId)"
+            >
               查看
             </el-button>
           </div>
@@ -86,6 +91,7 @@ const props = defineProps({
 })
 const emits = defineEmits(['openFormDetail', 'handleSelected'])
 
+const table = ref()
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref([]) // 列表的数
@@ -106,7 +112,12 @@ const getList = async () => {
     loading.value = false
   }
 }
-defineExpose({ getList })
+
+const setCurrentRow = (row?) => {
+  table.value.setCurrentRow(row)
+}
+
+defineExpose({ getList, setCurrentRow })
 
 /** 初始化 */
 onMounted(() => {
