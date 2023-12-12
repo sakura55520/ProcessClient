@@ -23,6 +23,10 @@ const setDefaultTheme = () => {
   appStore.setIsDark(isDarkTheme)
 }
 setDefaultTheme()
+window.onbeforeunload = function () {
+  wsCache.delete(CACHE_KEY.USER)
+  wsCache.delete(CACHE_KEY.ROLE_ROUTERS)
+}
 </script>
 <template>
   <ConfigGlobal :size="currentSize">

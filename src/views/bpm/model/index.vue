@@ -203,14 +203,14 @@
               >
                 发布流程
               </el-button>
-              <el-button
+              <!-- <el-button
                 link
                 type="primary"
                 v-hasPermi="['bpm:process-definition:query']"
                 @click="handleDefinitionList(scope.row)"
               >
                 流程定义
-              </el-button>
+              </el-button> -->
               <el-button
                 link
                 type="danger"

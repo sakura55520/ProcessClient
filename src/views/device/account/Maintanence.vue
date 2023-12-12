@@ -1,6 +1,7 @@
 <template>
   <ContentWrap>
     <el-table
+      ref="table"
       v-loading="loading"
       :data="list"
       highlight-current-row
@@ -90,6 +91,7 @@ const props = defineProps({
 })
 const emits = defineEmits(['openFormDetail', 'handleSelected'])
 
+const table = ref()
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref([]) // 列表的数
@@ -110,7 +112,12 @@ const getList = async () => {
     loading.value = false
   }
 }
-defineExpose({ getList })
+
+const setCurrentRow = (row?) => {
+  table.value.setCurrentRow(row)
+}
+
+defineExpose({ getList, setCurrentRow })
 
 /** 初始化 */
 onMounted(() => {

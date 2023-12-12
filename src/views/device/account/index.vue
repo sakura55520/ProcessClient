@@ -97,7 +97,7 @@
     </div>
     <div class="right">
       <ContentWrap>
-        <el-tabs v-model="activeName">
+        <el-tabs v-model="activeName" @tab-change="tabChange">
           <el-tab-pane label="点检记录" name="check">
             <Check
               ref="check"
@@ -212,7 +212,7 @@ const getTaskList = async (id) => {
 }
 
 const handleSelected = (row) => {
-  getTaskList(row.processInstanceId)
+  if (row.processInstanceId) getTaskList(row.processInstanceId)
 }
 
 const handleDownload = (uploadFile) => {
@@ -237,6 +237,13 @@ const getEqpDetail = async () => {
       ? dayjs(data.manufactureDate).format('YYYY-MM-DD HH:mm:ss')
       : ''
   }
+}
+
+const tabChange = () => {
+  tasks.value = []
+  check.value.setCurrentRow()
+  maintanence.value.setCurrentRow()
+  repair.value.setCurrentRow()
 }
 
 watch(eqpId, (val) => {
