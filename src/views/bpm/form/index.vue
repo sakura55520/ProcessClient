@@ -110,7 +110,6 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as FormApi from '@/api/bpm/form'
-import { setConfAndFields2 } from '@/utils/formCreate'
 import MFormDesignerDialog from './components/MFormDesignerDialog.vue'
 import MFormRenderDialog from './components/MFormRenderDialog.vue'
 
@@ -204,13 +203,6 @@ const detailData = ref({
   rule: [],
   option: {}
 })
-const openDetail = async (rowId: number) => {
-  // 设置表单
-  const data = await FormApi.getForm(rowId)
-  setConfAndFields2(detailData, data.conf, data.fields)
-  // 弹窗打开
-  detailVisible.value = true
-}
 /**表单保存返回后重新加载列表 */
 watch(
   () => currentRoute.value,

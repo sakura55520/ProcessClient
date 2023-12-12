@@ -35,7 +35,7 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import * as FormApi from '@/api/bpm/form'
-import { encodeConf, encodeFields, setConfAndFields } from '@/utils/formCreate'
+import { encodeConf, encodeFields } from '@/utils/formCreate'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 
 defineOptions({ name: 'BpmFormEditor' })
@@ -106,6 +106,5 @@ onMounted(async () => {
   // 场景二：修改表单
   const data = await FormApi.getForm(id)
   formData.value = data
-  setConfAndFields(designer, data.conf, data.fields)
 })
 </script>

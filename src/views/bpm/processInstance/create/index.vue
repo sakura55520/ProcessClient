@@ -54,7 +54,6 @@ import { DICT_TYPE } from '@/utils/dict'
 import * as DefinitionApi from '@/api/bpm/definition'
 import * as ProcessInstanceApi from '@/api/bpm/processInstance'
 import * as ProcessApi from '@/api/model/process'
-import { setConfAndFields2 } from '@/utils/formCreate'
 import ProcessInstanceBpmnViewer from '../detail/ProcessInstanceBpmnViewer.vue'
 
 const { proxy } = getCurrentInstance()
@@ -106,7 +105,6 @@ const handleSelect = async (row) => {
     bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(row.id)
 
     // 设置表单
-    // setConfAndFields2(detailForm, row.formConf, row.formFields)
     nextTick(() => {
       formJson.value = JSON.parse(row.formConf)
     })

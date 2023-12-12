@@ -109,7 +109,6 @@
 </template>
 <script lang="ts" setup>
 import { useUserStore } from '@/store/modules/user'
-import { setConfAndFields2 } from '@/utils/formCreate'
 import * as DefinitionApi from '@/api/bpm/definition'
 import * as ProcessInstanceApi from '@/api/bpm/processInstance'
 import * as TaskApi from '@/api/bpm/task'
@@ -238,14 +237,7 @@ const getProcessInstance = async () => {
     const processDefinition = data.processDefinition
     bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(processDefinition.id as number)
 
-    if (processDefinition.formType === 10) {
-      setConfAndFields2(
-        detailForm,
-        processDefinition.formConf,
-        processDefinition.formFields,
-        data.formVariables
-      )
-    } else {
+    if (processDefinition.formType !== 10) {
       BusinessFormComponent.value = registerComponent(data.processDefinition.formCustomViewPath)
     }
     // 加载流程图
