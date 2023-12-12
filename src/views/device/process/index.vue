@@ -9,13 +9,13 @@
       <ContentWrap>
         <el-tabs v-model="activeName">
           <el-tab-pane :label="`待确认 (${countMap[0]})`" name="tobeConfirm">
-            <ToBeConfirm :processType="processType" />
+            <ToBeConfirm :processType="processType" @getProcessCount="getProcessCount" />
           </el-tab-pane>
           <el-tab-pane :label="`处理中 (${countMap[1]})`" name="processing">
-            <Processing :processType="processType" />
+            <Processing :processType="processType" @getProcessCount="getProcessCount" />
           </el-tab-pane>
           <el-tab-pane :label="`已完成 (${countMap[10]})`" name="completed">
-            <Completed :processType="processType" />
+            <Completed :processType="processType" @getProcessCount="getProcessCount" />
           </el-tab-pane>
         </el-tabs>
       </ContentWrap>
@@ -27,6 +27,7 @@ import ToBeConfirm from './ToBeConfirm.vue'
 import Processing from './Processing.vue'
 import Completed from './Completed.vue'
 import * as DeviceApi from '@/api/model/device'
+import { throttle } from 'lodash-es'
 
 defineOptions({ name: 'DeviceProcess' })
 const activeName = ref('tobeConfirm')
@@ -53,11 +54,19 @@ const handleSelected = async (row) => {
     bpmProcessTreeId: row.id,
     processTypeKey
   }
-  const data = await DeviceApi.getProcessCount({ processTreeId: row.id, processTypeKey })
-  data?.forEach((item) => {
-    countMap.value[item.id] = item.count
-  })
 }
+
+const getProcessCount = throttle(
+  ({ bpmProcessTreeId, processTypeKey }) => {
+    DeviceApi.getProcessCount({ processTreeId: bpmProcessTreeId, processTypeKey }).then((data) => {
+      data?.forEach((item) => {
+        countMap.value[item.id] = item.count
+      })
+    })
+  },
+  100,
+  { trailing: false }
+)
 </script>
 <style lang="scss" scoped>
 .process-container {

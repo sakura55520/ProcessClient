@@ -177,7 +177,7 @@
       <el-form-item>
         <CustomUploadFile
           v-model:modelValue="formData.repairDocuments"
-          :file-type="['jpeg', 'png', 'mp4']"
+          :file-type="['doc', 'docx', 'pdf']"
           :limit="10"
           :file-size="20"
         />

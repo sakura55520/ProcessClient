@@ -1,4 +1,7 @@
 <template>
+  <div style="text-align: right">
+    <el-button @click="goBack">返回</el-button>
+  </div>
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="任务名" align="center" prop="taskDefinitionName" />
@@ -44,6 +47,7 @@ import TaskAssignRuleForm from './TaskAssignRuleForm.vue'
 
 defineOptions({ name: 'BpmTaskAssignRule' })
 
+const router = useRouter() // 路由
 const { query } = useRoute() // 查询参数
 
 const loading = ref(true) // 列表的加载中
@@ -117,6 +121,10 @@ const getAssignRuleOptionName = (type, option) => {
 const formRef = ref()
 const openForm = (row: TaskAssignRuleApi.TaskAssignVO) => {
   formRef.value.open(queryParams.modelId, row)
+}
+
+const goBack = () => {
+  router.push({ path: '/model/process' })
 }
 
 /** 初始化 */

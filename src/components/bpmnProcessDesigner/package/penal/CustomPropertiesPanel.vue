@@ -189,7 +189,10 @@ const initFormOnChanged = (element) => {
     activatedElement.source &&
     activatedElement.source.type.indexOf('StartEvent') === -1
   )
-  formVisible.value = elementType.value === 'UserTask' || elementType.value === 'StartEvent'
+  formVisible.value =
+    elementType.value === 'UserTask' ||
+    elementType.value === 'StartEvent' ||
+    elementType.value === 'EndEvent'
 }
 
 onBeforeUnmount(() => {
