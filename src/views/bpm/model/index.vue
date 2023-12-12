@@ -203,14 +203,14 @@
               >
                 发布流程
               </el-button>
-              <el-button
+              <!-- <el-button
                 link
                 type="primary"
                 v-hasPermi="['bpm:process-definition:query']"
                 @click="handleDefinitionList(scope.row)"
               >
                 流程定义
-              </el-button>
+              </el-button> -->
               <el-button
                 link
                 type="danger"
@@ -289,7 +289,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 
-const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
+const formJson = ref({ widgetList: [], formConfig: { jsonVersion: 3 } })
 const formData = ref({})
 const optionData = ref({})
 
@@ -430,7 +430,9 @@ const handleFormDetail = async (row) => {
     // 设置表单
     const data = await FormApi.getForm(row.formId)
     formDetailVisible.value = true
-    proxy.$refs.render.setFormJson(JSON.parse(res.conf) || {"widgetList":[],"formConfig":{"jsonVersion": 3}})
+    proxy.$refs.render.setFormJson(
+      JSON.parse(res.conf) || { widgetList: [], formConfig: { jsonVersion: 3 } }
+    )
     // 弹窗打开
   } else {
     await push({
