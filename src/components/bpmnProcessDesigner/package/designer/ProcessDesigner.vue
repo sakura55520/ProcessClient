@@ -160,13 +160,16 @@
             <XButton preIcon="ep:refresh" @click="processRestart()" />
           </el-tooltip>
         </ElButtonGroup>
-        <XButton
-          preIcon="ep:plus"
-          title="保存模型"
-          @click="processSave"
-          :type="props.headerButtonType"
-          :disabled="simulationStatus"
-        />
+        <div class="btn">
+          <el-button @click="goBack">返回</el-button>
+          <XButton
+            preIcon="ep:plus"
+            title="保存模型"
+            @click="processSave"
+            :type="props.headerButtonType"
+            :disabled="simulationStatus"
+          />
+        </div>
       </template>
       <!-- 用于打开本地文件-->
       <input
@@ -317,6 +320,8 @@ const props = defineProps({
       ['default', 'primary', 'success', 'warning', 'danger', 'info'].indexOf(value) !== -1
   }
 })
+
+const router = useRouter() // 路由
 
 provide('configGlobal', props)
 let bpmnModeler: any = null
@@ -687,6 +692,9 @@ const processSave = async () => {
 //   const result = hljs.highlight(previewType, previewResult.value || '', true)
 //   return result.value || '&nbsp;'
 // }
+const goBack = () => {
+  router.push({ path: '/model/process' })
+}
 onBeforeMount(() => {
   console.log(props, 'propspropspropsprops')
 })
@@ -702,3 +710,9 @@ onBeforeUnmount(() => {
   bpmnModeler = null
 })
 </script>
+<style lang="scss" scoped>
+.btn {
+  margin-bottom: 8px;
+  text-align: right;
+}
+</style>
