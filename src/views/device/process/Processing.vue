@@ -108,6 +108,8 @@ const props = defineProps({
   processType: Object
 })
 
+const emits = defineEmits(['getProcessCount'])
+
 const router = useRouter() // 路由
 const message = useMessage() // 消息弹窗
 
@@ -129,6 +131,7 @@ const getList = async () => {
   if (!queryParams.processTypeKey) return
   loading.value = true
   try {
+    emits('getProcessCount', queryParams)
     const data = await DeviceApi.getProcessPage(queryParams)
     list.value = data.list
     total.value = data.total
