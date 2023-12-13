@@ -1,5 +1,4 @@
 <template>
-
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form
@@ -55,6 +54,7 @@
         </el-select>
       </el-form-item>
       <el-form-item>
+        <el-button @click="goBack">返回</el-button>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
@@ -127,6 +127,7 @@ import * as JobLogApi from '@/api/infra/jobLog'
 
 defineOptions({ name: 'InfraJobLog' })
 
+const router = useRouter() // 路由
 const message = useMessage() // 消息弹窗
 const { query } = useRoute() // 查询参数
 
@@ -188,6 +189,10 @@ const handleExport = async () => {
   } finally {
     exportLoading.value = false
   }
+}
+
+const goBack = () => {
+  router.push({ path: '/system/job' })
 }
 
 /** 初始化 **/
