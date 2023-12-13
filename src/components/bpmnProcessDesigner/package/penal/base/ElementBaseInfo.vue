@@ -88,7 +88,6 @@ const handleKeyUpdate = (value) => {
   }, 100)
 }
 const handleNameUpdate = (value) => {
-  console.log(elementBaseInfo, 'elementBaseInfo')
   if (!value) {
     return
   }
@@ -135,15 +134,16 @@ const updateBaseInfo = (key) => {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), attrObj)
   }
 }
-onMounted(() => {
-  // 针对上传的 bpmn 流程图时，需要延迟 1 秒的时间，保证 key 和 name 的更新
-  setTimeout(() => {
-    console.log(props.model, 'props.model')
-    handleKeyUpdate(props.model.key)
-    handleNameUpdate(props.model.name)
-    console.log(props, 'propsssssssssssssssssssss')
-  }, 1000)
-})
+
+watch(
+  () => props.model,
+  (val) => {
+    if (!val) return
+    handleKeyUpdate(val.key)
+    handleNameUpdate(val.name)
+  },
+  { immediate: true }
+)
 
 watch(
   () => props.businessObject,

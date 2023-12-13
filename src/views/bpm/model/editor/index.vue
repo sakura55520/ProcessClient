@@ -16,6 +16,7 @@
           @save="save"
         />
       </ContentWrap>
+      <div class="mask" v-if="maskVisible"></div>
     </div>
     <div class="right">
       <ContentWrap class="h-1/1">
@@ -42,6 +43,8 @@ import CustomPaletteProvider from '@/components/bpmnProcessDesigner/package/desi
 import CustomRendererProvider from '@/components/bpmnProcessDesigner/package/designer/plugins/renderer'
 import * as ModelApi from '@/api/bpm/model'
 import * as FormApi from '@/api/bpm/form'
+import { getFormPermissionList, updateOptionsAuthority } from '@/utils/form'
+import { cloneDeep } from 'lodash-es'
 
 defineOptions({ name: 'BpmModelEditor' })
 
@@ -68,6 +71,8 @@ const formPermissionMap = ref<any>({})
 provide('formConf', formConf)
 provide('formWidgetList', formWidgetList)
 provide('formPermissionMap', formPermissionMap)
+
+const maskVisible = ref(false)
 
 /** 初始化 modeler */
 const initModeler = (item) => {
@@ -109,13 +114,18 @@ onMounted(async () => {
     return
   }
   // 查询模型
-  const data = await ModelApi.getModel(modelId)
-  xmlString.value = data.bpmnXml
-  model.value = {
-    ...data,
-    bpmnXml: undefined // 清空 bpmnXml 属性
+  maskVisible.value = true
+  let data: any = {}
+  try {
+    data = await ModelApi.getModel(modelId)
+    xmlString.value = data.bpmnXml
+    model.value = {
+      ...data,
+      bpmnXml: undefined // 清空 bpmnXml 属性
+    }
+  } finally {
+    maskVisible.value = false
   }
-  data.formPermission && (formPermissionMap.value = JSON.parse(data.formPermission))
 
   const formId = query.formId as unknown as number
   if (!formId) {
@@ -126,6 +136,22 @@ onMounted(async () => {
   const formConfJSON = JSON.parse(resForm.conf)
   formConf.value = formConfJSON
   formWidgetList.value = formConfJSON.widgetList
+
+  if (data.formPermission) {
+    const permissionMap = JSON.parse(data.formPermission)
+    Object.keys(permissionMap).forEach((key) => {
+      const formPermissionList = []
+      getFormPermissionList(permissionMap[key]?.widgetList, formPermissionList)
+
+      const widgetList = cloneDeep(formWidgetList.value)
+      updateOptionsAuthority(widgetList, formPermissionList)
+
+      formPermissionMap.value[key] = {
+        ...formConf.value,
+        widgetList
+      }
+    })
+  }
 })
 </script>
 <style lang="scss">
@@ -135,6 +161,15 @@ onMounted(async () => {
   gap: 20px;
   .left {
     width: calc(100% - 420px);
+    position: relative;
+    .mask {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0px;
+      left: 0px;
+      z-index: 999;
+    }
   }
   .right {
     width: 400px;

@@ -22,7 +22,7 @@ import { setupElementPlus } from '@/plugins/elementPlus'
 // 引入动态表单插件
 import MForm3 from '@/../lib/MForm/designer.umd.js'
 import '../lib/MForm/designer.style.css'
-import ElementPlus from 'element-plus'
+import ElementPlus, { dayjs } from 'element-plus'
 import 'element-plus/dist/index.css'
 import {registerIcon} from '@/utils/el-icons'
 import SvgIcon from '@/components/svgIcon/index.vue'  //svg组件
@@ -68,7 +68,9 @@ import Logger from '@/utils/Logger'
 import VueDOMPurifyHTML from 'vue-dompurify-html' // 解决v-html 的安全隐患
 
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import duration from 'dayjs/plugin/duration'
 
+dayjs.extend(duration)
 
 // 创建实例
 const setupAll = async () => {
