@@ -2,7 +2,7 @@
   <div class="tab-container">
     <div class="left">
       <ContentWrap class="h-1/1">
-        <warehouse-tree @handleSelected="handleSelected" />
+        <warehouse-tree ref="tree" @handleSelected="handleSelected" />
       </ContentWrap>
     </div>
     <div class="right">
@@ -248,13 +248,14 @@ import * as FactoryApi from '@/api/model/factory'
 
 defineOptions({ name: 'SparePartAccount' })
 
+const tree = ref()
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref([]) // 列表的数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  warehouseIds: undefined,
+  warehouseIds: [],
   repairName: undefined,
   repairNumber: undefined
 })
@@ -309,7 +310,8 @@ const resetQuery = () => {
 
 /** 处理部门被点击 */
 const handleSelected = async (row) => {
-  queryParams.warehouseIds = row.id
+  const ids = tree.value.getIdsById(row.id)
+  queryParams.warehouseIds = ids
   await getList()
 }
 
