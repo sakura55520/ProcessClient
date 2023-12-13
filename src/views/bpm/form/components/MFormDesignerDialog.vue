@@ -156,12 +156,12 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
   .dialog :deep(.el-dialog__body) {
-    padding: 0px;
+    padding: 5px;
   }
   .dialog :deep(.el-header) {
     padding: 0px;
   }
   .dialog :deep(.el-dialog__header) {
-    // display: none;
+    display: none;
   }
 </style>
