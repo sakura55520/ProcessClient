@@ -93,7 +93,9 @@
       <el-table-column label="操作人" align="center" prop="userNickname" />
       <el-table-column label="操作结果" align="center" prop="status">
         <template #default="scope">
-          <span>{{ scope.row.resultCode === 0 ? '成功' : '失败' }}</span>
+          <span>{{
+            scope.row.resultCode === 0 || scope.row.resultCode === 200 ? '成功' : '失败'
+          }}</span>
         </template>
       </el-table-column>
       <el-table-column
