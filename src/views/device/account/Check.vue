@@ -47,14 +47,18 @@
       <el-table-column
         label="点检时长(min)"
         align="center"
-        prop="warehouse"
+        prop="flowData.pmsWorkTotalTime"
         :show-overflow-tooltip="true"
         width="120"
-      />
+      >
+        <template #default="scope">
+          {{ getDurationTime(scope.row.flowData) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="点检人员"
         align="center"
-        prop="inboundType"
+        prop="flowData.pmsJiedanUser"
         :show-overflow-tooltip="true"
         width="100"
       />
@@ -84,6 +88,7 @@
 import { DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as DeviceApi from '@/api/model/device'
+import dayjs from 'dayjs'
 
 defineOptions({ name: 'Check' })
 const props = defineProps({
@@ -118,6 +123,18 @@ const setCurrentRow = (row?) => {
 }
 
 defineExpose({ getList, setCurrentRow })
+
+const getDurationTime = ({ pmsWorkStartTime, pmsWorkEndTime }) => {
+  if (pmsWorkStartTime && pmsWorkEndTime) {
+    const startTime = dayjs(pmsWorkStartTime)
+    const endTime = dayjs(pmsWorkEndTime)
+
+    const duration = dayjs.duration(endTime.diff(startTime)).asMinutes().toFixed(1)
+
+    return duration
+  }
+  return ''
+}
 
 /** 初始化 */
 onMounted(() => {
