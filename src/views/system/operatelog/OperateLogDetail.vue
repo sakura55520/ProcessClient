@@ -45,7 +45,7 @@
       </el-descriptions-item>
       <el-descriptions-item label="执行时长">{{ detailData.duration }} ms</el-descriptions-item>
       <el-descriptions-item label="操作结果">
-        <div v-if="detailData.resultCode === 0">正常</div>
+        <div v-if="detailData.resultCode === 0 || detailData.resultCode === 200">正常</div>
         <div v-else>失败({{ detailData.resultCode }})</div>
       </el-descriptions-item>
       <el-descriptions-item v-if="detailData.resultCode === 0" label="操作结果">
