@@ -16,6 +16,7 @@
           @save="save"
         />
       </ContentWrap>
+      <div class="mask" v-if="maskVisible"></div>
     </div>
     <div class="right">
       <ContentWrap class="h-1/1">
@@ -71,6 +72,8 @@ provide('formConf', formConf)
 provide('formWidgetList', formWidgetList)
 provide('formPermissionMap', formPermissionMap)
 
+const maskVisible = ref(false)
+
 /** 初始化 modeler */
 const initModeler = (item) => {
   setTimeout(() => {
@@ -111,11 +114,17 @@ onMounted(async () => {
     return
   }
   // 查询模型
-  const data = await ModelApi.getModel(modelId)
-  xmlString.value = data.bpmnXml
-  model.value = {
-    ...data,
-    bpmnXml: undefined // 清空 bpmnXml 属性
+  maskVisible.value = true
+  let data: any = {}
+  try {
+    data = await ModelApi.getModel(modelId)
+    xmlString.value = data.bpmnXml
+    model.value = {
+      ...data,
+      bpmnXml: undefined // 清空 bpmnXml 属性
+    }
+  } finally {
+    maskVisible.value = false
   }
 
   const formId = query.formId as unknown as number
@@ -152,6 +161,15 @@ onMounted(async () => {
   gap: 20px;
   .left {
     width: calc(100% - 420px);
+    position: relative;
+    .mask {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0px;
+      left: 0px;
+      z-index: 999;
+    }
   }
   .right {
     width: 400px;
