@@ -42,6 +42,8 @@ import CustomPaletteProvider from '@/components/bpmnProcessDesigner/package/desi
 import CustomRendererProvider from '@/components/bpmnProcessDesigner/package/designer/plugins/renderer'
 import * as ModelApi from '@/api/bpm/model'
 import * as FormApi from '@/api/bpm/form'
+import { getFormPermissionList, updateOptionsAuthority } from '@/utils/form'
+import { cloneDeep } from 'lodash-es'
 
 defineOptions({ name: 'BpmModelEditor' })
 
@@ -115,7 +117,6 @@ onMounted(async () => {
     ...data,
     bpmnXml: undefined // 清空 bpmnXml 属性
   }
-  data.formPermission && (formPermissionMap.value = JSON.parse(data.formPermission))
 
   const formId = query.formId as unknown as number
   if (!formId) {
@@ -126,6 +127,22 @@ onMounted(async () => {
   const formConfJSON = JSON.parse(resForm.conf)
   formConf.value = formConfJSON
   formWidgetList.value = formConfJSON.widgetList
+
+  if (data.formPermission) {
+    const permissionMap = JSON.parse(data.formPermission)
+    Object.keys(permissionMap).forEach((key) => {
+      const formPermissionList = []
+      getFormPermissionList(permissionMap[key]?.widgetList, formPermissionList)
+
+      const widgetList = cloneDeep(formWidgetList.value)
+      updateOptionsAuthority(widgetList, formPermissionList)
+
+      formPermissionMap.value[key] = {
+        ...formConf.value,
+        widgetList
+      }
+    })
+  }
 })
 </script>
 <style lang="scss">
