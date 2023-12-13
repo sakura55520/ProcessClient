@@ -118,8 +118,6 @@ const unwatchBpmn = watch(
       console.log('缺少props.bpmnModeler')
       return
     }
-
-    console.log('props.bpmnModeler 有值了！！！')
     const w = window as any
     w.bpmnInstances = {
       modeler: props.bpmnModeler,
@@ -133,7 +131,6 @@ const unwatchBpmn = watch(
       selection: props.bpmnModeler.get('selection')
     }
 
-    console.log(bpmnInstances(), 'window.bpmnInstances')
     getActiveElement()
     unwatchBpmn()
   },
@@ -146,7 +143,6 @@ const getActiveElement = () => {
   // 初始第一个选中元素 bpmn:Process
   initFormOnChanged(null)
   props.bpmnModeler.on('import.done', (e) => {
-    console.log(e, 'eeeee')
     initFormOnChanged(null)
   })
   // 监听选择事件，修改当前激活的元素以及表单
@@ -162,8 +158,6 @@ const getActiveElement = () => {
 }
 // 初始化数据
 const initFormOnChanged = (element) => {
-  console.log(element)
-
   let activatedElement = element
   if (!activatedElement) {
     activatedElement =
@@ -198,8 +192,6 @@ const initFormOnChanged = (element) => {
 onBeforeUnmount(() => {
   const w = window as any
   w.bpmnInstances = null
-  console.log(props, 'props1')
-  console.log(props.bpmnModeler, 'props.bpmnModeler1')
 })
 
 watch(
