@@ -126,9 +126,27 @@ const setCheckedList = (ids: number[]) => {
   tree.value.setCheckedKeys(ids)
 }
 
+const getIds = (treeData, ids) => {
+  treeData.forEach((item) => {
+    if (item.id) ids.push(item.id)
+    if (!isEmpty(item.children)) {
+      getIds(item.children, ids)
+    }
+  })
+}
+
+const getIdsById = (id: number) => {
+  const currentTreeData = [tree.value?.getNode(id).data]
+
+  const ids = []
+  getIds(currentTreeData, ids)
+  return ids
+}
+
 defineExpose({
   getCheckedList,
-  setCheckedList
+  setCheckedList,
+  getIdsById
 })
 
 /** 添加/修改操作 */
