@@ -1,7 +1,7 @@
 <template>
   <Dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="80%" :before-close="handleClose">
     <div style="minHeight:500px">
-      <m-form-render :form-json="formJson" :form-data="formData" :option-data="optionData" :global-dsv="{}" ref="render"/>
+      <m-form-render v-loading="isLoading" :element-loading-text="loadingText" :form-json="formJson" :form-data="formData" :option-data="optionData" :global-dsv="{}" ref="render"/>
     </div>
     <template #footer>
       <span class="dialog-footer">
@@ -44,6 +44,12 @@ const props = defineProps({
   },
 })
 
+const isLoading = ref(false)
+const loadingText = ref('')
+const setLoading = (state,text)=>{//设置加载动画
+  isLoading.value = state
+  loadingText.value = text || 'Loading...'
+}
 const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
 const formData = ref({})
 const optionData = ref({})
@@ -55,9 +61,11 @@ function handleClose () {
 }
 
 onMounted(async () => {
+  setLoading(true,'表单数据正在请求...')
   const id = props.formId
   const res = await FormApi.getForm(id)
- render.value?.setFormJson(JSON.parse(res.conf) ||  {"widgetList":[],"formConfig":{"jsonVersion": 3}})
+  render.value?.setFormJson(JSON.parse(res.conf) ||  {"widgetList":[],"formConfig":{"jsonVersion": 3}})
+  setLoading(false)
 })
 </script>
 

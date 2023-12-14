@@ -35,6 +35,7 @@
       </div>
       <el-col style="margin-top: 20px">
         <m-form-render
+          v-loading="isLoading" :element-loading-text="loadingText"
           :form-json="formJson"
           :form-data="formData"
           :option-data="optionData"
@@ -66,6 +67,13 @@ const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
 const formData = ref({})
 const optionData = ref({})
 const render = ref(null)
+
+const isLoading = ref(false)
+const loadingText = ref('')
+const setLoading = (state,text)=>{//设置加载动画
+  isLoading.value = state
+  loadingText.value = text || 'Loading...'
+}
 
 // ========== 列表相关 ==========
 const loading = ref(true) // 列表的加载中
@@ -101,12 +109,14 @@ const handleSelect = async (row) => {
 
   // 情况一：流程表单
   if (row.formType == 10) {
+    setLoading(true,'表单数据正在请求...')
     // 加载流程图
     bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(row.id)
 
     // 设置表单
     nextTick(() => {
-      formJson.value = JSON.parse(row.formConf)
+      proxy.$refs.render.setFormJson(JSON.parse(row.formConf))
+      setLoading(false)
     })
 
     // 情况二：业务表单
