@@ -212,7 +212,8 @@ const getTaskList = async (id) => {
 }
 
 const handleSelected = (row) => {
-  if (row?.processInstanceId) getTaskList(row.processInstanceId)
+  if (!row) return
+  getTaskList(row.processInstanceId)
 }
 
 const handleDownload = (uploadFile) => {
