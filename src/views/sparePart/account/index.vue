@@ -182,7 +182,16 @@
             :show-overflow-tooltip="true"
             width="150"
           />
-          <el-table-column label="类型" align="center" prop="type" :show-overflow-tooltip="true" />
+          <el-table-column label="类型" align="center" prop="type" :show-overflow-tooltip="true">
+            <template #default="scope">
+              <dict-tag
+                v-if="scope.row.type"
+                :type="DICT_TYPE.INBOUND_TYPE"
+                :value="scope.row.type"
+              />
+              <dict-tag v-else :type="DICT_TYPE.OUTBOUND_TYPE" :value="scope.row.repairOrderType" />
+            </template>
+          </el-table-column>
           <el-table-column
             label="数量"
             align="center"
@@ -337,6 +346,7 @@ const getIOList = async () => {
 }
 
 const handleCurrentChange = async (row) => {
+  if (!row) return
   IOQueryParams.warehouseId = row.warehouseId
   IOQueryParams.repairId = row.repairId
   await getIOList()
