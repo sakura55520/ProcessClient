@@ -184,12 +184,7 @@
           />
           <el-table-column label="类型" align="center" prop="type" :show-overflow-tooltip="true">
             <template #default="scope">
-              <dict-tag
-                v-if="scope.row.type"
-                :type="DICT_TYPE.INBOUND_TYPE"
-                :value="scope.row.type"
-              />
-              <dict-tag v-else :type="DICT_TYPE.OUTBOUND_TYPE" :value="scope.row.repairOrderType" />
+              <el-tag>{{ getType(scope.row) }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column
@@ -350,6 +345,12 @@ const handleCurrentChange = async (row) => {
   IOQueryParams.warehouseId = row.warehouseId
   IOQueryParams.repairId = row.repairId
   await getIOList()
+}
+
+const getType = (row) => {
+  const dict = row.quantity >= 0 ? DICT_TYPE.INBOUND_TYPE : DICT_TYPE.OUTBOUND_TYPE
+  const type = row.repairOrderType || row.type
+  return getDictLabel(dict, type) || type
 }
 
 /** 初始化 */
