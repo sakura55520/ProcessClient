@@ -74,7 +74,7 @@ const props = defineProps({
 })
 
 const dsv = ref({
-  Authorization: "Bearer " + (localStorage.getItem('ACCESS_TOKEN') ? JSON.parse(localStorage.getItem('ACCESS_TOKEN'))?.v.replace('\"','').replace('"','') : ''),
+  
 })
 const saveDialogVisible = ref(false)
 const formData = ref({})
