@@ -190,7 +190,7 @@ const open = async (row?) => {
 
   console.log(formData.value)
 
-  const data = await SparePartApi.getSparePartPage({ page: 1, pageSize: 10000 })
+  const data = await SparePartApi.getSparePartPage({ pageNo: 1, pageSize: 10000 })
   repairList.value = data.list
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗

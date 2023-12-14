@@ -99,7 +99,7 @@
     </el-table>
     <Pagination
       :total="total"
-      v-model:page="queryParams.page"
+      v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
     />
@@ -122,7 +122,7 @@ const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref([]) // 列表的数
 const queryParams = reactive({
-  page: 1,
+  pageNo: 1,
   pageSize: 10,
   repairName: undefined,
   repairNumber: undefined
@@ -143,7 +143,7 @@ const getList = async () => {
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
-  queryParams.page = 1
+  queryParams.pageNo = 1
   getList()
 }
 

@@ -261,7 +261,7 @@ const open = async (type: string, row) => {
     }
   }
 
-  const data = await SparePartApi.getSparePartPage({ page: 1, pageSize: 10000 })
+  const data = await SparePartApi.getSparePartPage({ pageNo: 1, pageSize: 10000 })
   repairList.value = data.list.map((item) => ({ replaceId: item.id, repairName: item.repairName }))
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
