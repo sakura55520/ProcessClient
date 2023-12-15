@@ -1,7 +1,7 @@
 <template>
   <Dialog v-if="dialogVisible" v-model="dialogVisible" :title="dialogTitle" width="80%">
     <div style="minHeight:500px;">
-      <m-form-render :form-json="formJson" :form-data="formData" :option-data="optionData" :global-dsv="{orderId:orderId}" ref="render"/>
+      <m-form-render v-loading="isLoading" :element-loading-text="loadingText" :form-json="formJson" :form-data="formData" :option-data="optionData" :global-dsv="{orderId:orderId}" ref="render"/>
     </div>
     <template #footer>
       <!-- <el-button type="primary" @click="submitForm">确 定</el-button> -->
@@ -14,6 +14,13 @@ import { ElMessage } from 'element-plus'
 import { defineExpose, watch, getCurrentInstance, nextTick, onBeforeUnmount   } from 'vue';
 
 defineOptions({ name: 'SystemUserForm' })
+
+const isLoading = ref(false)
+const loadingText = ref('')
+const setLoading = (state,text)=>{//设置加载动画
+  isLoading.value = state
+  loadingText.value = text || 'Loading...'
+}
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -32,6 +39,7 @@ defineExpose({ dialogVisible,orderId });
 watch(dialogVisible, async (newVal) => {
   if(!newVal) return
   if(!orderId.value) return  ElMessage.error('工单号不存在！')
+  setLoading(true,'表单数据正在请求...')
   $req.get({
     url: '/bpm/process-instance/get',
     params: {
@@ -45,6 +53,7 @@ watch(dialogVisible, async (newVal) => {
     DSV.value = {
       orderId: orderId.value
     }
+    setLoading(false,'')
   })
 })
 

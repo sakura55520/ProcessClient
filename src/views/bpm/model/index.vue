@@ -240,7 +240,7 @@
   <!-- 弹窗：表单详情 -->
   <Dialog title="表单详情" v-model="formDetailVisible" width="800">
     <m-form-render
-      v-if="formJson"
+      v-loading="isLoading" :element-loading-text="loadingText"
       :form-json="formJson"
       :form-data="formData"
       :option-data="optionData"
@@ -274,6 +274,13 @@ import ProcessTree from '@/components/ProcessTree/ProcessTree.vue'
 defineOptions({ name: 'BpmModel' })
 const { proxy } = getCurrentInstance()
 
+const isLoading = ref(false)
+const loadingText = ref('')
+const setLoading = (state,text)=>{//设置加载动画
+  isLoading.value = state
+  loadingText.value = text || 'Loading...'
+}
+
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由
@@ -290,7 +297,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 
-const formJson = ref(null)
+const formJson = {"widgetList":[],"formConfig":{"jsonVersion": 3}}
 const formData = ref({})
 const optionData = ref({})
 
@@ -429,10 +436,11 @@ const formDetailPreview = ref({
 const handleFormDetail = async (row) => {
   if (row.formType == 10) {
     // 设置表单
-    const data = await FormApi.getForm(row.formId)
+    setLoading(true,'表单数据正在请求...')
     formDetailVisible.value = true
-    formJson.value = JSON.parse(data.conf)
-    // proxy.$refs.render.setFormJson(JSON.parse(data.conf) || {"widgetList":[],"formConfig":{}})
+    const data = await FormApi.getForm(row.formId)
+    proxy.$refs.render.setFormJson(JSON.parse(data.conf))
+    setLoading(false,'')
     // 弹窗打开
   } else {
     await push({

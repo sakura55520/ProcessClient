@@ -71,6 +71,7 @@
       <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="0" :span="24">
         <!-- style="pointer-events:none;" -->
         <m-form-render
+          v-loading="isLoading" :element-loading-text="loadingText"
           ref="render"
           style=""
           :form-json="JSON.parse(processInstance.processDefinition.formConf)"
@@ -140,6 +141,14 @@ const auditForms = ref<any[]>([]) // 审批任务的表单
 const auditRule = reactive({
   reason: [{ required: true, message: '审批建议不能为空', trigger: 'blur' }]
 })
+
+const isLoading = ref(false)
+const loadingText = ref('')
+const setLoading = (state,text)=>{//设置加载动画
+  isLoading.value = state
+  loadingText.value = text || 'Loading...'
+}
+
 // ========== 申请信息 ==========
 const detailForm = ref({
   // 流程表单详情
@@ -221,6 +230,7 @@ const getProcessInstance = async () => {
     }
 
     processInstance.value = data
+    setLoading(true,'表单数据正在请求...')
     $req
       .get({
         url: '/bpm/process-instance/get',
@@ -231,6 +241,7 @@ const getProcessInstance = async () => {
       .then((res: any) => {
         proxy.$refs.render?.setFormJson(res.formConf || {"widgetList":[],"formConfig":{"jsonVersion": 3}})
         proxy.$refs.render?.setFormData(res.formVariables)
+        setLoading(false,'')
       })
 
     // 设置表单信息
