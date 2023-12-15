@@ -139,8 +139,10 @@ watch(
   () => props.model,
   (val) => {
     if (!val) return
-    handleKeyUpdate(val.key)
-    handleNameUpdate(val.name)
+    setTimeout(() => {
+      handleKeyUpdate(val.key)
+      handleNameUpdate(val.name)
+    }, 1000)
   },
   { immediate: true }
 )

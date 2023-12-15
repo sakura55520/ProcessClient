@@ -124,7 +124,9 @@ onMounted(async () => {
       bpmnXml: undefined // 清空 bpmnXml 属性
     }
   } finally {
-    maskVisible.value = false
+    setTimeout(() => {
+      maskVisible.value = false
+    }, 1000)
   }
 
   const formId = query.formId as unknown as number
