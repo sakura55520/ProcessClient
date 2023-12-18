@@ -211,5 +211,8 @@ export enum DICT_TYPE {
   MODULE_TYPE_NAME = 'module_type_name',
 
   // 过程状态
-  PROCESS_WRAPPER_STATUS = 'process_wrapper_status'
+  PROCESS_WRAPPER_STATUS = 'process_wrapper_status',
+
+  // 工单状态
+  FLOW_STATUS = 'flow_status'
 }

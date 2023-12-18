@@ -62,9 +62,9 @@
           </el-button>
         </template>
       </el-table-column>
-      <el-table-column label="任务状态" prop="wrapResult">
+      <el-table-column label="任务状态" prop="result">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PROCESS_WRAPPER_STATUS" :value="scope.row.wrapResult" />
+          <dict-tag :type="DICT_TYPE.FLOW_STATUS" :value="scope.row.result" />
         </template>
       </el-table-column>
       <el-table-column
