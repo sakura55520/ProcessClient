@@ -43,7 +43,7 @@
         width="200px"
         :show-overflow-tooltip="true"
       />
-      <el-table-column label="工单名称" align="center" prop="reason" width="170px" />
+      <el-table-column label="工单名称" align="center" prop="reason" min-width="170px" />
       <el-table-column
         label="设备"
         align="center"
@@ -55,14 +55,14 @@
           <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
         </template>
       </el-table-column>
-      <el-table-column label="当前审批任务" align="center" prop="tasks" width="150px">
+      <el-table-column label="当前审批任务" align="center" prop="tasks" min-width="150px">
         <template #default="scope">
           <el-button type="primary" v-for="task in scope.row.tasks" :key="task.id" link>
             <span>{{ task.name }}</span>
           </el-button>
         </template>
       </el-table-column>
-      <el-table-column label="任务状态" prop="result">
+      <el-table-column label="任务状态" prop="result" min-width="100px">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.FLOW_STATUS" :value="scope.row.result" />
         </template>
