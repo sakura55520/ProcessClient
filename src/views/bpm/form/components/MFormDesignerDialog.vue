@@ -160,7 +160,7 @@ onMounted(async () => {
     padding: 0px;
   }
   .dialog :deep(.el-dialog__header) {
-    display: none;
+    // display: none;
   }
 
   .dialog{
