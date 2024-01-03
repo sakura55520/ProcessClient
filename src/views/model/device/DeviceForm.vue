@@ -216,7 +216,7 @@
                 v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_DEPARTMENT)"
                 :key="dict.value"
                 :label="dict.label"
-                :value="dict.value"
+                :value="dict.value + ''"
               />
             </el-select>
           </el-form-item>
@@ -431,7 +431,8 @@ const open = async (type: string, row?) => {
       formData.value = {
         ...row,
         manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss'),
-        inspectionStatus: row.inspectionStatus + ''
+        inspectionStatus: row.inspectionStatus + '',
+        department: row.dept?.name
       }
     } finally {
       formLoading.value = false
