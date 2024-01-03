@@ -32,7 +32,12 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="类别" prop="category">
-            <el-select class="select" v-model="formData.category" placeholder="请选择类别">
+            <el-select
+              class="select"
+              v-model="formData.category"
+              placeholder="请选择类别"
+              filterable
+            >
               <el-option
                 v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_CATEGORY)"
                 :key="dict.value"
@@ -51,7 +56,12 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="规格型号" prop="eqpModel">
-            <el-select class="select" v-model="formData.eqpModel" placeholder="请选择规格型号">
+            <el-select
+              class="select"
+              v-model="formData.eqpModel"
+              placeholder="请选择规格型号"
+              filterable
+            >
               <el-option
                 v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_MODEL)"
                 :key="dict.value"
@@ -94,12 +104,12 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="出厂日期" prop="manufactureDate">
+          <el-form-item label="入厂时间" prop="manufactureDate">
             <el-date-picker
               style="width: 100%"
               v-model="formData.manufactureDate"
               type="datetime"
-              placeholder="请输入出厂日期"
+              placeholder="请输入入厂时间"
               value-format="YYYY-MM-DD HH:mm:ss"
             />
           </el-form-item>
@@ -128,18 +138,6 @@
                 </el-select>
               </el-form-item>
             </div>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="负责人" prop="contactPerson">
-            <el-input v-model="formData.contactPerson" placeholder="请输入负责人" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="联系方式" prop="contactInfo">
-            <el-input v-model="formData.contactInfo" placeholder="请输入联系方式" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -191,6 +189,89 @@
           </div>
           <el-button type="primary" link @click="addModule">+ 组件</el-button>
         </div>
+      </el-form-item>
+      <el-form-item label="负责人" prop="persons">
+        <div class="eqp-module">
+          <div class="module-header"><div>名称</div><div>联系方式</div><div>备注</div></div>
+          <div v-for="(person, index) in formData.persons" :key="index">
+            <div class="module-container">
+              <el-form-item :prop="'persons.' + index + '.name'">
+                <el-input class="module-input" v-model="person.name" placeholder="请输入名称" />
+              </el-form-item>
+              <el-form-item :prop="'persons.' + index + '.tel'">
+                <el-input class="module-input" v-model="person.tel" placeholder="请输入联系方式" />
+              </el-form-item>
+              <el-form-item :prop="'persons.' + index + '.remark'">
+                <el-input class="module-input" v-model="person.remark" placeholder="请输入备注" />
+              </el-form-item>
+              <el-button type="danger" link @click="deletePerson(index)">
+                <Icon icon="ep:delete" />
+              </el-button>
+            </div>
+          </div>
+          <el-button type="primary" link @click="addPerson">+ 负责人</el-button>
+        </div>
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input v-model="formData.remark" placeholder="请输入备注" />
+      </el-form-item>
+      <el-form-item label="出厂编号" prop="factoryNumber">
+        <el-input v-model="formData.remark" placeholder="请输入出厂编号" />
+      </el-form-item>
+      <el-form-item label="工序" prop="process">
+        <el-select class="select" v-model="formData.process" placeholder="请选择工序" filterable>
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_PROCESS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="设备类型" prop="eqpType">
+        <el-select
+          class="select"
+          v-model="formData.eqpType"
+          placeholder="请选择设备类型"
+          filterable
+        >
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_TYPE)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="验收状态" prop="inspectionStatus">
+        <el-select
+          class="select"
+          v-model="formData.inspectionStatus"
+          placeholder="请选择验收状态"
+          filterable
+        >
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_INSPECTIONSTATUS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="设备状态" prop="eqpStatus">
+        <el-select
+          class="select"
+          v-model="formData.eqpStatus"
+          placeholder="请选择设备状态"
+          filterable
+        >
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_EQPSTATUS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <h3
         >设备照片
@@ -255,11 +336,16 @@ const formData = ref<any>({
   manufactureDate: '',
   expiryPeriod: undefined,
   expiryPeriodUnit: '天',
-  contactPerson: '',
-  contactInfo: '',
   eqpModuleVos: [],
   equipmentPhotos: [],
-  documentDatas: []
+  documentDatas: [],
+  persons: [],
+  remark: '',
+  factoryNumber: '',
+  process: '',
+  eqpType: '',
+  inspectionStatus: '',
+  eqpStatus: ''
 })
 const formRules = reactive({
   eqpName: [{ required: true, message: '设备名称不能为空', trigger: 'blur' }],
@@ -268,7 +354,7 @@ const formRules = reactive({
   treeId: [{ required: true, message: '层级不能为空', trigger: 'blur' }],
   eqpModel: [{ required: true, message: '规格型号不能为空', trigger: 'blur' }],
   manufacturer: [{ required: true, message: '生产厂家不能为空', trigger: 'blur' }],
-  manufactureDate: [{ required: true, message: '出厂日期不能为空', trigger: 'blur' }],
+  manufactureDate: [{ required: true, message: '入厂日期不能为空', trigger: 'blur' }],
   expiryPeriod: [{ required: true, message: '使用期限不能为空', trigger: 'blur' }],
   eqpModuleVos: [{ required: true, message: '组件不能为空', trigger: 'blur' }]
   // mobile: [
@@ -293,6 +379,20 @@ const deleteModule = (index) => {
   const eqpModuleVos = [...formData.value.eqpModuleVos]
   eqpModuleVos.splice(index, 1)
   formData.value.eqpModuleVos = eqpModuleVos
+}
+
+const addPerson = () => {
+  formData.value.persons.push({
+    name: '',
+    tel: '',
+    remark: ''
+  })
+}
+
+const deletePerson = (index) => {
+  const persons = [...formData.value.persons]
+  persons.splice(index, 1)
+  formData.value.persons = persons
 }
 
 /** 打开弹窗 */
@@ -362,11 +462,16 @@ const resetForm = () => {
     manufactureDate: '',
     expiryPeriod: undefined,
     expiryPeriodUnit: '天',
-    contactPerson: '',
-    contactInfo: '',
     eqpModuleVos: [],
     equipmentPhotos: [],
-    documentDatas: []
+    documentDatas: [],
+    persons: [],
+    remark: '',
+    factoryNumber: '',
+    process: '',
+    eqpType: '',
+    inspectionStatus: '',
+    eqpStatus: ''
   }
   formRef.value?.resetFields()
 }
