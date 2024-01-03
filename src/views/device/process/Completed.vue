@@ -37,24 +37,29 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column
-        label="工单编号"
-        align="center"
-        prop="processInstanceId"
-        width="200px"
-        :show-overflow-tooltip="true"
-      />
-      <el-table-column label="工单名称" align="center" prop="reason" min-width="170px" />
-      <el-table-column
-        label="设备"
+        label="设备编号"
         align="center"
         prop="eqps"
-        width="250"
+        width="200"
+        :show-overflow-tooltip="true"
+      >
+        <template #default="scope">
+          <Tags :values="scope.row.eqps?.map((item) => item.eqpNumber)" :maxCount="3" />
+        </template>
+      </el-table-column>
+      <el-table-column label="工单名称" align="center" prop="reason" min-width="170px" />
+      <el-table-column
+        label="设备名称"
+        align="center"
+        prop="eqps"
+        width="200"
         :show-overflow-tooltip="true"
       >
         <template #default="scope">
           <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
         </template>
       </el-table-column>
+      <el-table-column label="维修员" align="center" prop="user" min-width="100px" />
       <el-table-column label="当前审批任务" align="center" prop="tasks" min-width="150px">
         <template #default="scope">
           <el-button type="primary" v-for="task in scope.row.tasks" :key="task.id" link>
@@ -73,6 +78,13 @@
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
+      />
+      <el-table-column
+        label="工单编号"
+        align="center"
+        prop="processInstanceId"
+        width="200px"
+        :show-overflow-tooltip="true"
       />
       <!-- <el-table-column
         label="结束时间"

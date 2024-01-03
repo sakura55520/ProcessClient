@@ -4,7 +4,9 @@
       <div v-for="(value, index) in values" :key="index">{{ value }}</div>
     </template>
     <div class="tag-list">
-      <el-tag v-for="(item, index) in list" :key="index">{{ item }}</el-tag>
+      <div v-for="(item, index) in list" :key="index">
+        <el-tag v-if="item">{{ item }}</el-tag></div
+      >
       <el-tag v-if="values?.length > maxCount">+{{ values?.length - maxCount }}</el-tag>
     </div>
   </el-tooltip>
