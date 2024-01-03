@@ -36,17 +36,6 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column
-        label="设备编号"
-        align="center"
-        prop="eqps"
-        width="200"
-        :show-overflow-tooltip="true"
-      >
-        <template #default="scope">
-          <Tags :values="scope.row.eqps?.map((item) => item.eqpNumber)" :maxCount="3" />
-        </template>
-      </el-table-column>
       <el-table-column label="工单名称" align="center" prop="reason" min-width="170px" />
       <el-table-column
         label="设备名称"
@@ -57,13 +46,6 @@
       >
         <template #default="scope">
           <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
-        </template>
-      </el-table-column>
-      <el-table-column label="维修员" align="center" prop="acceptUser" min-width="100px">
-        <template #default="scope">
-          <el-tag v-if="scope.row.acceptUser?.nickname">{{
-            scope.row.acceptUser?.nickname
-          }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="当前审批任务" align="center" prop="tasks" min-width="150px">
