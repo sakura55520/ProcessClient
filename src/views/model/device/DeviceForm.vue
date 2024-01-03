@@ -205,10 +205,10 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="使用部门" prop="departmentId">
+          <el-form-item label="使用部门" prop="department">
             <el-select
               class="select"
-              v-model="formData.departmentId"
+              v-model="formData.department"
               placeholder="请选择部门"
               filterable
             >
@@ -353,7 +353,7 @@ const formData = ref<any>({
   treeId: undefined,
   eqpModel: '',
   assetNumber: '',
-  departmentId: undefined,
+  department: undefined,
   installLocation: '',
   manufacturer: '',
   manufactureDate: '',
@@ -430,7 +430,8 @@ const open = async (type: string, row?) => {
     try {
       formData.value = {
         ...row,
-        manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss')
+        manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss'),
+        inspectionStatus: row.inspectionStatus + ''
       }
     } finally {
       formLoading.value = false
@@ -478,7 +479,7 @@ const resetForm = () => {
     treeId: undefined,
     eqpModel: '',
     assetNumber: '',
-    departmentId: undefined,
+    department: undefined,
     installLocation: '',
     manufacturer: '',
     manufactureDate: '',
