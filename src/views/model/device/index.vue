@@ -56,6 +56,24 @@
             width="120"
           />
           <el-table-column
+            label="出厂编号"
+            align="center"
+            prop="factoryNumber"
+            :show-overflow-tooltip="true"
+            width="120"
+          />
+          <el-table-column
+            label="工序"
+            align="center"
+            prop="process"
+            :show-overflow-tooltip="true"
+            width="120"
+          >
+            <template #default="scope">
+              <div>{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_PROCESS, scope.row.process) }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column
             label="类别"
             align="center"
             prop="category"
@@ -85,6 +103,17 @@
             width="120"
           />
           <el-table-column
+            label="设备类型"
+            align="center"
+            prop="eqpType"
+            :show-overflow-tooltip="true"
+            width="120"
+          >
+            <template #default="scope">
+              <div>{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_TYPE, scope.row.eqpType) }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column
             label="使用部门"
             align="center"
             prop="dept.name"
@@ -99,6 +128,30 @@
             width="120"
           />
           <el-table-column
+            label="验收状态"
+            align="center"
+            prop="inspectionStatus"
+            :show-overflow-tooltip="true"
+            width="120"
+          >
+            <template #default="scope">
+              <div>{{
+                getDictLabel(DICT_TYPE.SYSTEM_EQP_INSPECTIONSTATUS, scope.row.inspectionStatus)
+              }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="设备状态"
+            align="center"
+            prop="eqpStatus"
+            :show-overflow-tooltip="true"
+            width="120"
+          >
+            <template #default="scope">
+              <div>{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, scope.row.eqpStatus) }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column
             label="厂商"
             align="center"
             prop="manufacturer"
@@ -106,7 +159,7 @@
             width="120"
           />
           <el-table-column
-            label="出厂时间"
+            label="入厂时间"
             align="center"
             prop="manufactureDate"
             :formatter="dateFormatter"
@@ -123,19 +176,6 @@
               {{ `${scope.row.expiryPeriod} ${scope.row.expiryPeriodUnit}` }}
             </template>
           </el-table-column>
-          <el-table-column
-            label="负责人"
-            align="center"
-            prop="contactPerson"
-            :show-overflow-tooltip="true"
-          />
-          <el-table-column
-            label="联系方式"
-            align="center"
-            prop="contactInfo"
-            :show-overflow-tooltip="true"
-            width="120"
-          />
           <el-table-column label="操作" align="center" width="140" fixed="right">
             <template #default="scope">
               <div class="flex items-center justify-center">

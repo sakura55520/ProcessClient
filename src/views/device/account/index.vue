@@ -26,6 +26,14 @@
             <div class="value">{{ eqp.eqpNumber }}</div>
           </div>
           <div class="info">
+            <div class="label">出厂编号</div>
+            <div class="value">{{ eqp.factoryNumber }}</div>
+          </div>
+          <div class="info">
+            <div class="label">工序</div>
+            <div class="value">{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_PROCESS, eqp.process) }}</div>
+          </div>
+          <div class="info">
             <div class="label">设备规格型号</div>
             <div class="value">{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_MODEL, eqp.eqpModel) }}</div>
           </div>
@@ -34,8 +42,8 @@
             <div class="value">{{ eqp.assetNumber }}</div>
           </div>
           <div class="info">
-            <div class="label">设备状态</div>
-            <div class="value">{{ eqp.status }}</div>
+            <div class="label">设备类型</div>
+            <div class="value">{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_TYPE, eqp.eqpType) }}</div>
           </div>
           <div class="info">
             <div class="label">使用部门</div>
@@ -46,19 +54,23 @@
             <div class="value">{{ eqp.installLocation }}</div>
           </div>
           <div class="info">
+            <div class="label">验收状态</div>
+            <div class="value">{{
+              getDictLabel(DICT_TYPE.SYSTEM_EQP_INSPECTIONSTATUS, eqp.inspectionStatus)
+            }}</div>
+          </div>
+          <div class="info">
+            <div class="label">设备状态</div>
+            <div class="value">{{
+              getDictLabel(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, eqp.eqpStatus)
+            }}</div>
+          </div>
+          <div class="info">
             <div class="label">生产厂家</div>
             <div class="value">{{ eqp.manufacturer }}</div>
           </div>
           <div class="info">
-            <div class="label">负责人</div>
-            <div class="value">{{ eqp.contactPerson }}</div>
-          </div>
-          <div class="info">
-            <div class="label">联系方式</div>
-            <div class="value">{{ eqp.contactInfo }}</div>
-          </div>
-          <div class="info">
-            <div class="label">出厂日期</div>
+            <div class="label">入厂时间</div>
             <div class="value">{{ eqp.manufactureDate }}</div>
           </div>
           <div class="info">
@@ -169,7 +181,12 @@ const eqp = ref({
   expiryPeriod: '',
   expiryPeriodUnit: '',
   equipmentPhotos: '',
-  documentDatas: ''
+  documentDatas: '',
+  factoryNumber: '',
+  process: '',
+  eqpType: '',
+  inspectionStatus: '',
+  eqpStatus: ''
 })
 
 const FormDetailRef = ref()
