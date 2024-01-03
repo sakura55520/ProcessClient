@@ -205,16 +205,20 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="使用部门" prop="departmentId">
-            <el-tree-select
-              class="department-id"
-              v-model="formData.departmentId"
-              :data="deptList"
-              :props="defaultProps"
-              check-strictly
-              node-key="id"
+          <el-form-item label="使用部门" prop="department">
+            <el-select
+              class="select"
+              v-model="formData.department"
               placeholder="请选择部门"
-            />
+              filterable
+            >
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_DEPARTMENT)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value + ''"
+              />
+            </el-select>
           </el-form-item>
         </el-col>
       </el-row>
@@ -349,7 +353,7 @@ const formData = ref<any>({
   treeId: undefined,
   eqpModel: '',
   assetNumber: '',
-  departmentId: undefined,
+  department: undefined,
   installLocation: '',
   manufacturer: '',
   manufactureDate: '',
@@ -426,8 +430,9 @@ const open = async (type: string, row?) => {
     try {
       formData.value = {
         ...row,
-        departmentId: row.dept?.id,
-        manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss')
+        manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss'),
+        inspectionStatus: row.inspectionStatus + '',
+        department: row.dept?.name
       }
     } finally {
       formLoading.value = false
@@ -475,7 +480,7 @@ const resetForm = () => {
     treeId: undefined,
     eqpModel: '',
     assetNumber: '',
-    departmentId: undefined,
+    department: undefined,
     installLocation: '',
     manufacturer: '',
     manufactureDate: '',
