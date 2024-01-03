@@ -31,6 +31,30 @@
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
+          <el-form-item label="出厂编号" prop="factoryNumber">
+            <el-input v-model="formData.factoryNumber" placeholder="请输入出厂编号" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="工序" prop="process">
+            <el-select
+              class="select"
+              v-model="formData.process"
+              placeholder="请选择工序"
+              filterable
+            >
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_PROCESS)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
           <el-form-item label="类别" prop="category">
             <el-select
               class="select"
@@ -79,21 +103,61 @@
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="使用部门" prop="departmentId">
-            <el-tree-select
-              class="department-id"
-              v-model="formData.departmentId"
-              :data="deptList"
-              :props="defaultProps"
-              check-strictly
-              node-key="id"
-              placeholder="请选择部门"
-            />
+          <el-form-item label="设备类型" prop="eqpType">
+            <el-select
+              class="select"
+              v-model="formData.eqpType"
+              placeholder="请选择设备类型"
+              filterable
+            >
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_TYPE)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="安装地点" prop="installLocation">
             <el-input v-model="formData.installLocation" placeholder="请输入安装地点" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="验收状态" prop="inspectionStatus">
+            <el-select
+              class="select"
+              v-model="formData.inspectionStatus"
+              placeholder="请选择验收状态"
+              filterable
+            >
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_INSPECTIONSTATUS)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="设备状态" prop="eqpStatus">
+            <el-select
+              class="select"
+              v-model="formData.eqpStatus"
+              placeholder="请选择设备状态"
+              filterable
+            >
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_EQPSTATUS)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
           </el-form-item>
         </el-col>
       </el-row>
@@ -138,6 +202,19 @@
                 </el-select>
               </el-form-item>
             </div>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="使用部门" prop="departmentId">
+            <el-tree-select
+              class="department-id"
+              v-model="formData.departmentId"
+              :data="deptList"
+              :props="defaultProps"
+              check-strictly
+              node-key="id"
+              placeholder="请选择部门"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -214,64 +291,6 @@
       </el-form-item>
       <el-form-item label="备注" prop="remark">
         <el-input v-model="formData.remark" placeholder="请输入备注" />
-      </el-form-item>
-      <el-form-item label="出厂编号" prop="factoryNumber">
-        <el-input v-model="formData.remark" placeholder="请输入出厂编号" />
-      </el-form-item>
-      <el-form-item label="工序" prop="process">
-        <el-select class="select" v-model="formData.process" placeholder="请选择工序" filterable>
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_PROCESS)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="设备类型" prop="eqpType">
-        <el-select
-          class="select"
-          v-model="formData.eqpType"
-          placeholder="请选择设备类型"
-          filterable
-        >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_TYPE)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="验收状态" prop="inspectionStatus">
-        <el-select
-          class="select"
-          v-model="formData.inspectionStatus"
-          placeholder="请选择验收状态"
-          filterable
-        >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_INSPECTIONSTATUS)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="设备状态" prop="eqpStatus">
-        <el-select
-          class="select"
-          v-model="formData.eqpStatus"
-          placeholder="请选择设备状态"
-          filterable
-        >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_EQPSTATUS)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
       </el-form-item>
       <h3
         >设备照片
