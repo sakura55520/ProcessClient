@@ -59,7 +59,13 @@
           <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
         </template>
       </el-table-column>
-      <el-table-column label="维修员" align="center" prop="user" min-width="100px" />
+      <el-table-column label="维修员" align="center" prop="acceptUser" min-width="100px">
+        <template #default="scope">
+          <el-tag v-if="scope.row.acceptUser?.nickname">{{
+            scope.row.acceptUser?.nickname
+          }}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="当前审批任务" align="center" prop="tasks" min-width="150px">
         <template #default="scope">
           <el-button type="primary" v-for="task in scope.row.tasks" :key="task.id" link>

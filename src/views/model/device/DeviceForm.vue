@@ -206,15 +206,19 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="使用部门" prop="departmentId">
-            <el-tree-select
-              class="department-id"
+            <el-select
+              class="select"
               v-model="formData.departmentId"
-              :data="deptList"
-              :props="defaultProps"
-              check-strictly
-              node-key="id"
               placeholder="请选择部门"
-            />
+              filterable
+            >
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_DEPARTMENT)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
           </el-form-item>
         </el-col>
       </el-row>
@@ -426,7 +430,6 @@ const open = async (type: string, row?) => {
     try {
       formData.value = {
         ...row,
-        departmentId: row.dept?.id,
         manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss')
       }
     } finally {

@@ -212,6 +212,7 @@ export enum DICT_TYPE {
   SYSTEM_EQP_PROCESS = 'system_eqp_process',
   SYSTEM_EQP_INSPECTIONSTATUS = 'system_eqp_inspectionStatus',
   SYSTEM_EQP_EQPSTATUS = 'system_eqp_eqpStatus',
+  SYSTEM_EQP_DEPARTMENT = 'system_eqp_department',
   MODULE_TYPE_NAME = 'module_type_name',
 
   // 过程状态
