@@ -47,7 +47,9 @@
           </div>
           <div class="info">
             <div class="label">使用部门</div>
-            <div class="value">{{ eqp.dept?.name }}</div>
+            <div class="value">{{
+              getDictLabel(DICT_TYPE.SYSTEM_EQP_DEPARTMENT, eqp.dept?.name)
+            }}</div>
           </div>
           <div class="info">
             <div class="label">安装地点</div>
