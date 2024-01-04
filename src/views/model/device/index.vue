@@ -119,7 +119,11 @@
             prop="dept.name"
             :show-overflow-tooltip="true"
             width="120"
-          />
+          >
+            <template #default="scope">
+              <div>{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_DEPARTMENT, scope.row.dept?.name) }}</div>
+            </template>
+          </el-table-column>
           <el-table-column
             label="安装地点"
             align="center"
