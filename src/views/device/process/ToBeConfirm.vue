@@ -38,7 +38,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="工单名称" align="center" prop="reason" min-width="170px" />
       <el-table-column
-        label="设备名称"
+        label="设备编号"
         align="center"
         prop="eqps"
         width="200"

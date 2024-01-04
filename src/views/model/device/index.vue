@@ -42,16 +42,16 @@
       <ContentWrap>
         <el-table v-loading="loading" :data="list">
           <el-table-column
-            label="设备名称"
+            label="设备编号"
             align="center"
-            prop="eqpName"
+            prop="eqpNumber"
             :show-overflow-tooltip="true"
             width="120"
           />
           <el-table-column
-            label="设备编号"
+            label="设备名称"
             align="center"
-            prop="eqpNumber"
+            prop="eqpName"
             :show-overflow-tooltip="true"
             width="120"
           />

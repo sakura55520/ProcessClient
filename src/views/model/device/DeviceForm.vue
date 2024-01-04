@@ -11,19 +11,19 @@
       <h3>设备基本信息</h3>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="设备名称" prop="eqpName">
+          <el-form-item label="设备编号" prop="eqpNumber">
             <el-input
-              v-model="formData.eqpName"
-              placeholder="请输入设备名称"
+              v-model="formData.eqpNumber"
+              placeholder="请输入设备编号"
               :disabled="formType === 'update'"
             />
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="设备编号" prop="eqpNumber">
+          <el-form-item label="设备名称" prop="eqpName">
             <el-input
-              v-model="formData.eqpNumber"
-              placeholder="请输入设备编号"
+              v-model="formData.eqpName"
+              placeholder="请输入设备名称"
               :disabled="formType === 'update'"
             />
           </el-form-item>
@@ -336,6 +336,7 @@ import * as DeviceApi from '@/api/model/device'
 import * as DeptApi from '@/api/system/dept'
 import { defaultProps, handleTree } from '@/utils/tree'
 import dayjs from 'dayjs'
+import { isEmpty } from 'lodash-es'
 
 defineOptions({ name: 'SystemUserForm' })
 const { t } = useI18n() // 国际化
@@ -432,7 +433,8 @@ const open = async (type: string, row?) => {
         ...row,
         manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss'),
         inspectionStatus: row.inspectionStatus + '',
-        department: row.dept?.name
+        department: row.dept?.name,
+        persons: isEmpty(row.persons) ? [] : row.persons
       }
     } finally {
       formLoading.value = false
