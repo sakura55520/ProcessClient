@@ -36,7 +36,25 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="工序" prop="process">
+          <el-form-item prop="process">
+            <template #label>
+              <div class="label">
+                <div> 工序 </div>
+                <el-tooltip>
+                  <template #content>
+                    <div>请在以下字典中配置选项:</div>
+                    <div>
+                      <span>字典名称: </span
+                      ><span class="dict-value">系统配置_设备建模_工序</span></div
+                    >
+                    <div>
+                      <span>字典类型: </span><span class="dict-value">system_eqp_process</span></div
+                    >
+                  </template>
+                  <el-button type="primary" link>?</el-button>
+                </el-tooltip>
+              </div>
+            </template>
             <el-select
               class="select"
               v-model="formData.process"
@@ -55,7 +73,26 @@
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="类别" prop="category">
+          <el-form-item prop="category">
+            <template #label>
+              <div class="label">
+                <div> 类别 </div>
+                <el-tooltip>
+                  <template #content>
+                    <div>请在以下字典中配置选项:</div>
+                    <div>
+                      <span>字典名称: </span
+                      ><span class="dict-value">系统配置_设备管理_设备类别</span></div
+                    >
+                    <div>
+                      <span>字典类型: </span
+                      ><span class="dict-value">system_eqp_category</span></div
+                    >
+                  </template>
+                  <el-button type="primary" link>?</el-button>
+                </el-tooltip>
+              </div>
+            </template>
             <el-select
               class="select"
               v-model="formData.category"
@@ -79,7 +116,25 @@
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="规格型号" prop="eqpModel">
+          <el-form-item prop="eqpModel">
+            <template #label>
+              <div class="label">
+                <div> 规格型号 </div>
+                <el-tooltip>
+                  <template #content>
+                    <div>请在以下字典中配置选项:</div>
+                    <div>
+                      <span>字典名称: </span
+                      ><span class="dict-value">系统配置_设备管理_规格型号</span></div
+                    >
+                    <div>
+                      <span>字典类型: </span><span class="dict-value">system_eqp_model</span></div
+                    >
+                  </template>
+                  <el-button type="primary" link>?</el-button>
+                </el-tooltip>
+              </div>
+            </template>
             <el-select
               class="select"
               v-model="formData.eqpModel"
@@ -103,7 +158,25 @@
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="设备类型" prop="eqpType">
+          <el-form-item prop="eqpType">
+            <template #label>
+              <div class="label">
+                <div> 设备类型 </div>
+                <el-tooltip>
+                  <template #content>
+                    <div>请在以下字典中配置选项:</div>
+                    <div>
+                      <span>字典名称: </span
+                      ><span class="dict-value">系统配置_设备建模_设备类型</span></div
+                    >
+                    <div>
+                      <span>字典类型: </span><span class="dict-value">system_eqp_type</span></div
+                    >
+                  </template>
+                  <el-button type="primary" link>?</el-button>
+                </el-tooltip>
+              </div>
+            </template>
             <el-select
               class="select"
               v-model="formData.eqpType"
@@ -127,7 +200,26 @@
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="验收状态" prop="inspectionStatus">
+          <el-form-item prop="inspectionStatus">
+            <template #label>
+              <div class="label">
+                <div> 验收状态 </div>
+                <el-tooltip>
+                  <template #content>
+                    <div>请在以下字典中配置选项:</div>
+                    <div>
+                      <span>字典名称: </span
+                      ><span class="dict-value">系统配置_设备建模_验收状态</span></div
+                    >
+                    <div>
+                      <span>字典类型: </span
+                      ><span class="dict-value">system_eqp_inspectionStatus</span></div
+                    >
+                  </template>
+                  <el-button type="primary" link>?</el-button>
+                </el-tooltip>
+              </div>
+            </template>
             <el-select
               class="select"
               v-model="formData.inspectionStatus"
@@ -144,7 +236,26 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="设备状态" prop="eqpStatus">
+          <el-form-item prop="eqpStatus">
+            <template #label>
+              <div class="label">
+                <div> 设备状态 </div>
+                <el-tooltip>
+                  <template #content>
+                    <div>请在以下字典中配置选项:</div>
+                    <div>
+                      <span>字典名称: </span
+                      ><span class="dict-value">系统配置_设备建模_设备状态</span></div
+                    >
+                    <div>
+                      <span>字典类型: </span
+                      ><span class="dict-value">system_eqp_eqpStatus</span></div
+                    >
+                  </template>
+                  <el-button type="primary" link>?</el-button>
+                </el-tooltip>
+              </div>
+            </template>
             <el-select
               class="select"
               v-model="formData.eqpStatus"
@@ -205,7 +316,26 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="使用部门" prop="department">
+          <el-form-item prop="department">
+            <template #label>
+              <div class="label">
+                <div> 使用部门 </div>
+                <el-tooltip>
+                  <template #content>
+                    <div>请在以下字典中配置选项:</div>
+                    <div>
+                      <span>字典名称: </span
+                      ><span class="dict-value">系统配置_设备建模_使用部门</span></div
+                    >
+                    <div>
+                      <span>字典类型: </span
+                      ><span class="dict-value">system_eqp_department</span></div
+                    >
+                  </template>
+                  <el-button type="primary" link>?</el-button>
+                </el-tooltip>
+              </div>
+            </template>
             <el-select
               class="select"
               v-model="formData.department"
@@ -224,7 +354,24 @@
       </el-row>
       <el-form-item label="组件" prop="eqpModuleVos">
         <div class="eqp-module">
-          <div class="module-header"><div>组件类型</div><div>组件名称</div></div>
+          <div class="module-header"
+            ><div class="module-type"
+              ><div>组件类型</div>
+              <el-tooltip>
+                <template #content>
+                  <div>请在以下字典中配置选项:</div>
+                  <div>
+                    <span>字典名称: </span
+                    ><span class="dict-value">系统配置_设备管理_组件类型</span></div
+                  >
+                  <div>
+                    <span>字典类型: </span><span class="dict-value">module_type_name</span></div
+                  >
+                </template>
+                <el-button type="primary" link>?</el-button>
+              </el-tooltip></div
+            ><div>组件名称</div></div
+          >
           <div v-for="(eqpModuleVo, index) in formData.eqpModuleVos" :key="index">
             <div class="module-container">
               <el-form-item
@@ -548,5 +695,17 @@ const resetForm = () => {
 }
 .department-id {
   width: 100%;
+}
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dict-value {
+  margin-left: 5px;
+}
+.module-type {
+  display: flex;
+  align-items: center;
 }
 </style>
