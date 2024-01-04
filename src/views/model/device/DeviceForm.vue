@@ -336,6 +336,7 @@ import * as DeviceApi from '@/api/model/device'
 import * as DeptApi from '@/api/system/dept'
 import { defaultProps, handleTree } from '@/utils/tree'
 import dayjs from 'dayjs'
+import { isEmpty } from 'lodash-es'
 
 defineOptions({ name: 'SystemUserForm' })
 const { t } = useI18n() // 国际化
@@ -432,7 +433,8 @@ const open = async (type: string, row?) => {
         ...row,
         manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss'),
         inspectionStatus: row.inspectionStatus + '',
-        department: row.dept?.name
+        department: row.dept?.name,
+        persons: isEmpty(row.persons) ? [] : row.persons
       }
     } finally {
       formLoading.value = false
