@@ -352,7 +352,7 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="组件" prop="eqpModuleVos">
+      <el-form-item label="组件">
         <div class="eqp-module">
           <div class="module-header"
             ><div class="module-type"
@@ -581,7 +581,8 @@ const open = async (type: string, row?) => {
         manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss'),
         inspectionStatus: row.inspectionStatus + '',
         department: row.dept?.name,
-        persons: isEmpty(row.persons) ? [] : row.persons
+        persons: isEmpty(row.persons) ? [] : row.persons,
+        eqpModuleVos: isEmpty(row.eqpModuleVos) ? [] : row.eqpModuleVos
       }
     } finally {
       formLoading.value = false
