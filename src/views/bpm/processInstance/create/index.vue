@@ -35,11 +35,13 @@
       </div>
       <el-col style="margin-top: 20px">
         <m-form-render
-          v-loading="isLoading" :element-loading-text="loadingText"
+          v-loading="isLoading"
+          :element-loading-text="loadingText"
           :form-json="formJson"
           :form-data="formData"
           :option-data="optionData"
           ref="render"
+          :global-dsv="{ bpmModelId }"
         />
         <div class="submit">
           <el-button type="primary" class="btn" @click="submitForm">提交</el-button>
@@ -63,14 +65,15 @@ defineOptions({ name: 'BpmProcessInstanceCreate' })
 const router = useRouter() // 路由
 const message = useMessage() // 消息
 
-const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
+const formJson = ref({ widgetList: [], formConfig: { jsonVersion: 3 } })
 const formData = ref({})
 const optionData = ref({})
 const render = ref(null)
 
 const isLoading = ref(false)
 const loadingText = ref('')
-const setLoading = (state,text)=>{//设置加载动画
+const setLoading = (state, text) => {
+  //设置加载动画
   isLoading.value = state
   loadingText.value = text || 'Loading...'
 }
@@ -100,6 +103,7 @@ const detailForm = ref({
   option: {}
 })
 const selectProcessInstance = ref() // 选择的流程实例
+const bpmModelId = ref('')
 
 /** 处理选择流程的按钮操作 **/
 const handleSelect = async (row) => {
@@ -109,10 +113,10 @@ const handleSelect = async (row) => {
 
   // 情况一：流程表单
   if (row.formType == 10) {
-    setLoading(true,'表单数据正在请求...')
+    setLoading(true, '表单数据正在请求...')
     // 加载流程图
     bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(row.id)
-
+    bpmModelId.value = row.id
     // 设置表单
     nextTick(() => {
       proxy.$refs.render.setFormJson(JSON.parse(row.formConf))

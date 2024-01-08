@@ -1,7 +1,15 @@
 <template>
   <Dialog v-if="dialogVisible" v-model="dialogVisible" :title="dialogTitle" width="80%">
-    <div style="minHeight:500px;">
-      <m-form-render v-loading="isLoading" :element-loading-text="loadingText" :form-json="formJson" :form-data="formData" :option-data="optionData" :global-dsv="{orderId:orderId}" ref="render"/>
+    <div style="minheight: 500px">
+      <m-form-render
+        v-loading="isLoading"
+        :element-loading-text="loadingText"
+        :form-json="formJson"
+        :form-data="formData"
+        :option-data="optionData"
+        :global-dsv="{ orderId: orderId, bpmModelId }"
+        ref="render"
+      />
     </div>
     <template #footer>
       <!-- <el-button type="primary" @click="submitForm">确 定</el-button> -->
@@ -11,13 +19,14 @@
 </template>
 <script lang="ts" setup>
 import { ElMessage } from 'element-plus'
-import { defineExpose, watch, getCurrentInstance, nextTick, onBeforeUnmount   } from 'vue';
+import { defineExpose, watch, getCurrentInstance, nextTick, onBeforeUnmount } from 'vue'
 
 defineOptions({ name: 'SystemUserForm' })
 
 const isLoading = ref(false)
 const loadingText = ref('')
-const setLoading = (state,text)=>{//设置加载动画
+const setLoading = (state, text) => {
+  //设置加载动画
   isLoading.value = state
   loadingText.value = text || 'Loading...'
 }
@@ -27,42 +36,44 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const orderId = ref(null)
-const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
+const bpmModelId = ref('')
+const formJson = ref({ widgetList: [], formConfig: { jsonVersion: 3 } })
 const formData = ref({})
 const optionData = ref({})
 const DSV = ref({})
 const render = ref(null)
 const dialogTitle = ref('') // 弹窗的标题
 
-defineExpose({ dialogVisible,orderId }); 
+defineExpose({ dialogVisible, orderId })
 
 watch(dialogVisible, async (newVal) => {
-  if(!newVal) return
-  if(!orderId.value) return  ElMessage.error('工单号不存在！')
-  setLoading(true,'表单数据正在请求...')
-  $req.get({
-    url: '/bpm/process-instance/get',
-    params: {
-      id:orderId.value
-    }
-  })
-  .then(async (res: any) => {
-    render.value?.setFormJson(res.formConf || {"widgetList":[],"formConfig":{"jsonVersion": 3}})
-    await nextTick()
-    render.value?.setFormData(res.formVariables)
-    DSV.value = {
-      orderId: orderId.value
-    }
-    setLoading(false,'')
-  })
+  if (!newVal) return
+  if (!orderId.value) return ElMessage.error('工单号不存在！')
+  setLoading(true, '表单数据正在请求...')
+  $req
+    .get({
+      url: '/bpm/process-instance/get',
+      params: {
+        id: orderId.value
+      }
+    })
+    .then(async (res: any) => {
+      bpmModelId.value = res.processDefinitionModelId
+      render.value?.setFormJson(res.formConf || { widgetList: [], formConfig: { jsonVersion: 3 } })
+      await nextTick()
+      render.value?.setFormData(res.formVariables)
+      DSV.value = {
+        orderId: orderId.value
+      }
+      setLoading(false, '')
+    })
 })
-
 
 const submitForm = () => {
   dialogVisible.value = false
 }
 const handleClose = () => {
-  formJson.value = {"widgetList":[],"formConfig":{"jsonVersion": 3}}
+  formJson.value = { widgetList: [], formConfig: { jsonVersion: 3 } }
   dialogVisible.value = false
 }
 
