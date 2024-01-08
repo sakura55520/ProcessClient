@@ -240,11 +240,13 @@
   <!-- 弹窗：表单详情 -->
   <Dialog title="表单详情" v-model="formDetailVisible" width="800">
     <m-form-render
-      v-loading="isLoading" :element-loading-text="loadingText"
+      v-loading="isLoading"
+      :element-loading-text="loadingText"
       :form-json="formJson"
       :form-data="formData"
       :option-data="optionData"
       ref="render"
+      :global-dsv="{ bpmModelId }"
     />
   </Dialog>
 
@@ -276,7 +278,8 @@ const { proxy } = getCurrentInstance()
 
 const isLoading = ref(false)
 const loadingText = ref('')
-const setLoading = (state,text)=>{//设置加载动画
+const setLoading = (state, text) => {
+  //设置加载动画
   isLoading.value = state
   loadingText.value = text || 'Loading...'
 }
@@ -297,7 +300,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 
-const formJson = {"widgetList":[],"formConfig":{"jsonVersion": 3}}
+const formJson = { widgetList: [], formConfig: { jsonVersion: 3 } }
 const formData = ref({})
 const optionData = ref({})
 
@@ -427,6 +430,7 @@ const handleDefinitionList = (row) => {
   })
 }
 
+const bpmModelId = ref('')
 /** 流程表单的详情按钮操作 */
 const formDetailVisible = ref(false)
 const formDetailPreview = ref({
@@ -436,11 +440,12 @@ const formDetailPreview = ref({
 const handleFormDetail = async (row) => {
   if (row.formType == 10) {
     // 设置表单
-    setLoading(true,'表单数据正在请求...')
+    setLoading(true, '表单数据正在请求...')
     formDetailVisible.value = true
+    bpmModelId.value = row.id
     const data = await FormApi.getForm(row.formId)
     proxy.$refs.render.setFormJson(JSON.parse(data.conf))
-    setLoading(false,'')
+    setLoading(false, '')
     // 弹窗打开
   } else {
     await push({

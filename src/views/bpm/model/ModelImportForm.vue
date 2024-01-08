@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" title="导入流程" width="400">
+  <Dialog v-model="dialogVisible" title="导入流程" width="600">
     <div>
       <el-upload
         ref="uploadRef"
@@ -23,7 +23,7 @@
           <div class="el-upload__tip" style="color: red">
             提示：仅允许导入“bpm”或“xml”格式文件！
           </div>
-          <div>
+          <div class="form-container">
             <el-form ref="formRef" :model="formData" :rules="formRules" label-width="120px">
               <el-form-item label="流程标识" prop="key">
                 <el-input
@@ -34,6 +34,17 @@
               </el-form-item>
               <el-form-item label="流程名称" prop="name">
                 <el-input v-model="formData.name" clearable placeholder="请输入流程名称" />
+              </el-form-item>
+              <el-form-item label="流程分类" prop="processTreeId">
+                <process-tree-select v-model:modelValue="formData.processTreeId" />
+              </el-form-item>
+              <el-form-item label="设备">
+                <device-tree-select
+                  v-model:modelValue="formData.eqpIds"
+                  :selectKey="true"
+                  :multiple="true"
+                  :checkable="true"
+                />
               </el-form-item>
               <el-form-item label="流程描述" prop="description">
                 <el-input v-model="formData.description" clearable type="textarea" />
@@ -61,11 +72,15 @@ const formLoading = ref(false) // 表单的加载中
 const formData = ref({
   key: '',
   name: '',
-  description: ''
+  description: '',
+  processTreeId: undefined,
+  eqpIds: []
 })
 const formRules = reactive({
   key: [{ required: true, message: '流程标识不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }]
+  name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],
+  processTreeId: [{ required: true, message: '流程分类不能为空', trigger: 'blur' }],
+  eqpIds: [{ required: true, message: '设备不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const uploadRef = ref() // 上传 Ref
@@ -128,7 +143,9 @@ const resetForm = () => {
   formData.value = {
     key: '',
     name: '',
-    description: ''
+    description: '',
+    processTreeId: undefined,
+    eqpIds: []
   }
   formRef.value?.resetFields()
 }
@@ -138,3 +155,8 @@ const handleExceed = (): void => {
   message.error('最多只能上传一个文件！')
 }
 </script>
+<style lang="scss" scoped>
+.form-container {
+  margin-top: 10px;
+}
+</style>
