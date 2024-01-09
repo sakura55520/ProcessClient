@@ -441,11 +441,13 @@ const handleFormDetail = async (row) => {
   if (row.formType == 10) {
     // 设置表单
     setLoading(true, '表单数据正在请求...')
-    formDetailVisible.value = true
     bpmModelId.value = row.id
     const data = await FormApi.getForm(row.formId)
-    proxy.$refs.render.setFormJson(JSON.parse(data.conf))
-    setLoading(false, '')
+    formDetailVisible.value = true
+    nextTick(() => {
+      proxy.$refs.render.setFormJson(JSON.parse(data.conf))
+      setLoading(false, '')
+    })
     // 弹窗打开
   } else {
     await push({

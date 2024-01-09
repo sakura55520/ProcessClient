@@ -2,6 +2,7 @@
   <Dialog v-if="dialogVisible" v-model="dialogVisible" :title="dialogTitle" width="80%">
     <div style="minheight: 500px">
       <m-form-render
+        v-if="bpmModelId"
         v-loading="isLoading"
         :element-loading-text="loadingText"
         :form-json="formJson"
@@ -47,7 +48,10 @@ const dialogTitle = ref('') // 弹窗的标题
 defineExpose({ dialogVisible, orderId })
 
 watch(dialogVisible, async (newVal) => {
-  if (!newVal) return
+  if (!newVal) {
+    bpmModelId.value = ''
+    return
+  }
   if (!orderId.value) return ElMessage.error('工单号不存在！')
   setLoading(true, '表单数据正在请求...')
   $req
@@ -59,8 +63,8 @@ watch(dialogVisible, async (newVal) => {
     })
     .then(async (res: any) => {
       bpmModelId.value = res.processDefinitionModelId
-      render.value?.setFormJson(res.formConf || { widgetList: [], formConfig: { jsonVersion: 3 } })
       await nextTick()
+      render.value?.setFormJson(res.formConf || { widgetList: [], formConfig: { jsonVersion: 3 } })
       render.value?.setFormData(res.formVariables)
       DSV.value = {
         orderId: orderId.value
