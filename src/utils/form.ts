@@ -38,9 +38,11 @@ export const updateOptionsAuthority = (widgetList, permissionList) => {
 export const getFormPermissionList = (list, result) => {
   list?.forEach((item) => {
     if (item.category !== 'container' && item.options) {
+      const label = item.options.label
+      const name = item.options.name
       result.push({
         id: item.id,
-        name: item.options.label || item.options.name,
+        name: label && label !== 'static-text' ? label : name,
         hidden: item.options.hidden,
         disabled: item.options.disabled
       })
