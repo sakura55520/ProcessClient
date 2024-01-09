@@ -75,8 +75,8 @@
           :element-loading-text="loadingText"
           ref="render"
           style=""
-          :form-json="JSON.parse(processInstance.processDefinition.formConf)"
-          :form-data="{}"
+          :form-json="formJson"
+          :form-data="formData"
           :option-data="{}"
           :global-dsv="{ orderId: processInstance.id, bpmModelId }"
         />
@@ -222,6 +222,8 @@ const getDetail = () => {
 
 /** 加载流程实例 */
 const BusinessFormComponent = ref(null) // 异步组件
+const formJson = ref({ widgetList: [], formConfig: { jsonVersion: 3 } })
+const formData = ref({})
 const bpmModelId = ref('')
 const getProcessInstance = async () => {
   try {
