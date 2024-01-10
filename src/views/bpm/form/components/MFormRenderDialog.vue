@@ -1,7 +1,20 @@
 <template>
-  <Dialog :title="props.dialogState+'表单'" v-model="props.dialogVisible" width="80%" :before-close="handleClose">
-    <div style="minHeight:500px">
-      <m-form-render v-loading="isLoading" :element-loading-text="loadingText" :form-json="formJson" :form-data="formData" :option-data="optionData" :global-dsv="{}" ref="render"/>
+  <Dialog
+    :title="props.dialogState + '表单'"
+    v-model="props.dialogVisible"
+    width="80%"
+    :before-close="handleClose"
+  >
+    <div style="minheight: 500px">
+      <m-form-render
+        v-loading="isLoading"
+        :element-loading-text="loadingText"
+        :form-json="formJson"
+        :form-data="formData"
+        :option-data="optionData"
+        :global-dsv="{}"
+        ref="render"
+      />
     </div>
     <template #footer>
       <span class="dialog-footer">
@@ -32,7 +45,7 @@ const props = defineProps({
   },
   formId: {
     type: Number,
-    require: false,
+    require: false
   },
   getList: {
     type: Function,
@@ -41,34 +54,35 @@ const props = defineProps({
   dialogClose: {
     type: Function,
     required: false
-  },
+  }
 })
 
 const isLoading = ref(false)
 const loadingText = ref('')
-const setLoading = (state,text)=>{//设置加载动画
+const setLoading = (state, text) => {
+  //设置加载动画
   isLoading.value = state
   loadingText.value = text || 'Loading...'
 }
-const formJson = ref({"widgetList":[],"formConfig":{"jsonVersion": 3}})
+const formJson = ref({ widgetList: [], formConfig: { jsonVersion: 3 } })
 const formData = ref({})
 const optionData = ref({})
 const render = ref(null)
 
-function handleClose () {
+function handleClose() {
   window.localStorage.removeItem('widget__list__backup')
   props.dialogClose()
 }
 
 onMounted(async () => {
-  setLoading(true,'表单数据正在请求...')
+  setLoading(true, '表单数据正在请求...')
   const id = props.formId
   const res = await FormApi.getForm(id)
-  render.value?.setFormJson(JSON.parse(res.conf) ||  {"widgetList":[],"formConfig":{"jsonVersion": 3}})
+  render.value?.setFormJson(
+    JSON.parse(res.conf) || { widgetList: [], formConfig: { jsonVersion: 3 } }
+  )
   setLoading(false)
 })
 </script>
 
-<style lang="scss" scoped>
-
-</style>
+<style lang="scss" scoped></style>
