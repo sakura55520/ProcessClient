@@ -150,7 +150,8 @@ onMounted(async () => {
 
       formPermissionMap.value[key] = {
         ...formConf.value,
-        widgetList
+        widgetList,
+        start: permissionMap[key]?.start
       }
     })
   }
