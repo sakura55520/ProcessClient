@@ -117,7 +117,8 @@ watch(
     updateOptionsAuthority(widgetList, formPermissionList.value)
     formPermissionMap.value[bpmnELement.value.businessObject.id] = {
       ...formConf.value,
-      widgetList
+      widgetList,
+      start: bpmnELement.value?.type === 'bpmn:StartEvent'
     }
   },
   { immediate: true }
