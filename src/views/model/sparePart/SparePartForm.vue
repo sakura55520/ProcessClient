@@ -93,7 +93,7 @@
               <el-option
                 v-for="repair in repairList"
                 :key="repair.replaceId"
-                :label="repair.repairName"
+                :label="repair.replaceName"
                 :value="repair"
               />
             </el-select>
@@ -262,7 +262,7 @@ const open = async (type: string, row) => {
   }
 
   const data = await SparePartApi.getSparePartPage({ pageNo: 1, pageSize: 10000 })
-  repairList.value = data.list.map((item) => ({ replaceId: item.id, repairName: item.repairName }))
+  repairList.value = data.list.map((item) => ({ replaceId: item.id, replaceName: item.repairName }))
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
