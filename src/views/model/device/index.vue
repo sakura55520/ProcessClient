@@ -30,12 +30,12 @@
             <el-button type="primary" plain @click="openForm('create')">
               <Icon icon="ep:plus" /> 新增
             </el-button>
-            <!-- <el-button type="warning" plain @click="handleImport">
+            <el-button type="warning" plain @click="handleImport">
               <Icon icon="ep:upload" /> 导入
             </el-button>
             <el-button type="success" plain @click="handleExport" :loading="exportLoading">
               <Icon icon="ep:download" />导出
-            </el-button> -->
+            </el-button>
           </el-form-item>
         </el-form>
       </ContentWrap>
@@ -206,7 +206,7 @@
   <!-- 添加或修改用户对话框 -->
   <DeviceForm ref="formRef" @success="getList" />
   <!-- 用户导入对话框 -->
-  <DeviceImportForm ref="importFormRef" @success="getList" />
+  <DeviceImportForm ref="importFormRef" @success="getList" :treeId="treeId" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
@@ -232,6 +232,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const tree = ref()
+const treeId = ref()
 
 /** 查询列表 */
 const getList = async () => {
@@ -261,7 +262,7 @@ const resetQuery = () => {
 const handleSelected = async (row) => {
   const ids = await tree.value.getIdsById(row)
   queryParams.treeIds = ids.join(',')
-
+  treeId.value = row.id
   await getList()
 }
 
@@ -274,7 +275,8 @@ const openForm = (type: string, row?: number) => {
 /** 用户导入 */
 const importFormRef = ref()
 const handleImport = () => {
-  importFormRef.value.open()
+  if (treeId.value) importFormRef.value.open()
+  else message.warning('请先选择层级')
 }
 
 /** 导出按钮操作 */
@@ -286,7 +288,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await DeviceApi.exportDevice(queryParams)
-    download.excel(data, '用户数据.xls')
+    download.excel(data, '设备列表.xls')
   } catch {
   } finally {
     exportLoading.value = false

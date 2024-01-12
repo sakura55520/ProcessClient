@@ -83,9 +83,9 @@ const submitForm = async () => {
 /** 文件上传成功 */
 const emits = defineEmits(['success'])
 const submitFormSuccess = (response: any) => {
-  if (response.code !== 0) {
+  if (response.code !== 200) {
     message.error(response.msg)
-    formLoading.value = false
+    resetForm()
     return
   }
   // 拼接提示语
@@ -103,6 +103,7 @@ const submitFormSuccess = (response: any) => {
     text += '< ' + username + ': ' + data.failureUsernames[username] + ' >'
   }
   message.alert(text)
+  dialogVisible.value = false
   // 发送操作成功的事件
   emits('success')
 }
@@ -110,14 +111,16 @@ const submitFormSuccess = (response: any) => {
 /** 上传错误提示 */
 const submitFormError = (): void => {
   message.error('上传失败，请您重新上传！')
-  formLoading.value = false
+  resetForm()
 }
 
 /** 重置表单 */
 const resetForm = () => {
-  // 重置上传状态和文件
-  formLoading.value = false
-  uploadRef.value?.clearFiles()
+  nextTick(() => {
+    // 重置上传状态和文件
+    formLoading.value = false
+    uploadRef.value?.clearFiles()
+  })
 }
 
 /** 文件数超出提示 */
