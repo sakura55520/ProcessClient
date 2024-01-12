@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" title="用户导入" width="400">
+  <Dialog v-model="dialogVisible" title="备件导入" width="400">
     <el-upload
       ref="uploadRef"
       v-model:file-list="fileList"
@@ -20,17 +20,17 @@
         <div class="el-upload__tip text-center">
           <div class="el-upload__tip">
             <el-checkbox v-model="updateSupport" />
-            是否更新已经存在的用户数据
+            是否更新已经存在的备件数据
           </div>
           <span>仅允许导入 xls、xlsx 格式文件。</span>
-          <el-link
+          <!-- <el-link
             :underline="false"
             style="font-size: 12px; vertical-align: baseline"
             type="primary"
             @click="importTemplate"
           >
             下载模板
-          </el-link>
+          </el-link> -->
         </div>
       </template>
     </el-upload>
@@ -41,11 +41,11 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as UserApi from '@/api/system/user'
+import * as SparePartApi from '@/api/model/sparePart'
 import { getAccessToken, getTenantId } from '@/utils/auth'
 import download from '@/utils/download'
 
-defineOptions({ name: 'SystemUserImportForm' })
+defineOptions({ name: 'SparePartImportForm' })
 
 const message = useMessage() // 消息弹窗
 
@@ -53,7 +53,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
 const uploadRef = ref()
 const importUrl =
-  import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/system/user/import'
+  import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/system/repair/import'
 const uploadHeaders = ref() // 上传 Header 头
 const fileList = ref([]) // 文件列表
 const updateSupport = ref(0) // 是否更新已经存在的用户数据
@@ -83,9 +83,9 @@ const submitForm = async () => {
 /** 文件上传成功 */
 const emits = defineEmits(['success'])
 const submitFormSuccess = (response: any) => {
-  if (response.code !== 0) {
+  if (response.code !== 200) {
     message.error(response.msg)
-    formLoading.value = false
+    resetForm()
     return
   }
   // 拼接提示语
@@ -103,6 +103,7 @@ const submitFormSuccess = (response: any) => {
     text += '< ' + username + ': ' + data.failureUsernames[username] + ' >'
   }
   message.alert(text)
+  dialogVisible.value = false
   // 发送操作成功的事件
   emits('success')
 }
@@ -110,14 +111,16 @@ const submitFormSuccess = (response: any) => {
 /** 上传错误提示 */
 const submitFormError = (): void => {
   message.error('上传失败，请您重新上传！')
-  formLoading.value = false
+  resetForm()
 }
 
 /** 重置表单 */
 const resetForm = () => {
-  // 重置上传状态和文件
-  formLoading.value = false
-  uploadRef.value?.clearFiles()
+  nextTick(() => {
+    // 重置上传状态和文件
+    formLoading.value = false
+    uploadRef.value?.clearFiles()
+  })
 }
 
 /** 文件数超出提示 */
@@ -126,8 +129,8 @@ const handleExceed = (): void => {
 }
 
 /** 下载模板操作 */
-const importTemplate = async () => {
-  const res = await UserApi.importUserTemplate()
-  download.excel(res, '用户导入模版.xls')
-}
+// const importTemplate = async () => {
+//   const res = await SparePartApi.importUserTemplate()
+//   download.excel(res, '用户导入模版.xls')
+// }
 </script>

@@ -31,12 +31,12 @@
         <el-button type="primary" plain @click="openForm('create')">
           <Icon icon="ep:plus" /> 新增
         </el-button>
-        <!-- <el-button type="warning" plain @click="handleImport">
+        <el-button type="warning" plain @click="handleImport">
           <Icon icon="ep:upload" /> 导入
-        </el-button> -->
-        <!-- <el-button type="success" plain @click="handleExport" :loading="exportLoading">
+        </el-button>
+        <el-button type="success" plain @click="handleExport" :loading="exportLoading">
           <Icon icon="ep:download" />导出
-        </el-button> -->
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -266,7 +266,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await SparePartApi.exportSparePart(queryParams)
-    download.excel(data, '用户数据.xls')
+    download.excel(data, '备件列表.xls')
   } catch {
   } finally {
     exportLoading.value = false
