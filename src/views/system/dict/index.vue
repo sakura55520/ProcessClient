@@ -88,8 +88,14 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column align="center" label="字典编号" prop="id" />
-      <el-table-column align="center" label="字典名称" prop="name" show-overflow-tooltip />
-      <el-table-column align="center" label="字典类型" prop="type" width="300" />
+      <el-table-column
+        align="center"
+        label="字典名称"
+        prop="name"
+        show-overflow-tooltip
+        width="250"
+      />
+      <el-table-column align="center" label="字典类型" prop="type" width="280" />
       <el-table-column align="center" label="状态" prop="status">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
@@ -103,7 +109,7 @@
         prop="createTime"
         width="180"
       />
-      <el-table-column align="center" label="操作">
+      <el-table-column align="center" label="操作" fixed="right" width="130">
         <template #default="scope">
           <el-button
             v-hasPermi="['system:dict:update']"
