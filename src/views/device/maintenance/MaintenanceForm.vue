@@ -5,23 +5,36 @@
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="80px"
+      label-width="120px"
     >
-      <el-form-item label="设备" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入岗位标题" />
+      <el-form-item label="设备" prop="eqpId">
+        <device-tree-select v-model:modelValue="formData.eqpId" />
       </el-form-item>
-      <el-form-item label="保养类型" prop="code">
-        <el-input v-model="formData.code" placeholder="请输入岗位编码" />
-      </el-form-item>
-      <el-form-item label="保养归属" prop="sort">
+      <el-form-item label="保养类型" prop="maintenanceType">
         <el-select
           class="select"
-          v-model="formData.eqpStatus"
-          placeholder="请选择设备状态"
+          v-model="formData.maintenanceType"
+          placeholder="请选择保养类型"
+          filterable
+          @change="handleMaintenanceTypeChange"
+        >
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.MAINTENANCE_TYPE)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="保养归属" prop="maintenanceAffiliation">
+        <el-select
+          class="select"
+          v-model="formData.maintenanceAffiliation"
+          placeholder="请选择保养归属"
           filterable
         >
           <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_EQPSTATUS)"
+            v-for="dict in maintenanceAffiliationList"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -33,12 +46,9 @@
           style="width: 100%"
           v-model="formData.time"
           type="datetime"
-          placeholder="请输入入厂时间"
+          placeholder="请输入预计完成时间"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" placeholder="请输备注" type="textarea" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -49,7 +59,6 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CommonStatusEnum } from '@/utils/constants'
 import * as PostApi from '@/api/system/post'
 
 defineOptions({ name: 'SystemPostForm' })
@@ -63,20 +72,26 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
   id: undefined,
-  name: '',
-  code: '',
-  sort: 0,
-  status: CommonStatusEnum.ENABLE,
-  remark: ''
+  eqpId: undefined,
+  maintenanceType: '',
+  maintenanceAffiliation: '',
+  time: undefined
 })
 const formRules = reactive({
-  name: [{ required: true, message: '岗位标题不能为空', trigger: 'blur' }],
-  code: [{ required: true, message: '岗位编码不能为空', trigger: 'change' }],
-  sort: [{ required: true, message: '岗位顺序不能为空', trigger: 'change' }],
-  status: [{ required: true, message: '岗位状态不能为空', trigger: 'change' }],
-  remark: [{ required: false, message: '岗位内容不能为空', trigger: 'blur' }]
+  eqpId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
+  maintenanceType: [{ required: true, message: '保养类型不能为空', trigger: 'change' }],
+  maintenanceAffiliation: [{ required: true, message: '保养归属不能为空', trigger: 'change' }],
+  time: [{ required: true, message: '预计完成时间不能为空', trigger: 'change' }]
 })
 const formRef = ref() // 表单 Ref
+const maintenanceAffiliationList = ref<any[]>([])
+
+const maintenanceTypeMap = {
+  年度保养: 'MAINTENANCE_YEAR',
+  半年度保养: 'MAINTENANCE_HALF',
+  季度保养: 'MAINTENANCE_QUARTER',
+  月度保养: 'MAINTENANCE_MONTH'
+}
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -89,6 +104,8 @@ const open = async (type: string, id?: number) => {
     formLoading.value = true
     try {
       formData.value = await PostApi.getPost(id)
+      maintenanceAffiliationList.value =
+        getIntDictOptions(DICT_TYPE[maintenanceTypeMap[formData.value.maintenanceType]]) || []
     } finally {
       formLoading.value = false
     }
@@ -126,12 +143,21 @@ const submitForm = async () => {
 const resetForm = () => {
   formData.value = {
     id: undefined,
-    name: '',
-    code: '',
-    sort: undefined,
-    status: CommonStatusEnum.ENABLE,
-    remark: ''
+    eqpId: undefined,
+    maintenanceType: '',
+    maintenanceAffiliation: '',
+    time: undefined
   } as any
   formRef.value?.resetFields()
 }
+
+const handleMaintenanceTypeChange = (value) => {
+  maintenanceAffiliationList.value = getIntDictOptions(DICT_TYPE[maintenanceTypeMap[value]]) || []
+  formData.value.maintenanceAffiliation = ''
+}
 </script>
+<style lang="scss" scoped>
+.select {
+  width: 100%;
+}
+</style>

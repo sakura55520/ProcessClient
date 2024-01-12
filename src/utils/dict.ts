@@ -219,5 +219,12 @@ export enum DICT_TYPE {
   PROCESS_WRAPPER_STATUS = 'process_wrapper_status',
 
   // 工单状态
-  FLOW_STATUS = 'flow_status'
+  FLOW_STATUS = 'flow_status',
+
+  // 保养计划
+  MAINTENANCE_TYPE = 'maintenance_type',
+  MAINTENANCE_YEAR = 'maintenance_year',
+  MAINTENANCE_HALF = 'maintenance_half',
+  MAINTENANCE_QUARTER = 'maintenance_quarter',
+  MAINTENANCE_MONTH = 'maintenance_month'
 }
