@@ -81,7 +81,6 @@ const submitForm = async () => {
     'tenant-id': getTenantId()
   }
   formLoading.value = true
-  console.log(uploadRef.value)
   uploadRef.value!.submit()
 }
 
