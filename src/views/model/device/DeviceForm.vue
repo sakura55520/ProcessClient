@@ -463,18 +463,33 @@
       </el-form-item>
       <h3>文档资料</h3>
       <el-form-item>
-        <CustomUploadFile
-          v-model:modelValue="formData.documentDatas"
-          :file-type="['doc', 'docx', 'pdf']"
-          :limit="10"
-          :file-size="20"
-        />
+        <el-upload
+          v-model:file-list="formData.documentDatas"
+          action="#"
+          :show-file-list="true"
+          :auto-upload="false"
+          :on-preview="handlePreview"
+          :before-upload="beforeUploadAction"
+          :disabled="disabled"
+        >
+          <div class="doc">
+            <el-button type="primary" class="upload" @click="handleSopImport"
+              ><Icon icon="ep:upload-filled" />选取文件</el-button
+            >
+            <div style="font-size: 12px"> 大小不超过 <b style="color: #f56c6c">20MB</b> </div>
+            <div style="font-size: 12px">
+              格式为 <b style="color: #f56c6c">xlsx,xls,doc,docx,pdf</b> 的文件
+            </div>
+          </div>
+        </el-upload>
       </el-form-item>
     </el-form>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
+    <!-- 设备文档批量导入对话框 -->
+    <SopImportForm ref="SopImportFormRef" @success="handleSopChange" />
   </Dialog>
 </template>
 <script lang="ts" setup>
@@ -484,6 +499,9 @@ import * as DeptApi from '@/api/system/dept'
 import { defaultProps, handleTree } from '@/utils/tree'
 import dayjs from 'dayjs'
 import { isEmpty } from 'lodash-es'
+import SopImportForm from './SopImportForm.vue'
+import { downloadByUrl } from '@/utils/filt'
+import { UploadProps } from 'element-plus'
 
 defineOptions({ name: 'SystemUserForm' })
 const { t } = useI18n() // 国际化
@@ -564,6 +582,26 @@ const deletePerson = (index) => {
   const persons = [...formData.value.persons]
   persons.splice(index, 1)
   formData.value.persons = persons
+}
+
+/** 设备文档导入 */
+const SopImportFormRef = ref()
+const disabled = ref(false)
+const handleSopImport = (e) => {
+  disabled.value = true
+  setTimeout(() => {
+    disabled.value = false
+  }, 200)
+  SopImportFormRef.value.open()
+}
+
+const handleSopChange = (value) => {
+  formData.value.documentDatas.push(value)
+}
+
+// 预览上传文件
+const handlePreview: UploadProps['onPreview'] = (uploadFile) => {
+  downloadByUrl({ fileName: uploadFile.name, url: uploadFile.url })
 }
 
 /** 打开弹窗 */
@@ -708,5 +746,14 @@ const resetForm = () => {
 .module-type {
   display: flex;
   align-items: center;
+}
+
+.doc {
+  display: flex;
+  flex-direction: column;
+}
+
+.upload {
+  width: 104px;
 }
 </style>

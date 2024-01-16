@@ -2,7 +2,7 @@
   <div class="tab-container">
     <div class="left">
       <ContentWrap class="h-1/1">
-        <device-tree ref="tree" @handleSelected="handleSelected" />
+        <factory-tree ref="tree" @handleSelected="handleSelected" />
       </ContentWrap>
     </div>
     <div class="right">
@@ -35,6 +35,9 @@
             </el-button>
             <el-button type="success" plain @click="handleExport" :loading="exportLoading">
               <Icon icon="ep:download" />导出
+            </el-button>
+            <el-button type="warning" plain @click="handleSopBatchImport">
+              <Icon icon="ep:upload" /> 设备文档批量导入
             </el-button>
           </el-form-item>
         </el-form>
@@ -207,6 +210,8 @@
   <DeviceForm ref="formRef" @success="getList" />
   <!-- 用户导入对话框 -->
   <DeviceImportForm ref="importFormRef" @success="getList" :treeId="treeId" />
+  <!-- 设备文档批量导入对话框 -->
+  <SopBatchImportForm ref="SopBatchImportFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
@@ -215,6 +220,7 @@ import download from '@/utils/download'
 import * as DeviceApi from '@/api/model/device'
 import DeviceForm from './DeviceForm.vue'
 import DeviceImportForm from './DeviceImportForm.vue'
+import SopBatchImportForm from './SopBatchImportForm.vue'
 
 defineOptions({ name: 'ModelDevice' })
 
@@ -293,6 +299,12 @@ const handleExport = async () => {
   } finally {
     exportLoading.value = false
   }
+}
+
+/** sop文档批量导入 */
+const SopBatchImportFormRef = ref()
+const handleSopBatchImport = () => {
+  SopBatchImportFormRef.value.open()
 }
 
 /** 删除按钮操作 */
