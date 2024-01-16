@@ -140,7 +140,7 @@ const handleTree = (treeData, newTree, levels, leafs) => {
 }
 
 const getTree = async () => {
-  const data = await FactoryApi.getFactory()
+  const data = await FactoryApi.getEqpTree(1)
   const newTree = []
   const levelList = []
   const leafList = []
@@ -204,6 +204,7 @@ watch(searchText, (val) => {
   .levels-tree {
     display: flex;
     gap: 10px;
+    height: calc(100% - 76px);
     .levels {
       display: flex;
       flex-direction: column;
@@ -214,6 +215,7 @@ watch(searchText, (val) => {
     }
     .tree {
       width: 100%;
+      overflow: auto;
       .custom-tree-node {
         flex: 1;
         display: flex;

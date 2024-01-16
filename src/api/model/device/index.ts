@@ -64,3 +64,8 @@ export const deleteProcess = (params) => {
 export const getMaintenanceSchedule = (params) => {
   return request.get({ url: '/bpm/device-maintanence/ledger-page', params })
 }
+
+// 批量保存sop文档
+export const batchSaveSop = (data) => {
+  return request.post({ url: '/system/eqp/batchsavesop', data })
+}
