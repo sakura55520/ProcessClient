@@ -1,6 +1,6 @@
 <template>
   <ContentWrap class="container">
-    <factory-tree :editable="true" />
+    <factory-edit-tree :editable="true" />
   </ContentWrap>
 </template>
 <script lang="ts" setup></script>
