@@ -89,20 +89,20 @@ const submitFormSuccess = (response: any) => {
     return
   }
   // 拼接提示语
-  const data = response.data
-  let text = '上传成功数量：' + data.createUsernames.length + ';'
-  for (let username of data.createUsernames) {
-    text += '< ' + username + ' >'
-  }
-  text += '更新成功数量：' + data.updateUsernames.length + ';'
-  for (const username of data.updateUsernames) {
-    text += '< ' + username + ' >'
-  }
-  text += '更新失败数量：' + Object.keys(data.failureUsernames).length + ';'
-  for (const username in data.failureUsernames) {
-    text += '< ' + username + ': ' + data.failureUsernames[username] + ' >'
-  }
-  message.alert(text)
+  // const data = response.data
+  // let text = '上传成功数量：' + data.createUsernames.length + ';'
+  // for (let username of data.createUsernames) {
+  //   text += '< ' + username + ' >'
+  // }
+  // text += '更新成功数量：' + data.updateUsernames.length + ';'
+  // for (const username of data.updateUsernames) {
+  //   text += '< ' + username + ' >'
+  // }
+  // text += '更新失败数量：' + Object.keys(data.failureUsernames).length + ';'
+  // for (const username in data.failureUsernames) {
+  //   text += '< ' + username + ': ' + data.failureUsernames[username] + ' >'
+  // }
+  message.success('上传成功')
   dialogVisible.value = false
   // 发送操作成功的事件
   emits('success')
