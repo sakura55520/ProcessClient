@@ -41,11 +41,11 @@
           :checkable="true"
         />
       </el-form-item>
-      <!-- <el-form-item label="定时任务" prop="job">
-        <el-select v-model="formData.formId" clearable style="width: 100%">
+      <el-form-item v-if="showJob" label="定时任务" prop="quartzId">
+        <el-select v-model="formData.quartzId" clearable style="width: 100%">
           <el-option v-for="job in jobList" :key="job.id" :label="job.name" :value="job.id" />
         </el-select>
-      </el-form-item> -->
+      </el-form-item>
       <el-form-item label="流程描述" prop="description">
         <el-input v-model="formData.description" clearable type="textarea" />
       </el-form-item>
@@ -126,6 +126,11 @@ import * as JobApi from '@/api/infra/job'
 
 defineOptions({ name: 'ModelForm' })
 
+const props = defineProps({
+  processTypeMap: Object
+})
+const showJob = ref(false)
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
@@ -144,7 +149,8 @@ const formData = ref({
   formCustomCreatePath: '',
   formCustomViewPath: '',
   processTreeId: undefined,
-  eqpIds: []
+  eqpIds: [],
+  quartzId: undefined
 })
 const formRules = reactive({
   category: [{ required: true, message: '参数分类不能为空', trigger: 'blur' }],
@@ -181,7 +187,7 @@ const open = async (type: string, row?) => {
   // 获得流程表单的下拉框的数据
   formList.value = await FormApi.getSimpleFormList()
   // 获取定时任务的下拉框的数据
-  // jobList.value = await JobApi.getJobList()
+  jobList.value = await JobApi.getJobList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -238,8 +244,24 @@ const resetForm = () => {
     formCustomCreatePath: '',
     formCustomViewPath: '',
     processTreeId: undefined,
-    eqpIds: []
+    eqpIds: [],
+    quartzId: undefined
   }
   formRef.value?.resetFields()
 }
+
+watch(
+  () => formData.value.processTreeId,
+  (val) => {
+    if (props.processTypeMap?.[val]?.dictType === 'process_check_type') {
+      showJob.value = true
+    } else {
+      showJob.value = false
+      formData.value.quartzId = undefined
+    }
+  },
+  {
+    immediate: true
+  }
+)
 </script>

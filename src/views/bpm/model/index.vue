@@ -232,7 +232,7 @@
     ></div>
   </div>
   <!-- 表单弹窗：添加/修改流程 -->
-  <ModelForm ref="formRef" @success="getList" />
+  <ModelForm ref="formRef" @success="getList" :processTypeMap="processTypeMap" />
 
   <!-- 表单弹窗：导入流程 -->
   <ModelImportForm ref="importFormRef" @success="getList" />
