@@ -3,14 +3,14 @@
     <!-- <el-switch v-model="approval" /> -->
     <el-table :data="formPermissionList" border style="width: 100%" size="small">
       <el-table-column prop="name" label="表单字段" />
-      <el-table-column prop="hidden" width="80">
+      <el-table-column prop="hidden" width="100">
         <template #header>
           <div class="table-btn">
             <el-checkbox
               v-model="hiddenAll"
               @change="setHiddenAll"
               :indeterminate="hiddenIndeterminate"
-            /><div>隐藏</div>
+            /><div>是否隐藏</div>
           </div>
         </template>
         <template #default="scope">
@@ -20,14 +20,14 @@
           />
         </template>
       </el-table-column>
-      <el-table-column prop="disabled" width="80">
+      <el-table-column prop="disabled" width="100">
         <template #header>
           <div class="table-btn">
             <el-checkbox
               v-model="disabledAll"
               @change="setDisabledAll"
               :indeterminate="disabledIndeterminate"
-            /><div>禁用</div>
+            /><div>是否不可填</div>
           </div>
         </template>
         <template #default="scope">

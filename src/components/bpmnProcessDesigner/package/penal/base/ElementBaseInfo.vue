@@ -32,6 +32,8 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { cloneDeep } from 'lodash-es'
+
 defineOptions({ name: 'ElementBaseInfo' })
 
 const message = useMessage() // 消息弹窗
@@ -57,6 +59,8 @@ const rules = reactive({
   id: [{ required: true, message: '流程标识不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }]
 })
+
+const formPermissionMap: any = inject('formPermissionMap')
 
 const bpmnInstances = () => (window as any)?.bpmnInstances
 const resetBaseInfo = () => {
@@ -109,6 +113,8 @@ const handleIDUpdate = (value) => {
     elementBaseInfo.value['id'] = oldID.value
     return
   }
+  formPermissionMap.value[value] = cloneDeep(formPermissionMap.value[oldID.value] || {})
+  delete formPermissionMap.value[oldID.value]
   oldID.value = value
   updateBaseInfo('id')
 }
