@@ -41,6 +41,11 @@
           :checkable="true"
         />
       </el-form-item>
+      <!-- <el-form-item label="定时任务" prop="job">
+        <el-select v-model="formData.formId" clearable style="width: 100%">
+          <el-option v-for="job in jobList" :key="job.id" :label="job.name" :value="job.id" />
+        </el-select>
+      </el-form-item> -->
       <el-form-item label="流程描述" prop="description">
         <el-input v-model="formData.description" clearable type="textarea" />
       </el-form-item>
@@ -117,6 +122,7 @@ import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { ElMessageBox } from 'element-plus'
 import * as ModelApi from '@/api/bpm/model'
 import * as FormApi from '@/api/bpm/form'
+import * as JobApi from '@/api/infra/job'
 
 defineOptions({ name: 'ModelForm' })
 
@@ -151,6 +157,7 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 const formList = ref([]) // 流程表单的下拉框的数据
+const jobList = ref([]) // 定时任务的下拉框的数据
 
 /** 打开弹窗 */
 const open = async (type: string, row?) => {
@@ -173,6 +180,8 @@ const open = async (type: string, row?) => {
   }
   // 获得流程表单的下拉框的数据
   formList.value = await FormApi.getSimpleFormList()
+  // 获取定时任务的下拉框的数据
+  // jobList.value = await JobApi.getJobList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 

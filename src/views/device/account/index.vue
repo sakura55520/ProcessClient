@@ -16,93 +16,130 @@
       <ContentWrap>
         <div class="title">设备基本信息</div>
         <el-divider class="divider" />
-        <div class="device" v-if="eqpId">
-          <div class="info">
-            <div class="label">设备编号</div>
-            <div class="value">{{ eqp.eqpNumber }}</div>
-          </div>
-          <div class="info">
-            <div class="label">设备名称</div>
-            <div class="value">{{ eqp.eqpName }}</div>
-          </div>
-          <div class="info">
-            <div class="label">出厂编号</div>
-            <div class="value">{{ eqp.factoryNumber }}</div>
-          </div>
-          <div class="info">
-            <div class="label">工序</div>
-            <div class="value">{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_PROCESS, eqp.process) }}</div>
-          </div>
-          <div class="info">
-            <div class="label">设备规格型号</div>
-            <div class="value">{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_MODEL, eqp.eqpModel) }}</div>
-          </div>
-          <div class="info">
-            <div class="label">固定资产编号</div>
-            <div class="value">{{ eqp.assetNumber }}</div>
-          </div>
-          <div class="info">
-            <div class="label">设备类型</div>
-            <div class="value">{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_TYPE, eqp.eqpType) }}</div>
-          </div>
-          <div class="info">
-            <div class="label">使用部门</div>
-            <div class="value">{{
-              getDictLabel(DICT_TYPE.SYSTEM_EQP_DEPARTMENT, eqp.dept?.name)
-            }}</div>
-          </div>
-          <div class="info">
-            <div class="label">安装地点</div>
-            <div class="value">{{ eqp.installLocation }}</div>
-          </div>
-          <div class="info">
-            <div class="label">验收状态</div>
-            <div class="value">{{
-              getDictLabel(DICT_TYPE.SYSTEM_EQP_INSPECTIONSTATUS, eqp.inspectionStatus)
-            }}</div>
-          </div>
-          <div class="info">
-            <div class="label">设备状态</div>
-            <div class="value">{{
-              getDictLabel(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, eqp.eqpStatus)
-            }}</div>
-          </div>
-          <div class="info">
-            <div class="label">生产厂家</div>
-            <div class="value">{{ eqp.manufacturer }}</div>
-          </div>
-          <div class="info">
-            <div class="label">入厂时间</div>
-            <div class="value">{{ eqp.manufactureDate }}</div>
-          </div>
-          <div class="info">
-            <div class="label">使用期限</div>
-            <div class="value">{{ eqp.expiryPeriod + ' ' + eqp.expiryPeriodUnit }}</div>
-          </div>
-          <div class="info">
-            <div class="label">设备照片</div>
-            <div class="list">
-              <el-image
-                style="width: 150px; height: 150px"
-                v-for="item in eqp.equipmentPhotos"
-                :key="item.id"
-                :src="item.url"
-                fit="cover"
-              />
+        <div class="device-detail" v-if="eqpId">
+          <div class="device">
+            <div class="info">
+              <div class="label">设备编号</div>
+              <div class="value">{{ eqp.eqpNumber }}</div>
+            </div>
+            <div class="info">
+              <div class="label">设备名称</div>
+              <div class="value">{{ eqp.eqpName }}</div>
+            </div>
+            <div class="info">
+              <div class="label">出厂编号</div>
+              <div class="value">{{ eqp.factoryNumber }}</div>
+            </div>
+            <div class="info">
+              <div class="label">工序</div>
+              <div class="value">{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_PROCESS, eqp.process) }}</div>
+            </div>
+            <div class="info">
+              <div class="label">类别</div>
+              <div class="value">{{
+                getDictLabel(DICT_TYPE.SYSTEM_EQP_CATEGORY, eqp.category)
+              }}</div>
+            </div>
+            <div class="info">
+              <div class="label">层级</div>
+              <div class="value">{{ treeMap[eqp.treeId] }}</div>
+            </div>
+            <div class="info">
+              <div class="label">设备规格型号</div>
+              <div class="value">{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_MODEL, eqp.eqpModel) }}</div>
+            </div>
+            <div class="info">
+              <div class="label">固定资产编号</div>
+              <div class="value">{{ eqp.assetNumber }}</div>
+            </div>
+            <div class="info">
+              <div class="label">设备类型</div>
+              <div class="value">{{ getDictLabel(DICT_TYPE.SYSTEM_EQP_TYPE, eqp.eqpType) }}</div>
+            </div>
+            <div class="info">
+              <div class="label">安装地点</div>
+              <div class="value">{{ eqp.installLocation }}</div>
+            </div>
+            <div class="info">
+              <div class="label">验收状态</div>
+              <div class="value">{{
+                getDictLabel(DICT_TYPE.SYSTEM_EQP_INSPECTIONSTATUS, eqp.inspectionStatus)
+              }}</div>
+            </div>
+            <div class="info">
+              <div class="label">设备状态</div>
+              <div class="value">{{
+                getDictLabel(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, eqp.eqpStatus)
+              }}</div>
+            </div>
+            <div class="info">
+              <div class="label">生产厂家</div>
+              <div class="value">{{ eqp.manufacturer }}</div>
+            </div>
+            <div class="info">
+              <div class="label">入厂时间</div>
+              <div class="value">{{ eqp.manufactureDate }}</div>
+            </div>
+            <div class="info">
+              <div class="label">使用期限</div>
+              <div class="value">{{ eqp.expiryPeriod + ' ' + eqp.expiryPeriodUnit }}</div>
+            </div>
+            <div class="info">
+              <div class="label">使用部门</div>
+              <div class="value">{{
+                getDictLabel(DICT_TYPE.SYSTEM_EQP_DEPARTMENT, eqp.dept?.name)
+              }}</div>
             </div>
           </div>
-          <div class="info">
-            <div class="label">文档资料</div>
-            <div class="list">
-              <el-button
-                @click="() => handleDownload(item)"
-                type="primary"
-                link
-                v-for="item in eqp.documentDatas"
-                :key="item.id"
-              >
-                {{ item.name }}
-              </el-button>
+          <div class="device-list-info">
+            <div class="info">
+              <div class="label">组件</div>
+              <div class="list">
+                <div class="item" v-for="(item, index) in eqp.eqpModuleVos" :key="index">
+                  <div>{{ item.moduleTypeName }}</div>
+                  <div>{{ item.moduleName }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="info">
+              <div class="label">负责人</div>
+              <div class="list">
+                <div class="item" v-for="(item, index) in eqp.persons" :key="index">
+                  <div>{{ item.name }}</div>
+                  <div>{{ item.tel }}</div>
+                  <div>{{ item.remark }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="info">
+              <div class="label">备注</div>
+              <div class="value">{{ eqp.remark }}</div>
+            </div>
+            <div class="info">
+              <div class="label">设备照片</div>
+              <div class="images">
+                <el-image
+                  style="width: 150px; height: 150px"
+                  v-for="item in eqp.equipmentPhotos"
+                  :key="item.id"
+                  :src="item.url"
+                  fit="cover"
+                />
+              </div>
+            </div>
+            <div class="info">
+              <div class="label">文档资料</div>
+              <div class="list">
+                <el-button
+                  @click="() => handleDownload(item)"
+                  type="primary"
+                  link
+                  v-for="item in eqp.documentDatas"
+                  :key="item.id"
+                >
+                  {{ item.name }}
+                </el-button>
+              </div>
             </div>
           </div>
         </div>
@@ -154,9 +191,11 @@ import Maintanence from './Maintanence.vue'
 import FormDetail from './FormDetail.vue'
 import * as DeviceApi from '@/api/model/device'
 import * as TaskApi from '@/api/bpm/task'
+import * as FactoryApi from '@/api/model/factory'
 import dayjs from 'dayjs'
 import { downloadByUrl } from '@/utils/filt'
 import ProcessInstanceTasks from '@/components/ProcessInstanceTasks/ProcessInstanceTasks.vue'
+import { isEmpty } from 'lodash-es'
 
 defineOptions({ name: 'DeviceAccount' })
 
@@ -188,7 +227,12 @@ const eqp = ref({
   process: '',
   eqpType: '',
   inspectionStatus: '',
-  eqpStatus: ''
+  eqpStatus: '',
+  category: '',
+  treeId: '',
+  eqpModuleVos: [],
+  persons: [],
+  remark: ''
 })
 
 const FormDetailRef = ref()
@@ -266,6 +310,27 @@ const tabChange = () => {
   repair.value.setCurrentRow()
 }
 
+const treeMap = ref({})
+
+const handleTree = (treeData) => {
+  treeData.forEach((item) => {
+    if (item.hide) return
+
+    treeMap.value[item.id] = item.name
+
+    if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees)
+  })
+}
+
+const getTree = async () => {
+  const data = await FactoryApi.getFactory()
+  handleTree(data)
+}
+
+onMounted(() => {
+  getTree()
+})
+
 watch(eqpId, (val) => {
   getEqpDetail()
 })
@@ -304,28 +369,55 @@ watch(eqpId, (val) => {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 20px;
-      .info {
-        .label {
-          font-size: 14px;
+    }
+    .device-list-info {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .info {
+      font-size: 14px;
+      .value {
+        display: flex;
+        align-items: center;
+        background: #f0f0f0;
+        min-height: 30px;
+        padding: 0px 6px;
+        border-radius: 5px;
+      }
+      .list {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        justify-content: center;
+        background: #f0f0f0;
+        min-height: 30px;
+        padding: 6px;
+        border-radius: 5px;
+        gap: 5px;
+        .el-button + .el-button {
+          margin-left: 0px;
         }
-        .value {
+
+        .item {
           display: flex;
           align-items: center;
-          background: #f0f0f0;
-          min-height: 30px;
-          font-size: 14px;
-          padding: 0px 6px;
-          border-radius: 5px;
-        }
-        .list {
-          display: flex;
-          flex-direction: column;
-          align-items: start;
-          gap: 5px;
-          .el-button + .el-button {
-            margin-left: 0px;
+          gap: 20px;
+          > div {
+            width: 100px;
           }
         }
+      }
+
+      .images {
+        display: flex;
+        background: #f0f0f0;
+        min-height: 30px;
+        padding: 10px;
+        border-radius: 5px;
+        gap: 10px;
+        flex-wrap: wrap;
       }
     }
     .noEqp {
