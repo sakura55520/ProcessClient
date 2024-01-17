@@ -1,0 +1,31 @@
+import request from '@/config/axios'
+
+// 获取保养计划
+export const getMaintenancePlan = (params) => {
+  return request.get({ url: '/bpm/maintanence-plan/get', params })
+}
+
+// 保养计划分页
+export const getMaintenancePlanPage = (params) => {
+  return request.get({ url: '/bpm/maintanence-plan/page', params })
+}
+
+// 创建保养计划
+export const createMaintenancePlan = (data) => {
+  return request.post({ url: '/bpm/maintanence-plan/create', data })
+}
+
+// 更新保养计划
+export const updateMaintenancePlan = (data) => {
+  return request.put({ url: '/bpm/maintanence-plan/update', data })
+}
+
+// 删除保养计划
+export const deleteMaintenancePlan = (params) => {
+  return request.delete({ url: '/bpm/maintanence-plan/delete', params })
+}
+
+// 导出保养计划 Excel
+export const exportMaintenancePlan = (params) => {
+  return request.get({ url: '/bpm/maintanence-plan/export-excel', params })
+}

@@ -61,3 +61,8 @@ export const runJob = (id: number) => {
 export const getJobNextTimes = (id: number) => {
   return request.get({ url: '/infra/job/get_next_times?id=' + id })
 }
+
+// 获得定时任务列表
+export const getJobList = () => {
+  return request.get({ url: '/infra/job/listjob' })
+}

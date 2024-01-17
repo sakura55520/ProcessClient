@@ -223,9 +223,9 @@ export enum DICT_TYPE {
   FLOW_STATUS = 'flow_status',
 
   // 保养计划
-  MAINTENANCE_TYPE = 'maintenance_type',
-  MAINTENANCE_YEAR = 'maintenance_year',
-  MAINTENANCE_HALF = 'maintenance_half',
-  MAINTENANCE_QUARTER = 'maintenance_quarter',
-  MAINTENANCE_MONTH = 'maintenance_month'
+  MAINTENANCE_PLAN_TYPES = 'maintanence_plan_types',
+  MAINTENANCE_YEAR = 'maintanence_year',
+  MAINTENANCE_HALF = 'maintanence_half',
+  MAINTENANCE_QUARTER = 'maintanence_quarter',
+  MAINTENANCE_MONTH = 'maintanence_month'
 }

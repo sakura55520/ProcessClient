@@ -10,44 +10,38 @@
       <el-form-item label="设备" prop="eqpId">
         <device-tree-select v-model:modelValue="formData.eqpId" />
       </el-form-item>
-      <el-form-item label="保养类型" prop="maintenanceType">
+      <el-form-item label="保养类型" prop="type">
         <el-select
           class="select"
-          v-model="formData.maintenanceType"
+          v-model="formData.type"
           placeholder="请选择保养类型"
           filterable
-          @change="handleMaintenanceTypeChange"
+          @change="handleTypeChange"
         >
           <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.MAINTENANCE_TYPE)"
+            v-for="dict in getIntDictOptions(DICT_TYPE.MAINTENANCE_PLAN_TYPES)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="保养归属" prop="maintenanceAffiliation">
-        <el-select
-          class="select"
-          v-model="formData.maintenanceAffiliation"
-          placeholder="请选择保养归属"
-          filterable
-        >
+      <el-form-item label="保养归属" prop="belong">
+        <el-select class="select" v-model="formData.belong" placeholder="请选择保养归属" filterable>
           <el-option
-            v-for="dict in maintenanceAffiliationList"
+            v-for="dict in belongList"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="预计完成时间" prop="time">
+      <el-form-item label="预计完成时间" prop="planCompleteTime">
         <el-date-picker
           style="width: 100%"
-          v-model="formData.time"
+          v-model="formData.planCompleteTime"
           type="datetime"
           placeholder="请输入预计完成时间"
-          value-format="YYYY-MM-DD HH:mm:ss"
         />
       </el-form-item>
     </el-form>
@@ -59,7 +53,7 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as PostApi from '@/api/system/post'
+import * as MaintenanceApi from '@/api/model/maintenance'
 
 defineOptions({ name: 'SystemPostForm' })
 
@@ -73,18 +67,18 @@ const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
   id: undefined,
   eqpId: undefined,
-  maintenanceType: '',
-  maintenanceAffiliation: '',
-  time: undefined
+  type: '',
+  belong: '',
+  planCompleteTime: ''
 })
 const formRules = reactive({
   eqpId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
-  maintenanceType: [{ required: true, message: '保养类型不能为空', trigger: 'change' }],
-  maintenanceAffiliation: [{ required: true, message: '保养归属不能为空', trigger: 'change' }],
-  time: [{ required: true, message: '预计完成时间不能为空', trigger: 'change' }]
+  type: [{ required: true, message: '保养类型不能为空', trigger: 'blur' }],
+  belong: [{ required: true, message: '保养归属不能为空', trigger: 'blur' }],
+  planCompleteTime: [{ required: true, message: '预计完成时间不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const maintenanceAffiliationList = ref<any[]>([])
+const belongList = ref<any[]>([])
 
 const maintenanceTypeMap = {
   年度保养: 'MAINTENANCE_YEAR',
@@ -103,9 +97,8 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await PostApi.getPost(id)
-      maintenanceAffiliationList.value =
-        getIntDictOptions(DICT_TYPE[maintenanceTypeMap[formData.value.maintenanceType]]) || []
+      formData.value = await MaintenanceApi.getMaintenancePlan({ id })
+      belongList.value = getIntDictOptions(DICT_TYPE[maintenanceTypeMap[formData.value.type]]) || []
     } finally {
       formLoading.value = false
     }
@@ -123,12 +116,15 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as PostApi.PostVO
+    const data = {
+      ...formData.value,
+      planCompleteTime: formData.value.planCompleteTime?.valueOf()
+    }
     if (formType.value === 'create') {
-      await PostApi.createPost(data)
+      await MaintenanceApi.createMaintenancePlan(data)
       message.success(t('common.createSuccess'))
     } else {
-      await PostApi.updatePost(data)
+      await MaintenanceApi.updateMaintenancePlan(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -144,16 +140,16 @@ const resetForm = () => {
   formData.value = {
     id: undefined,
     eqpId: undefined,
-    maintenanceType: '',
-    maintenanceAffiliation: '',
-    time: undefined
+    type: '',
+    belong: '',
+    planCompleteTime: undefined
   } as any
   formRef.value?.resetFields()
 }
 
-const handleMaintenanceTypeChange = (value) => {
-  maintenanceAffiliationList.value = getIntDictOptions(DICT_TYPE[maintenanceTypeMap[value]]) || []
-  formData.value.maintenanceAffiliation = ''
+const handleTypeChange = (value) => {
+  belongList.value = getIntDictOptions(DICT_TYPE[maintenanceTypeMap[value]]) || []
+  formData.value.belong = ''
 }
 </script>
 <style lang="scss" scoped>
