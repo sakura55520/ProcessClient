@@ -8,10 +8,10 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="设备" prop="name">
+      <el-form-item label="设备编号" prop="eqpName">
         <el-input
-          v-model="queryParams.name"
-          placeholder="请输入设备名称"
+          v-model="queryParams.eqpName"
+          placeholder="请输入设备编号"
           clearable
           @keyup.enter="handleQuery"
         />
@@ -19,21 +19,13 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="openForm('create')"
-          v-hasPermi="['system:post:create']"
-        >
+        <el-button type="primary" plain @click="openForm('create')">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
-        <el-button
-          type="success"
-          plain
-          @click="handleExport"
-          :loading="exportLoading"
-          v-hasPermi="['infra:config:export']"
-        >
+        <el-button type="warning" plain @click="handleImport">
+          <Icon icon="ep:upload" /> 导入
+        </el-button>
+        <el-button type="success" plain @click="handleExport" :loading="exportLoading">
           <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
       </el-form-item>
@@ -43,16 +35,12 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="设备名称" align="center" prop="id" />
-      <el-table-column label="设备编号" align="center" prop="name" />
-      <el-table-column label="规格型号" align="center" prop="code" />
-      <el-table-column label="保养类型" align="center" prop="sort" />
-      <el-table-column label="状态" align="center" prop="remark" />
-      <el-table-column label="保养归属" align="center" prop="status">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
-        </template>
-      </el-table-column>
+      <el-table-column label="设备名称" align="center" prop="category" width="150" />
+      <el-table-column label="设备编号" align="center" prop="eqpName" width="120" />
+      <!-- <el-table-column label="规格型号" align="center" prop="code" /> -->
+      <el-table-column label="保养类型" align="center" prop="type" width="120" />
+      <el-table-column label="状态" align="center" prop="status" />
+      <el-table-column label="保养归属" align="center" prop="belong" width="120" />
       <el-table-column
         label="计划时间"
         align="center"
@@ -63,37 +51,25 @@
       <el-table-column
         label="排期时间"
         align="center"
-        prop="createTime"
+        prop="planCompleteTime"
         width="180"
         :formatter="dateFormatter"
       />
       <el-table-column
         label="实际完成时间"
         align="center"
-        prop="createTime"
+        prop="actualCompleteTime"
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="保养单号" align="center" prop="id" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="保养单号" align="center" prop="processInstanceId" />
+      <el-table-column label="备注" align="center" prop="comment" />
+      <el-table-column label="操作" align="center" fixed="right" width="120">
         <template #default="scope">
-          <el-button
-            link
-            type="primary"
-            @click="openForm('update', scope.row.id)"
-            v-hasPermi="['system:post:update']"
-          >
+          <el-button link type="primary" @click="openForm('update', scope.row.id)">
             编辑
           </el-button>
-          <el-button
-            link
-            type="danger"
-            @click="handleDelete(scope.row.id)"
-            v-hasPermi="['system:post:delete']"
-          >
-            删除
-          </el-button>
+          <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -108,15 +84,19 @@
 
   <!-- 表单弹窗：添加/修改 -->
   <MaintenanceForm ref="formRef" @success="getList" />
+
+  <!-- 保养计划导入对话框 -->
+  <MaintenanceImportForm ref="importFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
-import * as PostApi from '@/api/system/post'
+import * as MaintenanceApi from '@/api/model/maintenance'
 import MaintenanceForm from './MaintenanceForm.vue'
+import MaintenanceImportForm from './MaintenanceImportForm.vue'
 
-defineOptions({ name: 'SystemPost' })
+defineOptions({ name: 'DeviceMaintenance' })
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
@@ -127,18 +107,16 @@ const list = ref([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  code: '',
-  name: '',
-  status: undefined
+  eqpName: ''
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
-/** 查询岗位列表 */
+/** 查询保养计划列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PostApi.getPostPage(queryParams)
+    const data = await MaintenanceApi.getMaintenancePlanPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -170,11 +148,17 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await PostApi.deletePost(id)
+    await MaintenanceApi.deleteMaintenancePlan({ id })
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
   } catch {}
+}
+
+/** 保养计划导入 */
+const importFormRef = ref()
+const handleImport = () => {
+  importFormRef.value.open()
 }
 
 /** 导出按钮操作 */
@@ -184,8 +168,8 @@ const handleExport = async () => {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await PostApi.exportPost(queryParams)
-    download.excel(data, '岗位列表.xls')
+    const data = await MaintenanceApi.exportMaintenancePlan(queryParams)
+    download.excel(data, '保养计划.xls')
   } catch {
   } finally {
     exportLoading.value = false

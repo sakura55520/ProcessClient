@@ -60,11 +60,6 @@ export const deleteProcess = (params) => {
   return request.delete({ url: `/bpm/device-${params.processTypeKey}/delete`, params })
 }
 
-// 保养计划
-export const getMaintenanceSchedule = (params) => {
-  return request.get({ url: '/bpm/device-maintanence/ledger-page', params })
-}
-
 // 批量保存sop文档
 export const batchSaveSop = (data) => {
   return request.post({ url: '/system/eqp/batchsavesop', data })
