@@ -23,14 +23,14 @@
             是否更新已经存在的保养计划数据
           </div>
           <span>仅允许导入 xls、xlsx 格式文件。</span>
-          <!-- <el-link
+          <el-link
             :underline="false"
             style="font-size: 12px; vertical-align: baseline"
             type="primary"
             @click="importTemplate"
           >
             下载模板
-          </el-link> -->
+          </el-link>
         </div>
       </template>
     </el-upload>
@@ -41,7 +41,9 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import * as MaintenanceApi from '@/api/model/maintenance'
 import { getAccessToken, getTenantId } from '@/utils/auth'
+import download from '@/utils/download'
 
 defineOptions({ name: 'MaintenanceImportForm' })
 
@@ -88,11 +90,21 @@ const submitFormSuccess = (response: any) => {
   }
   // 拼接提示语
   const data = response.data
-  let text = '<div>上传成功数量：' + data.createPlans.length + '</div>'
+  let text = '<div>新增成功数量：' + data.createPlans.length + '</div>'
+  for (const plan of data.createPlans) {
+    text += `<div style="margin-left:20px;">${plan.eqpName}-${plan.type}-${plan.belong}<div>`
+  }
   text += '<div>更新成功数量：' + data.updatePlans.length + '</div>'
+  for (const plan of data.updatePlans) {
+    text += `<div style="margin-left:20px;">${plan.eqpName}-${plan.type}-${plan.belong}<div>`
+  }
   text += '<div>更新失败数量：' + data.failReasons.length + '</div>'
   for (const fail of data.failReasons) {
-    text += `<div>${fail.eqpName}-${fail.type}-${fail.belong}` + ': ' + fail.failReason + '<div>'
+    text +=
+      `<div style="margin-left:20px;">${fail.eqpName}-${fail.type}-${fail.belong}` +
+      ': ' +
+      fail.failReason +
+      '<div>'
   }
   ElMessageBox.alert(text, '导入结果', {
     dangerouslyUseHTMLString: true
@@ -120,5 +132,11 @@ const resetForm = () => {
 /** 文件数超出提示 */
 const handleExceed = (): void => {
   message.error('最多只能上传一个文件！')
+}
+
+/** 下载模板操作 */
+const importTemplate = async () => {
+  const res = await MaintenanceApi.getMaintenanceExportTemplate()
+  download.excel(res, '保养计划导入模版.xls')
 }
 </script>
