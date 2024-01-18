@@ -39,3 +39,13 @@ export const gettMaintenanceType = (params) => {
 export const getMaintenanceBelong = (params) => {
   return request.get({ url: '/bpm/maintanence-plan/belongs', params })
 }
+
+// 获取保养计划导入模版
+export const getMaintenanceExportTemplate = () => {
+  return request.download({ url: '/bpm/maintanence-plan/export-template-excel' })
+}
+
+// 开始保养
+export const startMaintenance = (data) => {
+  return request.post({ url: '/bpm/maintanence-plan/start', data })
+}
