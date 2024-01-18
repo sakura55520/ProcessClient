@@ -8,10 +8,10 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="设备编号" prop="eqpName">
+      <el-form-item label="设备名称" prop="eqpName">
         <el-input
           v-model="queryParams.eqpName"
-          placeholder="请输入设备编号"
+          placeholder="请输入设备名称"
           clearable
           @keyup.enter="handleQuery"
         />
@@ -35,23 +35,27 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="设备名称" align="center" prop="category" width="150" />
-      <el-table-column label="设备编号" align="center" prop="eqpName" width="120" />
+      <el-table-column label="设备名称" align="center" prop="eqpName" width="120" />
+      <el-table-column label="设备类型" align="center" prop="category" width="150" />
       <!-- <el-table-column label="规格型号" align="center" prop="code" /> -->
       <el-table-column label="保养类型" align="center" prop="type" width="120" />
-      <el-table-column label="状态" align="center" prop="status" />
+      <el-table-column label="状态" align="center" prop="status">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.MAINTENANCE_STATUS" :value="scope.row.status" />
+        </template>
+      </el-table-column>
       <el-table-column label="保养归属" align="center" prop="belong" width="120" />
       <el-table-column
         label="计划时间"
         align="center"
-        prop="createTime"
+        prop="planTime"
         width="180"
         :formatter="dateFormatter"
       />
       <el-table-column
         label="排期时间"
         align="center"
-        prop="planCompleteTime"
+        prop="scheduleTime"
         width="180"
         :formatter="dateFormatter"
       />
@@ -62,7 +66,14 @@
         width="180"
         :formatter="dateFormatter"
       />
-      <el-table-column label="保养单号" align="center" prop="processInstanceId" />
+      <el-table-column label="保养单号" align="center" prop="processInstances" width="330">
+        <template #default="scope">
+          <Tags
+            :values="scope.row.processInstances?.map((item) => item.processInstanceId)"
+            :maxCount="1"
+          />
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="comment" />
       <el-table-column label="操作" align="center" fixed="right" width="120">
         <template #default="scope">
