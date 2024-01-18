@@ -8,38 +8,22 @@
       label-width="120px"
     >
       <el-form-item label="设备" prop="eqpId">
-        <device-tree-select v-model:modelValue="formData.eqpId" />
+        <device-tree-select ref="treeRef" v-model:modelValue="formData.eqpId" />
       </el-form-item>
       <el-form-item label="保养类型" prop="type">
-        <el-select
-          class="select"
-          v-model="formData.type"
-          placeholder="请选择保养类型"
-          filterable
-          @change="handleTypeChange"
-        >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.MAINTENANCE_PLAN_TYPES)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
+        <el-select class="select" v-model="formData.type" placeholder="请选择保养类型" filterable>
+          <el-option v-for="dict in typeList" :key="dict" :label="dict" :value="dict" />
         </el-select>
       </el-form-item>
       <el-form-item label="保养归属" prop="belong">
         <el-select class="select" v-model="formData.belong" placeholder="请选择保养归属" filterable>
-          <el-option
-            v-for="dict in belongList"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
+          <el-option v-for="dict in belongList" :key="dict" :label="dict" :value="dict" />
         </el-select>
       </el-form-item>
-      <el-form-item label="预计完成时间" prop="planCompleteTime">
+      <el-form-item label="预计完成时间" prop="scheduleTime">
         <el-date-picker
           style="width: 100%"
-          v-model="formData.planCompleteTime"
+          v-model="formData.scheduleTime"
           type="datetime"
           placeholder="请输入预计完成时间"
         />
@@ -60,6 +44,7 @@ defineOptions({ name: 'SystemPostForm' })
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
+const treeRef = ref()
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
@@ -69,23 +54,17 @@ const formData = ref({
   eqpId: undefined,
   type: '',
   belong: '',
-  planCompleteTime: ''
+  scheduleTime: ''
 })
 const formRules = reactive({
   eqpId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '保养类型不能为空', trigger: 'blur' }],
   belong: [{ required: true, message: '保养归属不能为空', trigger: 'blur' }],
-  planCompleteTime: [{ required: true, message: '预计完成时间不能为空', trigger: 'blur' }]
+  scheduleTime: [{ required: true, message: '预计完成时间不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
+const typeList = ref<any[]>([])
 const belongList = ref<any[]>([])
-
-const maintenanceTypeMap = {
-  年度保养: 'MAINTENANCE_YEAR',
-  半年度保养: 'MAINTENANCE_HALF',
-  季度保养: 'MAINTENANCE_QUARTER',
-  月度保养: 'MAINTENANCE_MONTH'
-}
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -98,11 +77,13 @@ const open = async (type: string, id?: number) => {
     formLoading.value = true
     try {
       formData.value = await MaintenanceApi.getMaintenancePlan({ id })
-      belongList.value = getIntDictOptions(DICT_TYPE[maintenanceTypeMap[formData.value.type]]) || []
     } finally {
       formLoading.value = false
     }
   }
+
+  typeList.value = await MaintenanceApi.gettMaintenanceType({})
+  belongList.value = await MaintenanceApi.getMaintenanceBelong({})
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -118,7 +99,8 @@ const submitForm = async () => {
   try {
     const data = {
       ...formData.value,
-      planCompleteTime: formData.value.planCompleteTime?.valueOf()
+      scheduleTime: formData.value.scheduleTime?.valueOf(),
+      eqpName: treeRef.value.getSelectNode()?.name
     }
     if (formType.value === 'create') {
       await MaintenanceApi.createMaintenancePlan(data)
@@ -142,14 +124,9 @@ const resetForm = () => {
     eqpId: undefined,
     type: '',
     belong: '',
-    planCompleteTime: undefined
+    scheduleTime: undefined
   } as any
   formRef.value?.resetFields()
-}
-
-const handleTypeChange = (value) => {
-  belongList.value = getIntDictOptions(DICT_TYPE[maintenanceTypeMap[value]]) || []
-  formData.value.belong = ''
 }
 </script>
 <style lang="scss" scoped>

@@ -61,6 +61,16 @@ const handleChange = () => {
   }
 }
 
+const getSelectNode = () => {
+  const list: any[] = []
+  getNodes(treeData.value, [treeValue.value], list)
+  return list[0]
+}
+
+defineExpose({
+  getSelectNode
+})
+
 const handleTree = (treeData, newTree) => {
   treeData.forEach((item) => {
     if (item.hide || item.levelName === 'chamber') return

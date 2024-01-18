@@ -227,5 +227,6 @@ export enum DICT_TYPE {
   MAINTENANCE_YEAR = 'maintanence_year',
   MAINTENANCE_HALF = 'maintanence_half',
   MAINTENANCE_QUARTER = 'maintanence_quarter',
-  MAINTENANCE_MONTH = 'maintanence_month'
+  MAINTENANCE_MONTH = 'maintanence_month',
+  MAINTENANCE_STATUS = 'maintanence_plan_status'
 }
