@@ -27,5 +27,15 @@ export const deleteMaintenancePlan = (params) => {
 
 // 导出保养计划 Excel
 export const exportMaintenancePlan = (params) => {
-  return request.get({ url: '/bpm/maintanence-plan/export-excel', params })
+  return request.download({ url: '/bpm/maintanence-plan/export-excel', params })
+}
+
+// 获取保养类型
+export const gettMaintenanceType = (params) => {
+  return request.get({ url: '/bpm/maintanence-plan/types', params })
+}
+
+// 获取保养归属
+export const getMaintenanceBelong = (params) => {
+  return request.get({ url: '/bpm/maintanence-plan/belongs', params })
 }
