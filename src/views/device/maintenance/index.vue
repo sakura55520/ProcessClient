@@ -69,9 +69,13 @@
       <el-table-column label="保养单号" align="center" prop="processInstances" width="330">
         <template #default="scope">
           <Tags
+            v-if="scope.row.processInstances?.length > 0"
             :values="scope.row.processInstances?.map((item) => item.processInstanceId)"
             :maxCount="1"
           />
+          <el-button type="primary" link @click="handleStartMaintenance(scope.row.id)"
+            >开始保养</el-button
+          >
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="comment" />
@@ -185,6 +189,13 @@ const handleExport = async () => {
   } finally {
     exportLoading.value = false
   }
+}
+
+const handleStartMaintenance = async (id) => {
+  await message.confirm('请确认是否开始保养?', '开始保养')
+  await MaintenanceApi.startMaintenance({ id })
+  message.success('保养已开始')
+  await getList()
 }
 
 /** 初始化 **/

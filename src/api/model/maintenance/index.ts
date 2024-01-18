@@ -44,3 +44,8 @@ export const getMaintenanceBelong = (params) => {
 export const getMaintenanceExportTemplate = () => {
   return request.download({ url: '/bpm/maintanence-plan/export-template-excel' })
 }
+
+// 开始保养
+export const startMaintenance = (data) => {
+  return request.post({ url: '/bpm/maintanence-plan/start', data })
+}
