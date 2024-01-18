@@ -88,19 +88,15 @@ const submitFormSuccess = (response: any) => {
   }
   // 拼接提示语
   const data = response.data
-  let text = '上传成功数量：' + data.createPlans.length + '<br/>'
-  for (let plan of data.createPlans) {
-    text += '< ' + plan + ' >'
-  }
-  text += '<br/>更新成功数量：' + data.updatePlans.length + '<br/>'
-  for (const plan of data.updatePlans) {
-    text += '< ' + plan + ' >'
-  }
-  text += '<br/>更新失败数量：' + data.failReasons.length + '<br/>'
+  let text = '<div>上传成功数量：' + data.createPlans.length + '</div>'
+  text += '<div>更新成功数量：' + data.updatePlans.length + '</div>'
+  text += '<div>更新失败数量：' + data.failReasons.length + '</div>'
   for (const fail of data.failReasons) {
-    text += `${fail.eqpName}-${fail.type}-${fail.belong}` + ': ' + fail.failReason + '<br/>'
+    text += `<div>${fail.eqpName}-${fail.type}-${fail.belong}` + ': ' + fail.failReason + '<div>'
   }
-  message.alert(text)
+  ElMessageBox.alert(text, '导入结果', {
+    dangerouslyUseHTMLString: true
+  })
   dialogVisible.value = false
   // 发送操作成功的事件
   emits('success')
