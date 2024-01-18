@@ -86,7 +86,21 @@ const submitFormSuccess = (response: any) => {
     resetForm()
     return
   }
-  message.success('上传成功')
+  // 拼接提示语
+  const data = response.data
+  let text = '上传成功数量：' + data.createPlans.length + '<br/>'
+  for (let plan of data.createPlans) {
+    text += '< ' + plan + ' >'
+  }
+  text += '<br/>更新成功数量：' + data.updatePlans.length + '<br/>'
+  for (const plan of data.updatePlans) {
+    text += '< ' + plan + ' >'
+  }
+  text += '<br/>更新失败数量：' + data.failReasons.length + '<br/>'
+  for (const fail of data.failReasons) {
+    text += `${fail.eqpName}-${fail.type}-${fail.belong}` + ': ' + fail.failReason + '<br/>'
+  }
+  message.alert(text)
   dialogVisible.value = false
   // 发送操作成功的事件
   emits('success')
