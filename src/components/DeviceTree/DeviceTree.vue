@@ -127,7 +127,7 @@ defineExpose({
 
 const handleTree = (treeData, newTree, levels, leafs) => {
   treeData.forEach((item) => {
-    if (item.hide) return
+    if (item.hide || item.levelName === 'chamber') return
 
     if (item.levelName && !levels.includes(item.levelName)) levels.push(item.levelName)
     if (item.eqpId) leafs.push(item)
