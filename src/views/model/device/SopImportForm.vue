@@ -94,6 +94,7 @@ const submitFormSuccess = (response: any, uploadFile) => {
   const data = response.data
   uploadFile.id = data.id
   uploadFile.url = data.url
+  uploadFile.name = sopType.value + '-' + uploadFile.name
 }
 
 /** 上传错误提示 */

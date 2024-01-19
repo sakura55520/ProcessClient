@@ -469,7 +469,6 @@
           :show-file-list="true"
           :auto-upload="false"
           :on-preview="handlePreview"
-          :before-upload="beforeUploadAction"
           :disabled="disabled"
         >
           <div class="doc">

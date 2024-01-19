@@ -28,7 +28,7 @@
         <el-date-picker
           style="width: 100%"
           v-model="formData.planTime"
-          type="datetime"
+          type="month"
           placeholder="请输入计划时间"
         />
       </el-form-item>
@@ -36,7 +36,7 @@
         <el-date-picker
           style="width: 100%"
           v-model="formData.scheduleTime"
-          type="datetime"
+          type="date"
           placeholder="请输入排期时间"
         />
       </el-form-item>
@@ -75,7 +75,8 @@ const formData = ref({
 const formRules = reactive({
   eqpId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '保养类型不能为空', trigger: 'blur' }],
-  belong: [{ required: true, message: '保养归属不能为空', trigger: 'blur' }]
+  belong: [{ required: true, message: '保养归属不能为空', trigger: 'blur' }],
+  planTime: [{ required: true, message: '计划时间不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const typeList = ref<any[]>([])
