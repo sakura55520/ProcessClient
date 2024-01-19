@@ -13,9 +13,9 @@
       <el-descriptions-item label="处理器的名字">
         {{ detailData.handlerName }}
       </el-descriptions-item>
-      <el-descriptions-item label="处理器的参数">
+      <!-- <el-descriptions-item label="处理器的参数">
         {{ detailData.handlerParam }}
-      </el-descriptions-item>
+      </el-descriptions-item> -->
       <el-descriptions-item label="Cron 表达式">
         {{ detailData.cronExpression }}
       </el-descriptions-item>
