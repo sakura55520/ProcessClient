@@ -8,12 +8,18 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="设备名称" prop="eqpName">
-        <el-input
-          v-model="queryParams.eqpName"
-          placeholder="请输入设备名称"
-          clearable
-          @keyup.enter="handleQuery"
+      <el-form-item label="设备名称" prop="eqpId">
+        <device-tree-select v-model:modelValue="queryParams.eqpId" />
+      </el-form-item>
+      <el-form-item label="计划时间" prop="planTime">
+        <el-date-picker
+          v-model="queryParams.planTime"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          type="daterange"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+          class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
@@ -72,7 +78,7 @@
       <el-table-column label="保养单号" align="center" prop="processInstances" width="330">
         <template #default="scope">
           <el-button
-            v-if="scope.row.status === 0"
+            v-if="scope.row.status === 0 && scope.row.scheduleTime"
             type="primary"
             link
             @click="handleStartMaintenance(scope.row.id)"
@@ -88,10 +94,17 @@
       <el-table-column label="备注" align="center" prop="comment" />
       <el-table-column label="操作" align="center" fixed="right" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row.id)">
-            编辑
-          </el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
+          <div class="btn">
+            <el-button
+              v-if="scope.row.status === 0"
+              link
+              type="primary"
+              @click="openForm('update', scope.row.id)"
+            >
+              编辑
+            </el-button>
+            <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -117,7 +130,7 @@ import download from '@/utils/download'
 import * as MaintenanceApi from '@/api/model/maintenance'
 import MaintenanceForm from './MaintenanceForm.vue'
 import MaintenanceImportForm from './MaintenanceImportForm.vue'
-import {exportMaintenancePlanTemplate} from "@/api/model/maintenance";
+import { exportMaintenancePlanTemplate } from '@/api/model/maintenance'
 
 defineOptions({ name: 'DeviceMaintenance' })
 
@@ -130,7 +143,8 @@ const list = ref([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  eqpName: ''
+  eqpId: undefined,
+  planTime: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
@@ -213,7 +227,6 @@ const handleExportTemplate = async () => {
   }
 }
 
-
 const handleStartMaintenance = async (id) => {
   await message.confirm('请确认是否开始保养?', '开始保养')
   await MaintenanceApi.startMaintenance({ id })
@@ -226,3 +239,9 @@ onMounted(() => {
   getList()
 })
 </script>
+<style lang="scss" scoped>
+.btn {
+  display: flex;
+  justify-content: flex-end;
+}
+</style>

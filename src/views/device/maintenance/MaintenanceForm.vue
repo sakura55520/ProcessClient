@@ -75,7 +75,8 @@ const formData = ref({
 const formRules = reactive({
   eqpId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '保养类型不能为空', trigger: 'blur' }],
-  belong: [{ required: true, message: '保养归属不能为空', trigger: 'blur' }]
+  belong: [{ required: true, message: '保养归属不能为空', trigger: 'blur' }],
+  planTime: [{ required: true, message: '计划时间不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const typeList = ref<any[]>([])
