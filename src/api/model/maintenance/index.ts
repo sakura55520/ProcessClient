@@ -30,6 +30,11 @@ export const exportMaintenancePlan = (params) => {
   return request.download({ url: '/bpm/maintanence-plan/export-excel', params })
 }
 
+// 导出保养计划模版 Excel
+export const exportMaintenancePlanTemplate = (params) => {
+  return request.download({ url: '/bpm/maintanence-plan/export-template-excel', params })
+}
+
 // 获取保养类型
 export const gettMaintenanceType = (params) => {
   return request.get({ url: '/bpm/maintanence-plan/types', params })

@@ -28,6 +28,9 @@
         <el-button type="success" plain @click="handleExport" :loading="exportLoading">
           <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
+        <el-button type="success" plain @click="handleExportTemplate" :loading="exportLoading">
+          <Icon icon="ep:download" class="mr-5px" /> 下载（导入用）模版
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -114,6 +117,7 @@ import download from '@/utils/download'
 import * as MaintenanceApi from '@/api/model/maintenance'
 import MaintenanceForm from './MaintenanceForm.vue'
 import MaintenanceImportForm from './MaintenanceImportForm.vue'
+import {exportMaintenancePlanTemplate} from "@/api/model/maintenance";
 
 defineOptions({ name: 'DeviceMaintenance' })
 
@@ -194,6 +198,21 @@ const handleExport = async () => {
     exportLoading.value = false
   }
 }
+
+const handleExportTemplate = async () => {
+  try {
+    // 导出的二次确认
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await MaintenanceApi.exportMaintenancePlanTemplate(queryParams)
+    download.excel(data, '保养计划模版.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
 
 const handleStartMaintenance = async (id) => {
   await message.confirm('请确认是否开始保养?', '开始保养')
