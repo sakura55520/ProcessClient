@@ -17,9 +17,9 @@
           placeholder="请输入处理器的名字"
         />
       </el-form-item>
-      <el-form-item label="处理器的参数" prop="handlerParam">
+      <!-- <el-form-item label="处理器的参数" prop="handlerParam">
         <el-input v-model="formData.handlerParam" placeholder="请输入处理器的参数" />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="CRON 表达式" prop="cronExpression">
         <crontab v-model="formData.cronExpression" />
       </el-form-item>
