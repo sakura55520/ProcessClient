@@ -14,6 +14,7 @@
     placeholder="请选择设备"
     collapse-tags
     :max-collapse-tags="3"
+    :disabled="disabled"
   />
 </template>
 
@@ -26,7 +27,8 @@ const props = defineProps({
   modelValue: Number,
   checkable: Boolean,
   multiple: Boolean,
-  selectKey: Boolean
+  selectKey: Boolean,
+  disabled: Boolean
 })
 
 const emits = defineEmits(['update:modelValue'])

@@ -21,6 +21,9 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button type="success" plain @click="handleExport" :loading="exportLoading">
+          <Icon icon="ep:download" class="mr-5px" /> 导出
+        </el-button>
         <!-- <el-button
           type="primary"
           plain
@@ -106,6 +109,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
+import download from '@/utils/download'
 import { ElMessageBox } from 'element-plus'
 import * as DeviceApi from '@/api/model/device'
 
@@ -132,6 +136,7 @@ const queryParams = reactive({
   processTypeKey: undefined
 })
 const queryFormRef = ref() // 搜索的表单
+const exportLoading = ref(false) // 导出的加载中
 
 /** 查询列表 */
 const getList = async () => {
@@ -192,6 +197,27 @@ const handleClose = async (row) => {
   message.success('关闭成功')
   // 刷新列表
   await getList()
+}
+
+const processTypeMap = {
+  check: '设备点检',
+  repair: '设备维修',
+  maintanence: '设备保养'
+}
+
+/** 导出按钮操作 */
+const handleExport = async () => {
+  try {
+    // 导出的二次确认
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await DeviceApi.exportProcess(queryParams)
+    download.excel(data, `${processTypeMap[queryParams.processTypeKey]}任务单.xls`)
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
 }
 
 /** 初始化 **/
