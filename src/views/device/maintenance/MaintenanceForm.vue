@@ -28,7 +28,7 @@
         <el-date-picker
           style="width: 100%"
           v-model="formData.planTime"
-          type="datetime"
+          type="month"
           placeholder="请输入计划时间"
         />
       </el-form-item>
@@ -36,7 +36,7 @@
         <el-date-picker
           style="width: 100%"
           v-model="formData.scheduleTime"
-          type="datetime"
+          type="date"
           placeholder="请输入排期时间"
         />
       </el-form-item>

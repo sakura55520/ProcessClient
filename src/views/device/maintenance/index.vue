@@ -59,14 +59,14 @@
         align="center"
         prop="planTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateFormatter3"
       />
       <el-table-column
         label="排期时间"
         align="center"
         prop="scheduleTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateFormatter2"
       />
       <el-table-column
         label="实际完成时间"
@@ -125,7 +125,7 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
+import { dateFormatter, dateFormatter2, dateFormatter3 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as MaintenanceApi from '@/api/model/maintenance'
 import MaintenanceForm from './MaintenanceForm.vue'
