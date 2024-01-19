@@ -55,6 +55,11 @@ export const getProcessCount = (params) => {
   return request.get({ url: `/bpm/device-${params.processTypeKey}/web-my-list-count`, params })
 }
 
+// 过程管理导出
+export const exportProcess = (params) => {
+  return request.download({ url: `/bpm/device-${params.processTypeKey}/export-excel`, params })
+}
+
 // 删除工单
 export const deleteProcess = (params) => {
   return request.delete({ url: `/bpm/device-${params.processTypeKey}/delete`, params })
