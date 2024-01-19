@@ -92,11 +92,11 @@ const submitFormSuccess = (response: any) => {
   const data = response.data
   let text = '<div>新增成功数量：' + data.createPlans.length + '</div>'
   for (const plan of data.createPlans) {
-    text += `<div style="margin-left:20px;">${plan.eqpName}-${plan.type}-${plan.belong}<div>`
+    text += `<div style="margin-left:20px;">${plan.eqpName}-${plan.type}-${plan.belong}</div>`
   }
   text += '<div>更新成功数量：' + data.updatePlans.length + '</div>'
   for (const plan of data.updatePlans) {
-    text += `<div style="margin-left:20px;">${plan.eqpName}-${plan.type}-${plan.belong}<div>`
+    text += `<div style="margin-left:20px;">${plan.eqpName}-${plan.type}-${plan.belong}</div>`
   }
   text += '<div>更新失败数量：' + data.failReasons.length + '</div>'
   for (const fail of data.failReasons) {
@@ -104,7 +104,7 @@ const submitFormSuccess = (response: any) => {
       `<div style="margin-left:20px;">${fail.eqpName}-${fail.type}-${fail.belong}` +
       ': ' +
       fail.failReason +
-      '<div>'
+      '</div>'
   }
   ElMessageBox.alert(text, '导入结果', {
     dangerouslyUseHTMLString: true
