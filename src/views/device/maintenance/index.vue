@@ -68,14 +68,18 @@
       />
       <el-table-column label="保养单号" align="center" prop="processInstances" width="330">
         <template #default="scope">
+          <el-button
+            v-if="scope.row.status === 0"
+            type="primary"
+            link
+            @click="handleStartMaintenance(scope.row.id)"
+            >开始保养</el-button
+          >
           <Tags
-            v-if="scope.row.processInstances?.length > 0"
+            v-else
             :values="scope.row.processInstances?.map((item) => item.processInstanceId)"
             :maxCount="1"
           />
-          <el-button type="primary" link @click="handleStartMaintenance(scope.row.id)"
-            >开始保养</el-button
-          >
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="comment" />
