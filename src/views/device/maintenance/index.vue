@@ -29,7 +29,7 @@
           <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
         <el-button type="success" plain @click="handleExportTemplate" :loading="exportLoading">
-          <Icon icon="ep:download" class="mr-5px" /> 下载（导入用）模版
+          <Icon icon="ep:download" class="mr-5px" /> 下载模版
         </el-button>
       </el-form-item>
     </el-form>
