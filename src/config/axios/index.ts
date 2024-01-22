@@ -40,7 +40,12 @@ export default {
     return res.data as unknown as T
   },
   download: async <T = any>(option: any) => {
-    const res = await request({ method: 'GET', responseType: 'blob', ...option })
+    const res = await request({
+      method: 'GET',
+      responseType: 'blob',
+      timeout: 300000,
+      ...option
+    })
     return res as unknown as Promise<T>
   },
   upload: async <T = any>(option: any) => {
