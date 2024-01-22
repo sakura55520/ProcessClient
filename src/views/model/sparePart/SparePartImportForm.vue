@@ -23,14 +23,14 @@
             是否更新已经存在的备件数据
           </div>
           <span>仅允许导入 xls、xlsx 格式文件。</span>
-          <!-- <el-link
+          <el-link
             :underline="false"
             style="font-size: 12px; vertical-align: baseline"
             type="primary"
             @click="importTemplate"
           >
             下载模板
-          </el-link> -->
+          </el-link>
         </div>
       </template>
     </el-upload>
@@ -89,20 +89,17 @@ const submitFormSuccess = (response: any) => {
     return
   }
   // 拼接提示语
-  // const data = response.data
-  // let text = '上传成功数量：' + data.createUsernames.length + ';'
-  // for (let username of data.createUsernames) {
-  //   text += '< ' + username + ' >'
-  // }
-  // text += '更新成功数量：' + data.updateUsernames.length + ';'
-  // for (const username of data.updateUsernames) {
-  //   text += '< ' + username + ' >'
-  // }
-  // text += '更新失败数量：' + Object.keys(data.failureUsernames).length + ';'
-  // for (const username in data.failureUsernames) {
-  //   text += '< ' + username + ': ' + data.failureUsernames[username] + ' >'
-  // }
-  message.success('上传成功')
+  const data = response.data
+  let text = '<div>新增成功数量：' + data.insert + '</div>'
+  text += '<div>更新成功数量：' + data.update + '</div>'
+  text += '<div>更新跳过数量：' + data.skip + '</div>'
+  text += '<div>更新失败数量：' + data.failList.length + '</div>'
+  for (const fail of data.failList) {
+    text += `<div style="margin-left:20px;">${fail.repairName}` + ': ' + fail.failReason + '</div>'
+  }
+  ElMessageBox.alert(text, '导入结果', {
+    dangerouslyUseHTMLString: true
+  })
   dialogVisible.value = false
   // 发送操作成功的事件
   emits('success')
@@ -129,8 +126,8 @@ const handleExceed = (): void => {
 }
 
 /** 下载模板操作 */
-// const importTemplate = async () => {
-//   const res = await SparePartApi.importUserTemplate()
-//   download.excel(res, '用户导入模版.xls')
-// }
+const importTemplate = async () => {
+  const res = await SparePartApi.importSparePartTemplate()
+  download.excel(res, '备件导入模版.xls')
+}
 </script>

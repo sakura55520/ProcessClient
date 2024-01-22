@@ -30,6 +30,11 @@ export const exportSparePart = (params) => {
   return request.download({ url: '/system/repair/export', params })
 }
 
+// 下载备件导入模板
+export const importSparePartTemplate = () => {
+  return request.download({ url: '/system/repair/exportTemplate' })
+}
+
 // 查询配件所在仓库的库存量
 export const getWarehouseStockPage = (data) => {
   return request.post({ url: '/repair/warehouse-stock/list', data })

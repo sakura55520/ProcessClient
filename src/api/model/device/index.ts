@@ -30,6 +30,11 @@ export const exportDevice = (params) => {
   return request.download({ url: '/system/eqp/export', params })
 }
 
+// 下载设备导入模板
+export const importDeviceTemplate = () => {
+  return request.download({ url: '/system/eqp/exportTemplate' })
+}
+
 // 点检台账分页
 export const getCheckPage = (params) => {
   return request.get({ url: '/bpm/device-check/ledger-page', params })
