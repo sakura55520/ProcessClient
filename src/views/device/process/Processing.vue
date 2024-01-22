@@ -207,6 +207,10 @@ const processTypeMap = {
 
 /** 导出按钮操作 */
 const handleExport = async () => {
+  if (!queryParams.bpmProcessTreeId) {
+    message.warning('请先选择过程分类')
+    return
+  }
   try {
     // 导出的二次确认
     await message.exportConfirm()
