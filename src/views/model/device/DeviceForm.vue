@@ -544,7 +544,8 @@ const formRules = reactive({
   manufacturer: [{ required: true, message: '生产厂家不能为空', trigger: 'blur' }],
   manufactureDate: [{ required: true, message: '入厂日期不能为空', trigger: 'blur' }],
   expiryPeriod: [{ required: true, message: '使用期限不能为空', trigger: 'blur' }],
-  eqpModuleVos: [{ required: true, message: '组件不能为空', trigger: 'blur' }]
+  eqpModuleVos: [{ required: true, message: '组件不能为空', trigger: 'blur' }],
+  department: [{ required: true, message: '使用部门不能为空', trigger: 'blur' }]
   // mobile: [
   //   {
   //     pattern: /^(?:(?:\+|00)86)?1(?:3[\d]|4[5-79]|5[0-35-9]|6[5-7]|7[0-8]|8[\d]|9[189])\d{8}$/,
