@@ -217,7 +217,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await DeviceApi.exportProcess(queryParams)
-    download.excel(data, `${processTypeMap[queryParams.processTypeKey]}任务单.xls`)
+    download.zip(data, `${processTypeMap[queryParams.processTypeKey]}任务单.zip`)
   } catch {
   } finally {
     exportLoading.value = false
