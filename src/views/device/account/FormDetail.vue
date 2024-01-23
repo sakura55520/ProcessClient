@@ -65,6 +65,7 @@ watch(dialogVisible, async (newVal) => {
       bpmModelId.value = res.processDefinitionModelId
       await nextTick()
       render.value?.setFormJson(res.formConf || { widgetList: [], formConfig: { jsonVersion: 3 } })
+      await nextTick()
       render.value?.setFormData(res.formVariables)
       DSV.value = {
         orderId: orderId.value
