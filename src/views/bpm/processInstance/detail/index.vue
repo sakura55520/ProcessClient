@@ -243,11 +243,12 @@ const getProcessInstance = async () => {
           id: processInstance.value.id
         }
       })
-      .then((res: any) => {
+      .then(async (res: any) => {
         bpmModelId.value = res?.processDefinitionModelId
         proxy.$refs.render?.setFormJson(
           res.formConf || { widgetList: [], formConfig: { jsonVersion: 3 } }
         )
+        await nextTick()
         proxy.$refs.render?.setFormData(res.formVariables)
         setLoading(false, '')
       })
