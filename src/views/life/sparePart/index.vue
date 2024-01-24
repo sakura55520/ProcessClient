@@ -8,34 +8,17 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="设备名称" prop="eqpId">
-        <device-tree-select v-model:modelValue="queryParams.eqpId" />
+      <el-form-item label="物料编码" prop="repairNumber">
+        <el-input v-model="queryParams.repairNumber" placeholder="请输入物料编码" />
       </el-form-item>
-      <el-form-item label="计划时间" prop="planTime">
-        <el-date-picker
-          v-model="queryParams.planTime"
-          value-format="YYYY-MM-DD HH:mm:ss"
-          type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-          class="!w-240px"
-        />
+      <el-form-item label="备件名称" prop="repairName">
+        <el-input v-model="queryParams.repairName" placeholder="请输入备件名称" />
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button type="primary" plain @click="openForm('create')">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button type="warning" plain @click="handleImport">
-          <Icon icon="ep:upload" /> 导入
-        </el-button>
-        <el-button type="success" plain @click="handleExport" :loading="exportLoading">
-          <Icon icon="ep:download" class="mr-5px" /> 导出
-        </el-button>
-        <el-button type="success" plain @click="handleExportTemplate" :loading="exportLoading">
-          <Icon icon="ep:download" class="mr-5px" /> 下载模版
         </el-button>
       </el-form-item>
     </el-form>
@@ -44,63 +27,19 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="设备名称" align="center" prop="eqpName" width="120" />
-      <el-table-column label="设备类型" align="center" prop="category" width="150" />
-      <!-- <el-table-column label="规格型号" align="center" prop="code" /> -->
-      <el-table-column label="保养类型" align="center" prop="type" width="120" />
-      <el-table-column label="状态" align="center" prop="status">
+      <el-table-column label="物料编码" align="center" prop="repairNumber" width="120" />
+      <el-table-column label="备件名称" align="center" prop="repairName" width="150" />
+      <el-table-column label="规格型号" align="center" prop="type" width="120" />
+      <el-table-column label="寿命预警值(天)" align="center" prop="type" width="120" />
+      <el-table-column label="通知方式" align="center" prop="status">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.MAINTENANCE_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column label="保养归属" align="center" prop="belong" width="120" />
-      <el-table-column
-        label="计划时间"
-        align="center"
-        prop="planTime"
-        width="180"
-        :formatter="dateFormatter3"
-      />
-      <el-table-column
-        label="排期时间"
-        align="center"
-        prop="scheduleTime"
-        width="180"
-        :formatter="dateFormatter2"
-      />
-      <el-table-column
-        label="实际完成时间"
-        align="center"
-        prop="actualCompleteTime"
-        width="180"
-        :formatter="dateFormatter"
-      />
-      <el-table-column label="保养单号" align="center" prop="processInstances" width="330">
-        <template #default="scope">
-          <el-button
-            v-if="scope.row.status === 0 && scope.row.scheduleTime"
-            type="primary"
-            link
-            @click="handleStartMaintenance(scope.row.id)"
-            >开始保养</el-button
-          >
-          <Tags
-            v-else
-            :values="scope.row.processInstances?.map((item) => item.processInstanceId)"
-            :maxCount="1"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="comment" />
       <el-table-column label="操作" align="center" fixed="right" width="120">
         <template #default="scope">
           <div class="btn">
-            <el-button
-              v-if="scope.row.status === 0"
-              link
-              type="primary"
-              @click="openForm('update', scope.row.id)"
-            >
+            <el-button link type="primary" @click="openForm('update', scope.row.id)">
               编辑
             </el-button>
             <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
@@ -118,19 +57,13 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <MaintenanceForm ref="formRef" @success="getList" />
-
-  <!-- 保养计划导入对话框 -->
-  <MaintenanceImportForm ref="importFormRef" @success="getList" />
+  <LifeForm ref="formRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, dateFormatter2, dateFormatter3 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as MaintenanceApi from '@/api/model/maintenance'
-import MaintenanceForm from './TemplateForm.vue'
-import MaintenanceImportForm from './MaintenanceImportForm.vue'
-import { exportMaintenancePlanTemplate } from '@/api/model/maintenance'
+import LifeForm from './LifeForm.vue'
 
 defineOptions({ name: 'NotificationTemplate' })
 
@@ -143,8 +76,8 @@ const list = ref([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  eqpId: undefined,
-  planTime: undefined
+  repairNumber: undefined,
+  repairName: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
