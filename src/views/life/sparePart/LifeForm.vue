@@ -8,11 +8,9 @@
       label-width="120px"
     >
       <el-form-item label="设备" prop="eqpId">
-        <device-tree-select
-          :disabled="formData.id"
-          ref="treeRef"
-          v-model:modelValue="formData.eqpId"
-        />
+        <el-select class="select" v-model="formData.type" placeholder="请选择备件编码" filterable>
+          <el-option v-for="dict in typeList" :key="dict" :label="dict" :value="dict" />
+        </el-select>
       </el-form-item>
       <el-form-item label="保养类型" prop="type">
         <el-select class="select" v-model="formData.type" placeholder="请选择保养类型" filterable>
