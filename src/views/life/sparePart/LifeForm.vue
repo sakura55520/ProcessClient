@@ -5,7 +5,7 @@
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-width="140px"
     >
       <el-form-item label="物料编码" prop="repairNumber">
         <el-select
@@ -29,7 +29,7 @@
       <el-form-item label="规格型号" prop="repairModel">
         <el-input v-model="formData.repairModel" :disabled="true" />
       </el-form-item>
-      <el-form-item label="寿命预警值" prop="life">
+      <el-form-item label="寿命预警值(天)" prop="life">
         <el-input-number v-model="formData.life" />
       </el-form-item>
       <el-form-item label="通知方式选择" prop="notificationType">
@@ -55,7 +55,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as lifeApi from '@/api/life'
+import * as LifeApi from '@/api/life'
 import * as SparePartApi from '@/api/model/sparePart'
 
 defineOptions({ name: 'LifeForm' })
@@ -97,7 +97,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      // formData.value = await lifeApi.getSparePartLifeDetail({ id })
+      // formData.value = await LifeApi.getSparePartLifeDetail({ id })
     } finally {
       formLoading.value = false
     }
@@ -125,10 +125,10 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await lifeApi.createSparePartLife(formData.value)
+      await LifeApi.createSparePartLife(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await lifeApi.updateSparePartLife(formData.value)
+      await LifeApi.updateSparePartLife(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

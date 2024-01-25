@@ -61,11 +61,10 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import download from '@/utils/download'
-import * as MaintenanceApi from '@/api/model/maintenance'
+import * as LifeApi from '@/api/life'
 import LifeForm from './LifeForm.vue'
 
-defineOptions({ name: 'NotificationTemplate' })
+defineOptions({ name: 'LifeSparePart' })
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
@@ -80,13 +79,12 @@ const queryParams = reactive({
   repairName: undefined
 })
 const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
 
 /** 查询保养计划列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await MaintenanceApi.getMaintenancePlanPage(queryParams)
+    const data = await LifeApi.getSparePartLifePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -118,53 +116,11 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await MaintenanceApi.deleteMaintenancePlan({ id })
+    await LifeApi.deleteSparePartLife({ id })
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
   } catch {}
-}
-
-/** 保养计划导入 */
-const importFormRef = ref()
-const handleImport = () => {
-  importFormRef.value.open()
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await MaintenanceApi.exportMaintenancePlan(queryParams)
-    download.excel(data, '保养计划.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-const handleExportTemplate = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await MaintenanceApi.exportMaintenancePlanTemplate(queryParams)
-    download.excel(data, '保养计划模版.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-const handleStartMaintenance = async (id) => {
-  await message.confirm('请确认是否开始保养?', '开始保养')
-  await MaintenanceApi.startMaintenance({ id })
-  message.success('保养已开始')
-  await getList()
 }
 
 /** 初始化 **/

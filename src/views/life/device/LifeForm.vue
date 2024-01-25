@@ -5,43 +5,28 @@
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-width="140px"
     >
-      <el-form-item label="设备" prop="eqpId">
-        <device-tree-select
-          :disabled="formData.id"
-          ref="treeRef"
-          v-model:modelValue="formData.eqpId"
-        />
+      <el-form-item label="设备名称" prop="eqpId">
+        <device-tree-select v-model:modelValue="formData.eqpId" />
       </el-form-item>
-      <el-form-item label="保养类型" prop="type">
-        <el-select class="select" v-model="formData.type" placeholder="请选择保养类型" filterable>
-          <el-option v-for="dict in typeList" :key="dict" :label="dict" :value="dict" />
+      <el-form-item label="寿命预警值(天)" prop="life">
+        <el-input-number v-model="formData.life" />
+      </el-form-item>
+      <el-form-item label="通知方式选择" prop="notificationType">
+        <el-select
+          class="select"
+          v-model="formData.notificationType"
+          placeholder="请选择通知方式"
+          filterable
+        >
+          <el-option
+            v-for="notification in notificationList"
+            :key="notification"
+            :label="notification"
+            :value="notification"
+          />
         </el-select>
-      </el-form-item>
-      <el-form-item label="保养归属" prop="belong">
-        <el-select class="select" v-model="formData.belong" placeholder="请选择保养归属" filterable>
-          <el-option v-for="dict in belongList" :key="dict" :label="dict" :value="dict" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="计划时间" prop="planTime">
-        <el-date-picker
-          style="width: 100%"
-          v-model="formData.planTime"
-          type="month"
-          placeholder="请输入计划时间"
-        />
-      </el-form-item>
-      <el-form-item label="排期时间" prop="scheduleTime">
-        <el-date-picker
-          style="width: 100%"
-          v-model="formData.scheduleTime"
-          type="date"
-          placeholder="请输入排期时间"
-        />
-      </el-form-item>
-      <el-form-item label="备注" prop="comment">
-        <el-input v-model="formData.comment" placeholder="请输入备注" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -51,9 +36,9 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as MaintenanceApi from '@/api/model/maintenance'
+import * as lifeApi from '@/api/life'
 
-defineOptions({ name: 'SystemPostForm' })
+defineOptions({ name: 'LifeForm' })
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -66,21 +51,16 @@ const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
   id: undefined,
   eqpId: undefined,
-  type: '',
-  belong: '',
-  planTime: '',
-  scheduleTime: '',
-  comment: ''
+  life: '',
+  notificationType: ''
 })
 const formRules = reactive({
-  eqpId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '保养类型不能为空', trigger: 'blur' }],
-  belong: [{ required: true, message: '保养归属不能为空', trigger: 'blur' }],
-  planTime: [{ required: true, message: '计划时间不能为空', trigger: 'blur' }]
+  eqpId: [{ required: true, message: '设备名称不能为空', trigger: 'blur' }],
+  life: [{ required: true, message: '寿命预警值不能为空', trigger: 'blur' }],
+  notificationType: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const typeList = ref<any[]>([])
-const belongList = ref<any[]>([])
+const notificationList = ref<any[]>([])
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -92,14 +72,11 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await MaintenanceApi.getMaintenancePlan({ id })
+      // formData.value = await lifeApi.getSparePartLifeDetail({ id })
     } finally {
       formLoading.value = false
     }
   }
-
-  typeList.value = await MaintenanceApi.gettMaintenanceType({})
-  belongList.value = await MaintenanceApi.getMaintenanceBelong({})
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -113,17 +90,11 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = {
-      ...formData.value,
-      planTime: formData.value.planTime?.valueOf(),
-      scheduleTime: formData.value.scheduleTime?.valueOf(),
-      eqpName: treeRef.value.getSelectNode()?.name
-    }
     if (formType.value === 'create') {
-      await MaintenanceApi.createMaintenancePlan(data)
+      await lifeApi.createDeviceLife(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await MaintenanceApi.updateMaintenancePlan(data)
+      await lifeApi.updateDeviceLife(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -139,12 +110,9 @@ const resetForm = () => {
   formData.value = {
     id: undefined,
     eqpId: undefined,
-    type: '',
-    belong: '',
-    planTime: '',
-    scheduleTime: '',
-    comment: ''
-  } as any
+    life: '',
+    notificationType: ''
+  }
   formRef.value?.resetFields()
 }
 </script>
