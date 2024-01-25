@@ -7,39 +7,45 @@
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="设备" prop="eqpId">
-        <el-select class="select" v-model="formData.type" placeholder="请选择备件编码" filterable>
-          <el-option v-for="dict in typeList" :key="dict" :label="dict" :value="dict" />
+      <el-form-item label="物料编码" prop="repairNumber">
+        <el-select
+          class="select"
+          v-model="formData.repairNumber"
+          placeholder="请选择物料编码"
+          filterable
+          @change="($event) => handleRepairChange($event)"
+        >
+          <el-option
+            v-for="repair in repairList"
+            :key="repair.repairNumber"
+            :label="repair.repairNumber"
+            :value="repair.repairNumber"
+          />
         </el-select>
       </el-form-item>
-      <el-form-item label="保养类型" prop="type">
-        <el-select class="select" v-model="formData.type" placeholder="请选择保养类型" filterable>
-          <el-option v-for="dict in typeList" :key="dict" :label="dict" :value="dict" />
+      <el-form-item label="备件名称" prop="repairName">
+        <el-input v-model="formData.repairName" :disabled="true" />
+      </el-form-item>
+      <el-form-item label="规格型号" prop="repairModel">
+        <el-input v-model="formData.repairModel" :disabled="true" />
+      </el-form-item>
+      <el-form-item label="寿命预警值" prop="life">
+        <el-input-number v-model="formData.life" />
+      </el-form-item>
+      <el-form-item label="通知方式选择" prop="notificationType">
+        <el-select
+          class="select"
+          v-model="formData.notificationType"
+          placeholder="请选择通知方式"
+          filterable
+        >
+          <el-option
+            v-for="notification in notificationList"
+            :key="notification"
+            :label="notification"
+            :value="notification"
+          />
         </el-select>
-      </el-form-item>
-      <el-form-item label="保养归属" prop="belong">
-        <el-select class="select" v-model="formData.belong" placeholder="请选择保养归属" filterable>
-          <el-option v-for="dict in belongList" :key="dict" :label="dict" :value="dict" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="计划时间" prop="planTime">
-        <el-date-picker
-          style="width: 100%"
-          v-model="formData.planTime"
-          type="month"
-          placeholder="请输入计划时间"
-        />
-      </el-form-item>
-      <el-form-item label="排期时间" prop="scheduleTime">
-        <el-date-picker
-          style="width: 100%"
-          v-model="formData.scheduleTime"
-          type="date"
-          placeholder="请输入排期时间"
-        />
-      </el-form-item>
-      <el-form-item label="备注" prop="comment">
-        <el-input v-model="formData.comment" placeholder="请输入备注" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -49,9 +55,10 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as MaintenanceApi from '@/api/model/maintenance'
+import * as lifeApi from '@/api/life'
+import * as SparePartApi from '@/api/model/sparePart'
 
-defineOptions({ name: 'SystemPostForm' })
+defineOptions({ name: 'LifeForm' })
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -63,22 +70,22 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
   id: undefined,
-  eqpId: undefined,
-  type: '',
-  belong: '',
-  planTime: '',
-  scheduleTime: '',
-  comment: ''
+  repairNumber: undefined,
+  repairName: '',
+  repairModel: '',
+  life: '',
+  notificationType: ''
 })
 const formRules = reactive({
-  eqpId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '保养类型不能为空', trigger: 'blur' }],
-  belong: [{ required: true, message: '保养归属不能为空', trigger: 'blur' }],
-  planTime: [{ required: true, message: '计划时间不能为空', trigger: 'blur' }]
+  repairNumber: [{ required: true, message: '物料编码不能为空', trigger: 'blur' }],
+  repairName: [{ required: true, message: '备件名称不能为空', trigger: 'blur' }],
+  repairModel: [{ required: true, message: '规格模型不能为空', trigger: 'blur' }],
+  life: [{ required: true, message: '寿命预警值不能为空', trigger: 'blur' }],
+  notificationType: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const typeList = ref<any[]>([])
-const belongList = ref<any[]>([])
+const repairList = ref<any[]>([])
+const notificationList = ref<any[]>([])
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -90,16 +97,22 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await MaintenanceApi.getMaintenancePlan({ id })
+      // formData.value = await lifeApi.getSparePartLifeDetail({ id })
     } finally {
       formLoading.value = false
     }
   }
 
-  typeList.value = await MaintenanceApi.gettMaintenanceType({})
-  belongList.value = await MaintenanceApi.getMaintenanceBelong({})
+  const data = await SparePartApi.getSparePartPage({ pageNo: 1, pageSize: 10000 })
+  repairList.value = data.list
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+const handleRepairChange = (repairNumber) => {
+  const repair = repairList.value.find((item) => item.repairNumber === repairNumber)
+  formData.value.repairName = repair.repairName
+  formData.value.repairModel = repair.repairModel
+}
 
 /** 提交表单 */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
@@ -111,17 +124,11 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = {
-      ...formData.value,
-      planTime: formData.value.planTime?.valueOf(),
-      scheduleTime: formData.value.scheduleTime?.valueOf(),
-      eqpName: treeRef.value.getSelectNode()?.name
-    }
     if (formType.value === 'create') {
-      await MaintenanceApi.createMaintenancePlan(data)
+      await lifeApi.createSparePartLife(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await MaintenanceApi.updateMaintenancePlan(data)
+      await lifeApi.updateSparePartLife(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -136,13 +143,12 @@ const submitForm = async () => {
 const resetForm = () => {
   formData.value = {
     id: undefined,
-    eqpId: undefined,
-    type: '',
-    belong: '',
-    planTime: '',
-    scheduleTime: '',
-    comment: ''
-  } as any
+    repairNumber: undefined,
+    repairName: '',
+    repairModel: '',
+    life: '',
+    notificationType: ''
+  }
   formRef.value?.resetFields()
 }
 </script>
