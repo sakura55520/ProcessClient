@@ -158,12 +158,14 @@ const openForm = (type: string, info?) => {
       const levelIndex = levels.value.findIndex((item) => item === info.levelName)
       nodeInfo = {
         levelName: levels.value[levelIndex + 1],
-        parentId: info.id
+        parentId: info.id,
+        inOutFlittingFlag: 1
       }
     } else {
       nodeInfo = {
         levelName: '工厂',
-        parentId: 0
+        parentId: 0,
+        inOutFlittingFlag: 1
       }
     }
   } else {

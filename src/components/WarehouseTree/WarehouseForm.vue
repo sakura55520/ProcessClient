@@ -5,21 +5,31 @@
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="110px"
+      label-width="120px"
     >
-      <el-form-item label="Level Name" prop="levelName">
+      <el-form-item label="层级名称" prop="levelName">
         <el-input
           v-model="formData.levelName"
           clearable
-          placeholder="Please enter level name"
+          placeholder="请输入层级名称"
           :disabled="editDisabled"
         />
       </el-form-item>
-      <el-form-item label="Node Name" prop="nodeName">
-        <el-input v-model="formData.nodeName" clearable placeholder="Please enter node name" />
+      <el-form-item label="仓库名称" prop="nodeName">
+        <el-input v-model="formData.nodeName" clearable placeholder="请输入仓库名称" />
       </el-form-item>
-      <el-form-item label="Remark" prop="remark">
-        <el-input v-model="formData.remark" clearable placeholder="Please enter remark" />
+      <!-- <el-form-item label="备注" prop="remark">
+        <el-input v-model="formData.remark" clearable placeholder="请输入备注" />
+      </el-form-item> -->
+      <el-form-item label="出库/入库/调拨" prop="inOutFlittingFlag">
+        <el-switch
+          v-model="formData.inOutFlittingFlag"
+          inline-prompt
+          active-text="允许"
+          inactive-text="不允许"
+          :active-value="1"
+          :inactive-value="0"
+        />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -43,7 +53,8 @@ const formData = ref({
   parentId: -1,
   levelName: '',
   nodeName: '',
-  remark: ''
+  remark: '',
+  inOutFlittingFlag: 1
 })
 const formRules = reactive({
   levelName: [{ required: true, message: 'The level name cannot be empty', trigger: 'blur' }],
@@ -101,7 +112,8 @@ const resetForm = () => {
     parentId: -1,
     levelName: '',
     nodeName: '',
-    remark: ''
+    remark: '',
+    inOutFlittingFlag: 1
   }
   formRef.value?.resetFields()
 }

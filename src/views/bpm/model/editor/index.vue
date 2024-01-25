@@ -14,6 +14,7 @@
           @init-finished="initModeler"
           :additionalModel="controlForm.additionalModel"
           @save="save"
+          @updatePermission="updatePermission"
         />
       </ContentWrap>
       <div class="mask" v-if="maskVisible"></div>
@@ -53,7 +54,7 @@ const { query } = useRoute() // 路由的查询
 const message = useMessage() // 国际化
 
 const xmlString = ref(undefined) // BPMN XML
-const modeler = ref(null) // BPMN Modeler
+const modeler = ref<any>(null) // BPMN Modeler
 const controlForm = ref({
   simulation: true,
   labelEditing: false,
@@ -64,6 +65,7 @@ const controlForm = ref({
 })
 const model = ref<ModelApi.ModelVO>() // 流程模型的信息
 
+const formPermissionJsonStr = ref<any>('{}')
 const formConf = ref<any>({})
 const formWidgetList = ref<any>([])
 const formPermissionMap = ref<any>({})
@@ -123,6 +125,7 @@ onMounted(async () => {
       ...data,
       bpmnXml: undefined // 清空 bpmnXml 属性
     }
+    formPermissionJsonStr.value = data.formPermission
   } finally {
     setTimeout(() => {
       maskVisible.value = false
@@ -139,23 +142,36 @@ onMounted(async () => {
   formConf.value = formConfJSON
   formWidgetList.value = formConfJSON.widgetList
 
-  if (data.formPermission) {
-    const permissionMap = JSON.parse(data.formPermission)
-    Object.keys(permissionMap).forEach((key) => {
+  updatePermission()
+})
+
+const updatePermission = () => {
+  const elementKeys: string[] = []
+  const allElements = modeler.value?.get('elementRegistry')?._elements || {}
+  Object.keys(allElements).forEach((key) => {
+    const type = allElements[key].element.type
+    if (type === 'bpmn:UserTask' || type === 'bpmn:StartEvent' || type === 'bpmn:EndEvent')
+      elementKeys.push(key)
+  })
+
+  const newFormPermissionMap = {}
+  const permissionMap = JSON.parse(formPermissionJsonStr.value || '{}')
+  elementKeys.forEach((key) => {
+    let widgetList
+    if (permissionMap[key]) {
       const formPermissionList = []
       getFormPermissionList(permissionMap[key]?.widgetList, formPermissionList)
-
-      const widgetList = cloneDeep(formWidgetList.value)
+      widgetList = cloneDeep(formWidgetList.value)
       updateOptionsAuthority(widgetList, formPermissionList)
-
-      formPermissionMap.value[key] = {
-        ...formConf.value,
-        widgetList,
-        start: permissionMap[key]?.start
-      }
-    })
-  }
-})
+    } else widgetList = formWidgetList.value
+    newFormPermissionMap[key] = {
+      ...formConf.value,
+      widgetList,
+      start: allElements[key]?.element?.type === 'bpmn:StartEvent'
+    }
+  })
+  formPermissionMap.value = { ...newFormPermissionMap }
+}
 </script>
 <style lang="scss">
 .editor-container {

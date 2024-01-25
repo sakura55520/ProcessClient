@@ -264,7 +264,8 @@ const emit = defineEmits([
   'change',
   'canvas-viewbox-changed',
   // eventName.name
-  'element-click'
+  'element-click',
+  'updatePermission'
 ])
 
 const props = defineProps({
@@ -561,6 +562,9 @@ const importLocalFile = () => {
   reader.onload = function () {
     let xmlStr = this.result
     createNewDiagram(xmlStr)
+    nextTick(() => {
+      emit('updatePermission')
+    })
   }
 }
 /* ------------------------------------------------ refs methods ------------------------------------------------------ */
