@@ -1,0 +1,123 @@
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="140px"
+    >
+      <el-form-item label="设备名称" prop="eqpId">
+        <device-tree-select v-model:modelValue="formData.eqpId" />
+      </el-form-item>
+      <el-form-item label="寿命预警值(天)" prop="life">
+        <el-input-number v-model="formData.life" />
+      </el-form-item>
+      <el-form-item label="通知方式选择" prop="notificationType">
+        <el-select
+          class="select"
+          v-model="formData.notificationType"
+          placeholder="请选择通知方式"
+          filterable
+        >
+          <el-option
+            v-for="notification in notificationList"
+            :key="notification"
+            :label="notification"
+            :value="notification"
+          />
+        </el-select>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>
+<script lang="ts" setup>
+import * as lifeApi from '@/api/life'
+
+defineOptions({ name: 'LifeForm' })
+
+const { t } = useI18n() // 国际化
+const message = useMessage() // 消息弹窗
+
+const treeRef = ref()
+const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogTitle = ref('') // 弹窗的标题
+const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formData = ref({
+  id: undefined,
+  eqpId: undefined,
+  life: '',
+  notificationType: ''
+})
+const formRules = reactive({
+  eqpId: [{ required: true, message: '设备名称不能为空', trigger: 'blur' }],
+  life: [{ required: true, message: '寿命预警值不能为空', trigger: 'blur' }],
+  notificationType: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
+})
+const formRef = ref() // 表单 Ref
+const notificationList = ref<any[]>([])
+
+/** 打开弹窗 */
+const open = async (type: string, id?: number) => {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type)
+  formType.value = type
+  resetForm()
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      // formData.value = await lifeApi.getSparePartLifeDetail({ id })
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+/** 提交表单 */
+const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const submitForm = async () => {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    if (formType.value === 'create') {
+      await lifeApi.createDeviceLife(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await lifeApi.updateDeviceLife(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+const resetForm = () => {
+  formData.value = {
+    id: undefined,
+    eqpId: undefined,
+    life: '',
+    notificationType: ''
+  }
+  formRef.value?.resetFields()
+}
+</script>
+<style lang="scss" scoped>
+.select {
+  width: 100%;
+}
+</style>

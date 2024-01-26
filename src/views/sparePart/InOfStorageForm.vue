@@ -178,11 +178,12 @@ const deleteRepair = (index) => {
 }
 
 /** 打开弹窗 */
-const open = async (row?) => {
+const open = async (row, warehouseId) => {
   dialogVisible.value = true
   dialogTitle.value = '备件入库'
   resetForm()
   // 修改时，设置数据
+  formData.value.warehouseId = warehouseId
   if (row) {
     formLoading.value = true
     try {
