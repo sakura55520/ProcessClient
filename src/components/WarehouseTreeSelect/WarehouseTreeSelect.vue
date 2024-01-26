@@ -2,7 +2,8 @@
   <el-tree-select
     ref="treeSelect"
     class="tree-select"
-    :model-value="modelValue"
+    node-key="id"
+    v-model="treeValue"
     :data="treeData"
     :render-after-expand="false"
     :props="defaultProps"
@@ -31,12 +32,10 @@ const props = defineProps({
 
 const emits = defineEmits(['update:modelValue'])
 
-const handleChange = (value) => {
-  let currentValue = value
-  if (props.multiple) {
-    currentValue = treeSelect.value.getCheckedNodes()?.map((item) => item.id) || []
-  }
-  emits('update:modelValue', currentValue)
+const treeValue = ref()
+
+const handleChange = () => {
+  emits('update:modelValue', treeValue.value)
 }
 
 const treeSelect = ref()
@@ -67,6 +66,13 @@ const getTree = async () => {
 onMounted(() => {
   getTree()
 })
+watch(
+  () => props.modelValue,
+  (val) => {
+    treeValue.value = val
+  },
+  { immediate: true }
+)
 </script>
 <style lang="scss" scoped>
 .tree-select {

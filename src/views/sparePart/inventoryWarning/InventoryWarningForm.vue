@@ -32,25 +32,25 @@
       <el-form-item label="库存预警值" prop="alertValue">
         <el-input-number v-model="formData.alertValue" />
       </el-form-item>
-      <el-form-item label="仓库选择" prop="warehouse">
+      <el-form-item label="仓库选择" prop="treeIds">
         <warehouse-tree-select
           v-model:modelValue="formData.treeIds"
           :multiple="true"
           :checkable="true"
         />
       </el-form-item>
-      <el-form-item label="通知方式选择" prop="messageId">
+      <el-form-item label="通知方式选择" prop="messageKey">
         <el-select
           class="select"
-          v-model="formData.messageId"
+          v-model="formData.messageKey"
           placeholder="请选择通知方式"
           filterable
         >
           <el-option
-            v-for="notification in notificationList"
-            :key="notification"
-            :label="notification"
-            :value="notification"
+            v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_KEYS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
           />
         </el-select>
       </el-form-item>
@@ -62,6 +62,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as SparePartInventoryWarningApi from '@/api/model/sparePart/inventoryWarning'
 import * as SparePartApi from '@/api/model/sparePart'
 
@@ -82,18 +83,18 @@ const formData = ref({
   repairModel: '',
   alertValue: undefined,
   treeIds: [],
-  messageId: undefined
+  messageKey: undefined
 })
 const formRules = reactive({
   repairNumber: [{ required: true, message: '物料编码不能为空', trigger: 'blur' }],
   repairName: [{ required: true, message: '备件名称不能为空', trigger: 'blur' }],
   repairModel: [{ required: true, message: '规格模型不能为空', trigger: 'blur' }],
-  alertValue: [{ required: true, message: '寿命预警值不能为空', trigger: 'blur' }]
-  // messageId: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
+  alertValue: [{ required: true, message: '寿命预警值不能为空', trigger: 'blur' }],
+  treeIds: [{ required: true, message: '仓库不能为空', trigger: 'blur' }],
+  messageKey: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const repairList = ref<any[]>([])
-const notificationList = ref<any[]>([])
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -158,7 +159,7 @@ const resetForm = () => {
     repairModel: '',
     alertValue: undefined,
     treeIds: [],
-    messageId: undefined
+    messageKey: undefined
   }
   formRef.value?.resetFields()
 }
