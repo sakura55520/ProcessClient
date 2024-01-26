@@ -9,11 +9,21 @@
       label-width="68px"
       @submit.native.prevent
     >
-      <el-form-item label="事件名称" prop="eqpId">
-        <el-input v-model="queryParams.repairNumber" placeholder="请输入物料编码" />
+      <el-form-item label="事件名称" prop="eventKey">
+        <el-input v-model="queryParams.eventName" placeholder="请输入事件名称" />
       </el-form-item>
-      <el-form-item label="事件key" prop="eqpId">
-        <el-input v-model="queryParams.repairNumber" placeholder="请输入物料编码" />
+      <el-form-item label="事件KEY" prop="eventKey">
+        <el-input v-model="queryParams.eventKey" placeholder="请输入事件KEY" />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" placeholder="请选择状态" filterable>
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.INBOUND_TYPE)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
@@ -28,13 +38,19 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="设备编号" align="center" prop="eqpNumber" width="120" />
-      <el-table-column label="设备名称" align="center" prop="eqpName" width="150" />
-      <el-table-column label="规格型号" align="center" prop="eqpModel" width="120" />
-      <el-table-column label="寿命预警值(天)" align="center" prop="life" width="120" />
-      <el-table-column label="通知方式" align="center" prop="notificationType">
+      <el-table-column label="ID" align="center" prop="eqpNumber" width="120" />
+      <el-table-column label="事件名称" align="center" prop="eqpName" width="150" />
+      <el-table-column label="事件KEY" align="center" prop="eqpModel" width="120" />
+      <el-table-column label="内容模版" align="center" prop="life" width="120" />
+      <el-table-column
+        label="更新时间"
+        align="center"
+        prop="notificationType"
+        :formatter="dateFormatter"
+      />
+      <el-table-column label="状态" align="center" prop="notificationType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MAINTENANCE_STATUS" :value="scope.row.status" />
+          <el-switch v-model="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" width="120">
@@ -62,7 +78,8 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as LifeApi from '@/api/life'
+import { dateFormatter } from '@/utils/formatTime'
+import * as LifeApi from '@/api/life/device'
 import LifeForm from './TemplateForm.vue'
 
 defineOptions({ name: 'LifeDevice' })
@@ -76,7 +93,9 @@ const list = ref([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  eqpId: undefined
+  eventName: undefined,
+  eventKey: undefined,
+  status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -134,3 +153,4 @@ onMounted(() => {
   justify-content: flex-end;
 }
 </style>
+@/api/life/device

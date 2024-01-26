@@ -30,7 +30,10 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="仓库" prop="warehouseId">
-            <warehouse-tree-select v-model:modelValue="formData.warehouseId" />
+            <warehouse-tree-select
+              v-model:modelValue="formData.warehouseId"
+              :inOutFlittingDisabled="true"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12">

@@ -55,7 +55,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as LifeApi from '@/api/life'
+import * as LifeApi from '@/api/life/sparePart'
 import * as SparePartApi from '@/api/model/sparePart'
 
 defineOptions({ name: 'LifeForm' })
@@ -157,3 +157,4 @@ const resetForm = () => {
   width: 100%;
 }
 </style>
+@/api/life/device
