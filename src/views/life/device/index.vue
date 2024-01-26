@@ -59,7 +59,7 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as LifeApi from '@/api/life'
+import * as LifeApi from '@/api/life/device'
 import LifeForm from './LifeForm.vue'
 
 defineOptions({ name: 'LifeDevice' })
@@ -131,3 +131,4 @@ onMounted(() => {
   justify-content: flex-end;
 }
 </style>
+@/api/life/device
