@@ -35,10 +35,20 @@
           <el-form-item>
             <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
             <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
-            <el-button type="warning" plain @click="openOutOfStorageForm()">
+            <el-button
+              v-if="inOutFlittingFlag"
+              type="warning"
+              plain
+              @click="openOutOfStorageForm(null, warehouseId)"
+            >
               <Icon icon="ep:upload" />备件出库
             </el-button>
-            <el-button type="primary" plain @click="openInOfStorageForm()">
+            <el-button
+              v-if="inOutFlittingFlag"
+              type="primary"
+              plain
+              @click="openInOfStorageForm(null, warehouseId)"
+            >
               <Icon icon="ep:download" /> 备件入库
             </el-button>
           </el-form-item>
@@ -96,6 +106,17 @@
             </template>
           </el-table-column>
           <el-table-column
+            label="仓库"
+            align="center"
+            prop="warehouseId"
+            :show-overflow-tooltip="true"
+            width="100"
+          >
+            <template #default="scope">
+              <el-tag>{{ warehouseMap?.[scope.row.warehouseId]?.name }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column
             label="关联设备"
             align="center"
             prop="repairInfoDTO.eqpModules"
@@ -127,12 +148,6 @@
             :show-overflow-tooltip="true"
             prop="stock"
           />
-          <!-- <el-table-column
-            label="仓库"
-            align="center"
-            prop="manufacturer"
-            :show-overflow-tooltip="true"
-          /> -->
           <el-table-column
             label="额定寿命"
             align="center"
@@ -153,11 +168,22 @@
           />
           <el-table-column label="操作" align="center" width="100" fixed="right">
             <template #default="scope">
-              <div class="flex items-center justify-center">
-                <el-button type="primary" link @click="openOutOfStorageForm(scope.row)">
+              <div
+                v-if="warehouseMap[scope.row.warehouseId].inOutFlittingFlag"
+                class="flex items-center justify-center"
+              >
+                <el-button
+                  type="primary"
+                  link
+                  @click="openOutOfStorageForm(scope.row, scope.row.warehouseId)"
+                >
                   出库
                 </el-button>
-                <el-button type="primary" link @click="openInOfStorageForm(scope.row)">
+                <el-button
+                  type="primary"
+                  link
+                  @click="openInOfStorageForm(scope.row, scope.row.warehouseId)"
+                >
                   入库
                 </el-button>
               </div>
@@ -249,6 +275,7 @@ import InOfStorageForm from '../InOfStorageForm.vue'
 import OutOfStorageForm from '../OutOfStorageForm.vue'
 import { isEmpty } from 'lodash-es'
 import * as FactoryApi from '@/api/model/factory'
+import * as WarehouseApi from '@/api/model/warehouse'
 
 defineOptions({ name: 'SparePartAccount' })
 
@@ -263,6 +290,8 @@ const queryParams = reactive({
   repairName: undefined,
   repairNumber: undefined
 })
+const warehouseId = ref()
+const inOutFlittingFlag = ref(1)
 const IOLoading = ref(false) // 列表的加载中
 const IOTotal = ref(0) // 列表的总页数
 const IOList = ref([]) // 列表的数
@@ -274,18 +303,31 @@ const IOQueryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const eqpMap = ref({})
+const warehouseMap = ref({})
 
-const handleTree = (treeData) => {
+const handleEqpTree = (treeData) => {
   treeData.forEach((item) => {
     if (item.levelName === 'eqp') eqpMap.value[item.eqpId] = item
 
-    if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees)
+    if (!isEmpty(item.childrenTrees)) handleEqpTree(item.childrenTrees)
   })
 }
 
 const getEqpMap = async () => {
   const data = await FactoryApi.getEqpTree(1)
-  handleTree(data)
+  handleEqpTree(data)
+}
+
+const handleWarehouseTree = (treeData) => {
+  treeData.forEach((item) => {
+    warehouseMap.value[item.id] = item
+    if (!isEmpty(item.childrenTrees)) handleWarehouseTree(item.childrenTrees)
+  })
+}
+
+const getWarehouseMap = async () => {
+  const data = await WarehouseApi.getWarehouse()
+  handleWarehouseTree(data)
 }
 
 /** 查询列表 */
@@ -316,17 +358,19 @@ const resetQuery = () => {
 const handleSelected = async (row) => {
   const ids = tree.value.getIdsById(row.id)
   queryParams.warehouseIds = ids
+  warehouseId.value = row.id
+  inOutFlittingFlag.value = row.inOutFlittingFlag
   await getList()
 }
 
 const inOfStorageFormRef = ref()
-const openInOfStorageForm = (row?) => {
-  inOfStorageFormRef.value.open(row)
+const openInOfStorageForm = (row, warehouseId) => {
+  inOfStorageFormRef.value.open(row, warehouseId)
 }
 
 const outOfStorageFormRef = ref()
-const openOutOfStorageForm = (row?: number) => {
-  outOfStorageFormRef.value.open(row)
+const openOutOfStorageForm = (row, warehouseId) => {
+  outOfStorageFormRef.value.open(row, warehouseId)
 }
 
 const getIOList = async () => {
@@ -356,6 +400,7 @@ const getType = (row) => {
 /** 初始化 */
 onMounted(async () => {
   await getEqpMap()
+  await getWarehouseMap()
   await getList()
 })
 </script>

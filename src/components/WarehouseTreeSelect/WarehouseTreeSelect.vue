@@ -25,7 +25,7 @@ const treeData = ref<Tree[]>([])
 const handleTree = (treeData, newTree) => {
   treeData.forEach((item) => {
     if (item.hide) return
-
+    if (!item.inOutFlittingFlag) item.disabled = true
     let node = {
       ...item,
       children: []

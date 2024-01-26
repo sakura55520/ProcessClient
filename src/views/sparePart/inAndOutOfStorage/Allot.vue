@@ -83,7 +83,11 @@
       <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
-            <el-button type="primary" link @click="openInOfStorageForm(scope.row)">
+            <el-button
+              type="primary"
+              link
+              @click="openInOfStorageForm(scope.row, scope.row.warehouseId)"
+            >
               创建入库单
             </el-button>
             <el-button type="danger" link @click="handleDelete(scope.row.id)"> 关闭 </el-button>
@@ -162,8 +166,8 @@ const handleDelete = async (id: number) => {
 }
 
 const inOfStorageFormRef = ref()
-const openInOfStorageForm = (row?) => {
-  inOfStorageFormRef.value.open(row)
+const openInOfStorageForm = (row, warehouseId) => {
+  inOfStorageFormRef.value.open(row, warehouseId)
 }
 
 /** 初始化 */
