@@ -38,6 +38,7 @@
         align="center"
         prop="repairNumber"
         :show-overflow-tooltip="true"
+        width="150"
       />
       <el-table-column
         label="备件名称"
@@ -58,27 +59,28 @@
       </el-table-column>
       <el-table-column label="数量" align="center" prop="quantity" :show-overflow-tooltip="true" />
       <el-table-column
+        label="出库仓库"
+        align="center"
+        prop="fromWarehouse"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
         label="入库仓库"
         align="center"
-        prop="warehouse"
+        prop="toWarehouse"
         :show-overflow-tooltip="true"
       />
       <el-table-column
-        label="入库类型"
+        label="调拨类型"
         align="center"
-        prop="inboundType"
+        prop="allocateType"
         :show-overflow-tooltip="true"
+        width="110"
       >
         <template #default="scope"
-          >{{ getDictLabel(DICT_TYPE.INBOUND_TYPE, scope.row.inboundType) }}
+          >{{ getDictLabel(DICT_TYPE.ALLOCATE_TYPE, scope.row.allocateType) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="关联工单"
-        align="center"
-        prop="taskOrderNumber"
-        :show-overflow-tooltip="true"
-      />
       <!-- <el-table-column label="时间" align="center" prop="" :formatter="dateFormatter" width="180" /> -->
       <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
@@ -86,9 +88,9 @@
             <el-button
               type="primary"
               link
-              @click="openInOfStorageForm(scope.row, scope.row.warehouseId)"
+              @click="openAllocateForm(scope.row, scope.row.warehouseId)"
             >
-              创建入库单
+              创建调拨单
             </el-button>
             <el-button type="danger" link @click="handleDelete(scope.row.id)"> 关闭 </el-button>
           </div>
@@ -103,13 +105,13 @@
     />
   </ContentWrap>
 
-  <InOfStorageForm ref="inOfStorageFormRef" @success="getList" />
+  <FlittingForm ref="flittingFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
-import InOfStorageForm from '../InOfStorageForm.vue'
+import FlittingForm from '../FlittingForm.vue'
 
 defineOptions({ name: 'Inbound' })
 
@@ -132,7 +134,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await SparePartApi.getInboundDetails(queryParams)
+    const data = await SparePartApi.getAllocateDetails(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -158,16 +160,16 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SparePartApi.closeOrderInbound(id)
+    await SparePartApi.closeAllocation(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
   } catch {}
 }
 
-const inOfStorageFormRef = ref()
-const openInOfStorageForm = (row, warehouseId) => {
-  inOfStorageFormRef.value.open(row, warehouseId)
+const flittingFormRef = ref()
+const openAllocateForm = (row, warehouseId) => {
+  flittingFormRef.value.open(row, warehouseId)
 }
 
 /** 初始化 */

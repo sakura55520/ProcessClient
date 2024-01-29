@@ -74,7 +74,7 @@
             align="center"
             prop="repairNumber"
             :show-overflow-tooltip="true"
-            width="120"
+            width="150"
           />
           <el-table-column
             label="备件名称"
@@ -174,7 +174,7 @@
             prop="repairInfoDTO.repairCost"
             :show-overflow-tooltip="true"
           />
-          <el-table-column label="操作" align="center" width="100" fixed="right">
+          <el-table-column label="操作" align="center" width="140" fixed="right">
             <template #default="scope">
               <div
                 v-if="warehouseMap[scope.row.warehouseId].inOutFlittingFlag"
@@ -193,6 +193,13 @@
                   @click="openInOfStorageForm(scope.row, scope.row.warehouseId)"
                 >
                   入库
+                </el-button>
+                <el-button
+                  type="primary"
+                  link
+                  @click="openFlittingForm(scope.row, scope.row.warehouseId)"
+                >
+                  调拨
                 </el-button>
               </div>
             </template>
