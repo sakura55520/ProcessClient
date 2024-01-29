@@ -193,12 +193,12 @@ const deleteRepair = (index) => {
 }
 
 /** 打开弹窗 */
-const open = async (row, toWarehouseId) => {
+const open = async (row, fromWarehouseId) => {
   dialogVisible.value = true
   dialogTitle.value = '备件入库'
   resetForm()
   // 修改时，设置数据
-  formData.value.toWarehouseId = toWarehouseId
+  formData.value.fromWarehouseId = fromWarehouseId
   if (row) {
     formLoading.value = true
     try {
@@ -232,7 +232,7 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     const data = formData.value
-    await SparePartApi.createOrderInbound(data)
+    await SparePartApi.createAllocation(data)
     message.success('入库成功')
     dialogVisible.value = false
     // 发送操作成功的事件

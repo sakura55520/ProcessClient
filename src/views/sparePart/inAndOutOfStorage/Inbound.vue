@@ -38,6 +38,7 @@
         align="center"
         prop="repairNumber"
         :show-overflow-tooltip="true"
+        width="150"
       />
       <el-table-column
         label="备件名称"

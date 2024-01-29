@@ -78,9 +78,14 @@ export const getRepairDetails = (params) => {
   })
 }
 
+// 备件调拨记录分页
+export const getAllocateDetails = (data) => {
+  return request.get({ url: '/repair/order-allocate-detail/details', data })
+}
+
 // 创建备件调拨记录
 export const createAllocation = (data) => {
-  return request.post({ url: '/repair/order-allocate', data })
+  return request.post({ url: '/repair/order-allocate/create', data })
 }
 
 // 关闭备件调拨记录
