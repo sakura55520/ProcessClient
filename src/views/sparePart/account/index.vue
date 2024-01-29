@@ -51,6 +51,14 @@
             >
               <Icon icon="ep:download" /> 备件入库
             </el-button>
+            <el-button
+              v-if="inOutFlittingFlag"
+              type="primary"
+              plain
+              @click="openFlittingForm(null, warehouseId)"
+            >
+              <Icon icon="ep:download" /> 调拨申请
+            </el-button>
           </el-form-item>
         </el-form>
       </ContentWrap>
@@ -266,6 +274,7 @@
 
   <InOfStorageForm ref="inOfStorageFormRef" @success="getList" />
   <OutOfStorageForm ref="outOfStorageFormRef" @success="getList" />
+  <FlittingForm ref="flittingFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
@@ -273,6 +282,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
 import InOfStorageForm from '../InOfStorageForm.vue'
 import OutOfStorageForm from '../OutOfStorageForm.vue'
+import FlittingForm from '../FlittingForm.vue'
 import { isEmpty } from 'lodash-es'
 import * as FactoryApi from '@/api/model/factory'
 import * as WarehouseApi from '@/api/model/warehouse'
@@ -371,6 +381,11 @@ const openInOfStorageForm = (row, warehouseId) => {
 const outOfStorageFormRef = ref()
 const openOutOfStorageForm = (row, warehouseId) => {
   outOfStorageFormRef.value.open(row, warehouseId)
+}
+
+const flittingFormRef = ref()
+const openFlittingForm = (row, warehouseId) => {
+  flittingFormRef.value.open(row, warehouseId)
 }
 
 const getIOList = async () => {

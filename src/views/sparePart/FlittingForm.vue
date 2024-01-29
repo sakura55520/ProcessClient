@@ -1,0 +1,299 @@
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1100" :scroll="true" :maxHeight="500">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="100px"
+      label-position="left"
+    >
+      <h3>基本信息</h3>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="入库单号" prop="allocateNumber">
+            <el-input v-model="formData.allocateNumber" disabled />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="日期" prop="allocateDate">
+            <el-date-picker
+              style="width: 100%"
+              v-model="formData.allocateDate"
+              type="datetime"
+              placeholder="请选择日期"
+              value-format="YYYY-MM-DD HH:mm:ss"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="出库仓库" prop="fromWarehouseId">
+            <warehouse-tree-select
+              v-model:modelValue="formData.fromWarehouseId"
+              :inOutFlittingDisabled="true"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="入库仓库" prop="toWarehouseId">
+            <warehouse-tree-select
+              v-model:modelValue="formData.toWarehouseId"
+              :inOutFlittingDisabled="true"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="调拨类型" prop="allocateType">
+            <el-select class="select" v-model="formData.allocateType" placeholder="请选择类别">
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.ALLOCATE_TYPE)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <h3>入库备件</h3>
+      <el-form-item prop="orderAllocateDetailList">
+        <div class="eqp-module">
+          <div class="module-header"
+            ><div>物料编码</div><div>备件名称</div><div>规格型号</div><div>入库数量</div></div
+          >
+          <div v-for="(orderInboundDetail, index) in formData.orderAllocateDetailList" :key="index">
+            <div class="module-container">
+              <el-form-item
+                :prop="'orderAllocateDetailList.' + index + '.repairNumber'"
+                :rules="{
+                  required: true,
+                  message: '物料编码不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-input
+                  class="module-input"
+                  v-model="orderInboundDetail.repairNumber"
+                  placeholder="请输入物料编码"
+                  @change="(value) => getSparePart(value, index)"
+                />
+              </el-form-item>
+              <el-form-item>
+                <el-input
+                  class="module-input"
+                  v-model="orderInboundDetail.repairName"
+                  placeholder="输入物料编码自动生成"
+                  disabled
+                />
+              </el-form-item>
+              <el-form-item>
+                <el-select
+                  class="module-input"
+                  v-model="orderInboundDetail.repairModel"
+                  placeholder="输入物料编码自动生成"
+                  disabled
+                >
+                  <el-option
+                    v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_MODEL)"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item
+                :prop="'orderAllocateDetailList.' + index + '.quantity'"
+                :rules="{
+                  required: true,
+                  message: '数量不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-input-number
+                  class="module-input"
+                  v-model="orderInboundDetail.quantity"
+                  placeholder="请输入数量"
+                  :min="0"
+                />
+              </el-form-item>
+              <el-button type="danger" link @click="deleteRepair(index)">
+                <Icon icon="ep:delete" />
+              </el-button>
+            </div>
+          </div>
+          <el-button type="primary" link @click="addRepair">+ 新增</el-button>
+        </div>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>
+<script lang="ts" setup>
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import * as SparePartApi from '@/api/model/sparePart'
+import dayjs from 'dayjs'
+import { guid } from '@/utils'
+
+defineOptions({ name: 'InOfStorageForm' })
+const message = useMessage() // 消息弹窗
+
+const dialogVisible = ref(false) // 弹窗的是否展示
+const dialogTitle = ref('') // 弹窗的标题
+const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+
+const formData = ref<any>({
+  allocateNumber: guid(),
+  repairOrderType: '',
+  allocateType: '',
+  fromWarehouseId: '',
+  toWarehouseId: '',
+  allocateDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+  orderAllocateDetailList: []
+})
+const formRules = reactive({
+  allocateNumber: [{ required: true, message: '入库单号不能为空', trigger: 'blur' }],
+  allocateDate: [{ required: true, message: '日期不能为空', trigger: 'blur' }],
+  fromWarehouseId: [{ required: true, message: '仓库不能为空', trigger: 'blur' }],
+  toWarehouseId: [{ required: true, message: '仓库不能为空', trigger: 'blur' }],
+  allocateType: [{ required: true, message: '入库类型不能为空', trigger: 'blur' }],
+  orderAllocateDetailList: [{ required: true, message: '入库备件不能为空', trigger: 'blur' }]
+})
+const formRef = ref() // 表单 Ref
+
+const getSparePart = async (repairNumber, index) => {
+  const repair = await SparePartApi.getSparePart(repairNumber)
+  const orderInboundDetail = formData.value.orderAllocateDetailList[index]
+  formData.value.orderAllocateDetailList[index] = {
+    ...orderInboundDetail,
+    ...repair,
+    repairId: repair.id
+  }
+}
+
+const addRepair = () => {
+  formData.value.orderAllocateDetailList.push({
+    repairNumber: '',
+    repairName: '',
+    repairModel: '',
+    quantity: undefined
+  })
+}
+
+const deleteRepair = (index) => {
+  const orderAllocateDetailList = [...formData.value.orderAllocateDetailList]
+  orderAllocateDetailList.splice(index, 1)
+  formData.value.orderAllocateDetailList = orderAllocateDetailList
+}
+
+/** 打开弹窗 */
+const open = async (row, toWarehouseId) => {
+  dialogVisible.value = true
+  dialogTitle.value = '备件入库'
+  resetForm()
+  // 修改时，设置数据
+  formData.value.toWarehouseId = toWarehouseId
+  if (row) {
+    formLoading.value = true
+    try {
+      formData.value = {
+        ...formData.value,
+        ...row,
+        orderAllocateDetailList: [
+          {
+            repairId: row.repairId,
+            repairName: row.repairName,
+            repairNumber: row.repairNumber,
+            repairModel: row.repairModel || row.repairInfoDTO?.repairModel
+          }
+        ]
+      }
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+/** 提交表单 */
+const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const submitForm = async () => {
+  // 校验表单
+  if (!formRef) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = formData.value
+    await SparePartApi.createOrderInbound(data)
+    message.success('入库成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+const resetForm = () => {
+  formData.value = {
+    allocateNumber: guid(),
+    repairOrderType: '',
+    allocateType: '',
+    fromWarehouseId: '',
+    toWarehouseId: '',
+    allocateDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    orderAllocateDetailList: []
+  }
+  formRef.value?.resetFields()
+}
+</script>
+<style lang="scss" scoped>
+.select {
+  width: 100%;
+}
+
+.expiry-period {
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  .number {
+    flex: 1;
+  }
+}
+
+.eqp-module {
+  padding: 14px;
+  border: 1px dashed #ccc;
+  .module-header {
+    display: flex;
+    gap: 20px;
+    > div {
+      width: 200px;
+    }
+  }
+  .module-container {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    .module-input {
+      width: 200px;
+    }
+  }
+}
+.upload {
+  width: 500px;
+}
+.department-id {
+  width: 100%;
+}
+</style>

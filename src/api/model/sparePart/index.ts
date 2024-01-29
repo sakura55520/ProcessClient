@@ -77,3 +77,13 @@ export const getRepairDetails = (params) => {
     params
   })
 }
+
+// 创建备件调拨记录
+export const createAllocation = (data) => {
+  return request.post({ url: '/repair/order-allocate', data })
+}
+
+// 关闭备件调拨记录
+export const closeAllocation = (id: number) => {
+  return request.delete({ url: '/repair/order-allocate/close/' + id })
+}

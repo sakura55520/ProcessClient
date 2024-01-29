@@ -10,9 +10,9 @@
       <el-descriptions-item label="处理器的名字">
         {{ detailData.handlerName }}
       </el-descriptions-item>
-      <!-- <el-descriptions-item label="处理器的参数">
+      <el-descriptions-item label="处理器的参数">
         {{ detailData.handlerParam }}
-      </el-descriptions-item> -->
+      </el-descriptions-item>
       <el-descriptions-item label="第几次执行">
         {{ detailData.executeIndex }}
       </el-descriptions-item>
