@@ -204,6 +204,7 @@ export enum DICT_TYPE {
   SYSTEM_REPAIR_MODEL = 'system_repair_model',
   OUTBOUND_TYPE = 'outbound_type',
   INBOUND_TYPE = 'inbound_type',
+  ALLOCATE_TYPE = 'allocate_type',
 
   // ========== 设备模块 ===========
   SYSTEM_EQP_CATEGORY = 'system_eqp_category',
