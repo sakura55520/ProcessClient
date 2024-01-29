@@ -7,26 +7,30 @@
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="设备名称" prop="eqpId">
-        <device-tree-select v-model:modelValue="formData.eqpId" />
-      </el-form-item>
-      <el-form-item label="寿命预警值(天)" prop="life">
-        <el-input-number v-model="formData.life" />
-      </el-form-item>
-      <el-form-item label="通知方式选择" prop="notificationType">
+      <el-form-item label="事件名称" prop="eventName">
         <el-select
           class="select"
-          v-model="formData.notificationType"
-          placeholder="请选择通知方式"
+          v-model="formData.eventName"
+          placeholder="请选择事件"
           filterable
+          @change="handleEventChange"
         >
           <el-option
-            v-for="notification in notificationList"
-            :key="notification"
-            :label="notification"
-            :value="notification"
+            v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_KEYS)"
+            :key="dict.label"
+            :label="dict.label"
+            :value="dict.label"
           />
         </el-select>
+      </el-form-item>
+      <el-form-item label="事件KEY" prop="eventKey">
+        <el-input v-model="formData.eventKey" placeholder="请选择事件" disabled />
+      </el-form-item>
+      <el-form-item label="内容模板" prop="templateContent">
+        <textarea></textarea>
+      </el-form-item>
+      <el-form-item label="通知方式" prop="notificationType">
+        <textarea></textarea>
       </el-form-item>
     </el-form>
     <template #footer>
@@ -36,6 +40,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as lifeApi from '@/api/life/device'
 
 defineOptions({ name: 'LifeForm' })
@@ -50,8 +55,8 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
   id: undefined,
-  eqpId: undefined,
-  life: '',
+  eventName: undefined,
+  eventKey: undefined,
   notificationType: ''
 })
 const formRules = reactive({
@@ -61,6 +66,13 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 const notificationList = ref<any[]>([])
+
+const handleEventChange = (value) => {
+  const event: any = getIntDictOptions(DICT_TYPE.NOTIFICATION_KEYS).find(
+    (item) => item.label === value
+  )
+  formData.value.eventKey = event?.value
+}
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -109,8 +121,8 @@ const submitForm = async () => {
 const resetForm = () => {
   formData.value = {
     id: undefined,
-    eqpId: undefined,
-    life: '',
+    eventName: undefined,
+    eventKey: undefined,
     notificationType: ''
   }
   formRef.value?.resetFields()
@@ -121,4 +133,3 @@ const resetForm = () => {
   width: 100%;
 }
 </style>
-@/api/life/device

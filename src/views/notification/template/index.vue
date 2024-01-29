@@ -153,4 +153,3 @@ onMounted(() => {
   justify-content: flex-end;
 }
 </style>
-@/api/life/device

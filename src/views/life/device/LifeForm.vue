@@ -121,4 +121,3 @@ const resetForm = () => {
   width: 100%;
 }
 </style>
-@/api/life/device
