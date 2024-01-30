@@ -65,20 +65,19 @@
                   trigger: 'blur'
                 }"
               >
-                <el-select
+                <el-select-v2
                   class="module-input"
                   v-model="orderInboundDetail.repairNumber"
-                  placeholder="请选择物料编码"
                   filterable
+                  :options="
+                    repairList?.map((item) => ({
+                      label: item.repairNumber,
+                      value: item.repairNumber
+                    })) || []
+                  "
+                  placeholder="请选择物料编码"
                   @change="($event) => handleRepairChange($event, index)"
-                >
-                  <el-option
-                    v-for="repair in repairList"
-                    :key="repair.repairNumber"
-                    :label="repair.repairNumber"
-                    :value="repair.repairNumber"
-                  />
-                </el-select>
+                />
               </el-form-item>
               <el-form-item>
                 <el-input
