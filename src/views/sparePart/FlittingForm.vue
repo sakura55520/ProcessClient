@@ -32,7 +32,7 @@
           <el-form-item label="出库仓库" prop="fromWarehouseId">
             <warehouse-tree-select
               v-model:modelValue="formData.fromWarehouseId"
-              :inOutFlittingDisabled="true"
+              :inOutFlittingFormDisabled="true"
             />
           </el-form-item>
         </el-col>
@@ -40,7 +40,7 @@
           <el-form-item label="入库仓库" prop="toWarehouseId">
             <warehouse-tree-select
               v-model:modelValue="formData.toWarehouseId"
-              :inOutFlittingDisabled="true"
+              :inOutFlittingFormDisabled="true"
             />
           </el-form-item>
         </el-col>
@@ -65,7 +65,10 @@
           <div class="module-header"
             ><div>物料编码</div><div>备件名称</div><div>规格型号</div><div>入库数量</div></div
           >
-          <div v-for="(orderInboundDetail, index) in formData.orderAllocateDetailList" :key="index">
+          <div
+            v-for="(orderAllocateDetail, index) in formData.orderAllocateDetailList"
+            :key="index"
+          >
             <div class="module-container">
               <el-form-item
                 :prop="'orderAllocateDetailList.' + index + '.repairNumber'"
@@ -75,25 +78,24 @@
                   trigger: 'blur'
                 }"
               >
-                <el-select
-                  class="select"
-                  v-model="orderInboundDetail.repairNumber"
-                  placeholder="请选择物料编码"
+                <el-select-v2
+                  class="module-input"
+                  v-model="orderAllocateDetail.repairNumber"
                   filterable
-                  @change="($event) => handleRepairChange($event)"
-                >
-                  <el-option
-                    v-for="repair in repairList"
-                    :key="repair.repairNumber"
-                    :label="repair.repairNumber"
-                    :value="repair.repairNumber"
-                  />
-                </el-select>
+                  :options="
+                    repairList?.map((item) => ({
+                      label: item.repairNumber,
+                      value: item.repairNumber
+                    })) || []
+                  "
+                  placeholder="请选择物料编码"
+                  @change="($event) => handleRepairChange($event, index)"
+                />
               </el-form-item>
               <el-form-item>
                 <el-input
                   class="module-input"
-                  v-model="orderInboundDetail.repairName"
+                  v-model="orderAllocateDetail.repairName"
                   placeholder="输入物料编码自动生成"
                   disabled
                 />
@@ -101,7 +103,7 @@
               <el-form-item>
                 <el-select
                   class="module-input"
-                  v-model="orderInboundDetail.repairModel"
+                  v-model="orderAllocateDetail.repairModel"
                   placeholder="输入物料编码自动生成"
                   disabled
                 >
@@ -123,7 +125,7 @@
               >
                 <el-input-number
                   class="module-input"
-                  v-model="orderInboundDetail.quantity"
+                  v-model="orderAllocateDetail.quantity"
                   placeholder="请输入数量"
                   :min="0"
                 />
@@ -149,7 +151,7 @@ import * as SparePartApi from '@/api/model/sparePart'
 import dayjs from 'dayjs'
 import { guid } from '@/utils'
 
-defineOptions({ name: 'InOfStorageForm' })
+defineOptions({ name: 'FlittingForm' })
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
@@ -176,11 +178,11 @@ const formRules = reactive({
 const formRef = ref() // 表单 Ref
 const repairList = ref<any[]>([])
 
-const getSparePart = async (repairNumber, index) => {
-  const repair = await SparePartApi.getSparePart(repairNumber)
-  const orderInboundDetail = formData.value.orderAllocateDetailList[index]
+const handleRepairChange = (repairNumber, index) => {
+  const repair = repairList.value.find((item) => item.repairNumber === repairNumber)
+  const orderAllocateDetail = formData.value.orderAllocateDetailList[index]
   formData.value.orderAllocateDetailList[index] = {
-    ...orderInboundDetail,
+    ...orderAllocateDetail,
     ...repair,
     repairId: repair.id
   }
@@ -227,15 +229,11 @@ const open = async (row, fromWarehouseId) => {
       formLoading.value = false
     }
   }
+
+  const data = await SparePartApi.getSparePartPage({ pageNo: 1, pageSize: 10000 })
+  repairList.value = data.list
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-const handleRepairChange = (repairNumber) => {
-  const repair = repairList.value.find((item) => item.repairNumber === repairNumber)
-  formData.value.repairId = repair.id
-  formData.value.repairName = repair.repairName
-  formData.value.repairModel = repair.repairModel
-}
 
 /** 提交表单 */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
