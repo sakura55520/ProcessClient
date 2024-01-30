@@ -65,12 +65,20 @@
                   trigger: 'blur'
                 }"
               >
-                <el-input
+                <el-select
                   class="module-input"
                   v-model="orderInboundDetail.repairNumber"
-                  placeholder="请输入物料编码"
-                  @change="(value) => getSparePart(value, index)"
-                />
+                  placeholder="请选择物料编码"
+                  filterable
+                  @change="($event) => handleRepairChange($event, index)"
+                >
+                  <el-option
+                    v-for="repair in repairList"
+                    :key="repair.repairNumber"
+                    :label="repair.repairNumber"
+                    :value="repair.repairNumber"
+                  />
+                </el-select>
               </el-form-item>
               <el-form-item>
                 <el-input
@@ -154,9 +162,10 @@ const formRules = reactive({
   orderInboundDetailList: [{ required: true, message: '入库备件不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
+const repairList = ref<any[]>([])
 
-const getSparePart = async (repairNumber, index) => {
-  const repair = await SparePartApi.getSparePart(repairNumber)
+const handleRepairChange = (repairNumber, index) => {
+  const repair = repairList.value.find((item) => item.repairNumber === repairNumber)
   const orderInboundDetail = formData.value.orderInboundDetailList[index]
   formData.value.orderInboundDetailList[index] = {
     ...orderInboundDetail,
@@ -206,6 +215,9 @@ const open = async (row, warehouseId) => {
       formLoading.value = false
     }
   }
+
+  const data = await SparePartApi.getSparePartPage({ pageNo: 1, pageSize: 10000 })
+  repairList.value = data.list
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
