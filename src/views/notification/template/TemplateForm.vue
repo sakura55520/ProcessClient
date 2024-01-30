@@ -16,7 +16,7 @@
           @change="handleEventChange"
         >
           <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_KEYS)"
+            v-for="dict in notificationKeys"
             :key="dict.label"
             :label="dict.label"
             :value="dict.label"
@@ -26,68 +26,78 @@
       <el-form-item label="事件KEY" prop="eventKey">
         <el-input v-model="formData.eventKey" placeholder="请选择事件" disabled />
       </el-form-item>
-      <el-form-item label="内容模板" prop="templateContent">
-        <el-input v-model="formData.templateContent" type="textarea" />
+      <el-form-item label="内容模板" prop="template">
+        <el-input v-model="formData.template" type="textarea" />
       </el-form-item>
       <el-form-item label="通知方式" prop="notificationTypeList">
         <div class="eqp-module">
           <div class="module-header"
             ><div>通知方式</div><div>通知事件点</div><div>通知人规则</div><div>指定通知人</div></div
           >
-          <div v-for="(orderInboundDetail, index) in formData.notificationTypeList" :key="index">
+          <div v-for="(notificationType, index) in formData.notificationTypeList" :key="index">
             <div class="module-container">
               <el-form-item
-                :prop="'orderInboundDetailList.' + index + '.repairNumber'"
+                :prop="'notificationTypeList.' + index + '.repairNumber'"
                 :rules="{
                   required: true,
-                  message: '物料编码不能为空',
+                  message: '通知方式不能为空',
                   trigger: 'blur'
                 }"
               >
-                <el-input
-                  class="module-input"
-                  v-model="orderInboundDetail.repairNumber"
-                  placeholder="请输入物料编码"
-                  @change="(value) => getSparePart(value, index)"
-                />
-              </el-form-item>
-              <el-form-item>
-                <el-input
-                  class="module-input"
-                  v-model="orderInboundDetail.repairName"
-                  placeholder="输入物料编码自动生成"
-                  disabled
-                />
-              </el-form-item>
-              <el-form-item>
                 <el-select
                   class="module-input"
-                  v-model="orderInboundDetail.repairModel"
-                  placeholder="输入物料编码自动生成"
-                  disabled
+                  v-model="notificationType.repairModel"
+                  placeholder="请选择通知方式"
                 >
                   <el-option
-                    v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_MODEL)"
+                    v-for="dict in notificationKeys"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item
-                :prop="'orderInboundDetailList.' + index + '.quantity'"
-                :rules="{
-                  required: true,
-                  message: '数量不能为空',
-                  trigger: 'blur'
-                }"
-              >
-                <el-input-number
+              <el-form-item>
+                <el-select
                   class="module-input"
-                  v-model="orderInboundDetail.quantity"
-                  placeholder="请输入数量"
-                  :min="0"
-                />
+                  v-model="notificationType.repairModel"
+                  placeholder="请选择通知事件点"
+                >
+                  <el-option
+                    v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_CHANNELS)"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item>
+                <el-select
+                  class="module-input"
+                  v-model="notificationType.repairModel"
+                  placeholder="请选择通知人规则"
+                >
+                  <el-option
+                    v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_CHANNELS)"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item>
+                <el-select
+                  class="module-input"
+                  v-model="notificationType.repairModel"
+                  placeholder="请选择通知人"
+                >
+                  <el-option
+                    v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_CHANNELS)"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
               </el-form-item>
               <el-button type="danger" link @click="handleDeleteNotificationType(index)">
                 <Icon icon="ep:delete" />
@@ -106,9 +116,9 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as lifeApi from '@/api/life/device'
+import * as NotificationTemplateApi from '@/api/notification/template'
 
-defineOptions({ name: 'LifeForm' })
+defineOptions({ name: 'TemplateForm' })
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -122,22 +132,21 @@ const formData = ref<any>({
   id: undefined,
   eventName: undefined,
   eventKey: undefined,
-  templateContent: undefined,
-  notificationTypeList: []
+  template: undefined,
+  notificationTypeList: [],
+  enable: true
 })
 const formRules = reactive({
-  eqpName: [{ required: true, message: '事件名称不能为空', trigger: 'blur' }],
-  eqpKey: [{ required: true, message: '事件KEY不能为空', trigger: 'blur' }],
-  templateContent: [{ required: true, message: '内容模板不能为空', trigger: 'blur' }],
+  eventName: [{ required: true, message: '事件名称不能为空', trigger: 'blur' }],
+  eventKey: [{ required: true, message: '事件KEY不能为空', trigger: 'blur' }],
+  template: [{ required: true, message: '内容模板不能为空', trigger: 'blur' }],
   notificationTypeList: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-const notificationList = ref<any[]>([])
+const notificationKeys = ref([])
 
 const handleEventChange = (value) => {
-  const event: any = getIntDictOptions(DICT_TYPE.NOTIFICATION_KEYS).find(
-    (item) => item.label === value
-  )
+  const event: any = notificationKeys.value.find((item) => item.label === value)
   formData.value.eventKey = event?.value
 }
 
@@ -166,11 +175,13 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      // formData.value = await lifeApi.getSparePartLifeDetail({ id })
+      formData.value = await NotificationTemplateApi.getNotificationTemplateDetail({ id })
     } finally {
       formLoading.value = false
     }
   }
+
+  notificationKeys.value = await NotificationTemplateApi.getNotificationKeys()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -185,10 +196,10 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await lifeApi.createDeviceLife(formData.value)
+      await NotificationTemplateApi.createNotificationTemplate(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await lifeApi.updateDeviceLife(formData.value)
+      await NotificationTemplateApi.updateNotificationTemplate(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -205,8 +216,9 @@ const resetForm = () => {
     id: undefined,
     eventName: undefined,
     eventKey: undefined,
-    templateContent: undefined,
-    notificationTypeList: []
+    template: undefined,
+    notificationTypeList: [],
+    enable: true
   }
   formRef.value?.resetFields()
 }

@@ -15,10 +15,13 @@
       <el-form-item label="事件KEY" prop="eventKey">
         <el-input v-model="queryParams.eventKey" placeholder="请输入事件KEY" />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" filterable>
+      <el-form-item label="状态" prop="enable">
+        <el-select v-model="queryParams.enable" placeholder="请选择状态" filterable>
           <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.INBOUND_TYPE)"
+            v-for="dict in [
+              { label: '启用', value: true },
+              { label: '禁用', value: false }
+            ]"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -38,19 +41,12 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="ID" align="center" prop="eqpNumber" width="120" />
-      <el-table-column label="事件名称" align="center" prop="eqpName" width="150" />
-      <el-table-column label="事件KEY" align="center" prop="eqpModel" width="120" />
-      <el-table-column label="内容模版" align="center" prop="life" width="120" />
-      <el-table-column
-        label="更新时间"
-        align="center"
-        prop="notificationType"
-        :formatter="dateFormatter"
-      />
-      <el-table-column label="状态" align="center" prop="notificationType">
+      <el-table-column label="事件名称" align="center" prop="eventName" width="150" />
+      <el-table-column label="事件KEY" align="center" prop="eventKey" width="120" />
+      <el-table-column label="内容模版" align="center" prop="template" width="120" />
+      <el-table-column label="状态" align="center" prop="enable">
         <template #default="scope">
-          <el-switch v-model="scope.row.status" />
+          <el-switch v-model="scope.row.enable" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" width="120">
@@ -74,15 +70,15 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <LifeForm ref="formRef" @success="getList" />
+  <TemplateForm ref="formRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import * as LifeApi from '@/api/life/device'
-import LifeForm from './TemplateForm.vue'
+import * as NotificationTemplateApi from '@/api/notification/template'
+import TemplateForm from './TemplateForm.vue'
 
-defineOptions({ name: 'LifeDevice' })
+defineOptions({ name: 'NotificationTemplate' })
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
@@ -95,7 +91,7 @@ const queryParams = reactive({
   pageSize: 10,
   eventName: undefined,
   eventKey: undefined,
-  status: undefined
+  enable: true
 })
 const queryFormRef = ref() // 搜索的表单
 
@@ -103,7 +99,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await LifeApi.getDeviceLifePage(queryParams)
+    const data = await NotificationTemplateApi.getNotificationTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -135,7 +131,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await LifeApi.deleteDeviceLife({ id })
+    await NotificationTemplateApi.deleteNotificationTemplate({ id })
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
