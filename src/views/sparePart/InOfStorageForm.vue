@@ -53,7 +53,8 @@
       <el-form-item prop="orderInboundDetailList">
         <div class="eqp-module">
           <div class="module-header"
-            ><div>物料编码</div><div>备件名称</div><div>规格型号</div><div>入库数量</div></div
+            ><div>物料编码</div><div>备件名称</div><div>规格型号</div><div>入库数量</div
+            ><div>使用期限(天)</div></div
           >
           <div v-for="(orderInboundDetail, index) in formData.orderInboundDetailList" :key="index">
             <div class="module-container">
@@ -114,6 +115,21 @@
                   class="module-input"
                   v-model="orderInboundDetail.quantity"
                   placeholder="请输入数量"
+                  :min="0"
+                />
+              </el-form-item>
+              <el-form-item
+                :prop="'orderInboundDetailList.' + index + '.quantity'"
+                :rules="{
+                  required: true,
+                  message: '使用期限不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-input-number
+                  class="module-input"
+                  v-model="orderInboundDetail.quantity"
+                  placeholder="请输入使用期限"
                   :min="0"
                 />
               </el-form-item>
@@ -272,11 +288,12 @@ const resetForm = () => {
 .eqp-module {
   padding: 14px;
   border: 1px dashed #ccc;
+  width: 940px;
   .module-header {
     display: flex;
     gap: 20px;
     > div {
-      width: 200px;
+      width: 160px;
     }
   }
   .module-container {
@@ -284,7 +301,7 @@ const resetForm = () => {
     gap: 20px;
     margin-bottom: 20px;
     .module-input {
-      width: 200px;
+      width: 160px;
     }
   }
 }
