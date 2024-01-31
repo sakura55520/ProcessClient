@@ -76,23 +76,82 @@
                   class="module-input"
                   v-model="notificationType.repairModel"
                   placeholder="请选择通知人规则"
+                  clearable
                 >
                   <el-option
-                    v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_CHANNELS)"
+                    v-for="dict in getIntDictOptions(DICT_TYPE.BPM_TASK_ASSIGN_RULE_TYPE)"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item>
-                <el-select
-                  class="module-input"
-                  v-model="notificationType.repairModel"
-                  placeholder="请选择通知人"
-                >
+              <el-form-item v-if="formData.type === 10" label="指定角色" prop="roleIds">
+                <el-select v-model="formData.roleIds" clearable multiple style="width: 100%">
                   <el-option
-                    v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_CHANNELS)"
+                    v-for="item in roleOptions"
+                    :key="item.id"
+                    :label="item.name"
+                    :value="item.id"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item
+                v-if="formData.type === 20 || formData.type === 21"
+                label="指定部门"
+                prop="deptIds"
+                span="24"
+              >
+                <el-tree-select
+                  ref="treeRef"
+                  v-model="formData.deptIds"
+                  :data="deptTreeOptions"
+                  :props="defaultProps"
+                  empty-text="加载中，请稍后"
+                  multiple
+                  node-key="id"
+                  show-checkbox
+                />
+              </el-form-item>
+              <el-form-item v-if="formData.type === 22" label="指定岗位" prop="postIds" span="24">
+                <el-select v-model="formData.postIds" clearable multiple style="width: 100%">
+                  <el-option
+                    v-for="item in postOptions"
+                    :key="parseInt(item.id)"
+                    :label="item.name"
+                    :value="parseInt(item.id)"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item
+                v-if="formData.type === 30 || formData.type === 31 || formData.type === 32"
+                label="指定用户"
+                prop="userIds"
+                span="24"
+              >
+                <el-select v-model="formData.userIds" clearable multiple style="width: 100%">
+                  <el-option
+                    v-for="item in userOptions"
+                    :key="parseInt(item.id)"
+                    :label="item.nickname"
+                    :value="parseInt(item.id)"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item v-if="formData.type === 40" label="指定用户组" prop="userGroupIds">
+                <el-select v-model="formData.userGroupIds" clearable multiple style="width: 100%">
+                  <el-option
+                    v-for="item in userGroupOptions"
+                    :key="parseInt(item.id)"
+                    :label="item.name"
+                    :value="parseInt(item.id)"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item v-if="formData.type === 50" label="指定脚本" prop="scripts">
+                <el-select v-model="formData.scripts" clearable multiple style="width: 100%">
+                  <el-option
+                    v-for="dict in taskAssignScriptDictDatas"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
