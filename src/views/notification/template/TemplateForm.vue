@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800">
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -29,15 +29,15 @@
       <el-form-item label="内容模板" prop="template">
         <el-input v-model="formData.template" type="textarea" />
       </el-form-item>
-      <el-form-item label="通知方式" prop="notificationTypeList">
+      <el-form-item label="通知方式" prop="notifications">
         <div class="eqp-module">
           <div class="module-header"
             ><div>通知方式</div><div>通知事件点</div><div>通知人规则</div><div>指定通知人</div></div
           >
-          <div v-for="(notificationType, index) in formData.notificationTypeList" :key="index">
+          <div v-for="(notificationType, index) in formData.notifications" :key="index">
             <div class="module-container">
               <el-form-item
-                :prop="'notificationTypeList.' + index + '.repairNumber'"
+                :prop="'notifications.' + index + '.channelKey'"
                 :rules="{
                   required: true,
                   message: '通知方式不能为空',
@@ -46,58 +46,154 @@
               >
                 <el-select
                   class="module-input"
-                  v-model="notificationType.repairModel"
+                  v-model="notificationType.channelKey"
                   placeholder="请选择通知方式"
                 >
                   <el-option
-                    v-for="dict in notificationKeys"
+                    v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_CHANNELS)"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item>
+              <el-form-item
+                :prop="'notifications.' + index + '.timeEventKey'"
+                :rules="{
+                  required: true,
+                  message: '通知事件点不能为空',
+                  trigger: 'blur'
+                }"
+              >
                 <el-select
                   class="module-input"
-                  v-model="notificationType.repairModel"
+                  v-model="notificationType.timeEventKey"
                   placeholder="请选择通知事件点"
                 >
                   <el-option
-                    v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_CHANNELS)"
+                    v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_EVENTS)"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item>
+              <el-form-item
+                :prop="'notifications.' + index + '.type'"
+                :rules="{
+                  required: true,
+                  message: '通知人规则不能为空',
+                  trigger: 'blur'
+                }"
+              >
                 <el-select
                   class="module-input"
-                  v-model="notificationType.repairModel"
+                  v-model="notificationType.type"
                   placeholder="请选择通知人规则"
+                  clearable
+                  @change="() => handleTypeChange(index)"
                 >
                   <el-option
-                    v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_CHANNELS)"
+                    v-for="dict in getIntDictOptions(DICT_TYPE.BPM_TASK_ASSIGN_RULE_TYPE)"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item>
+              <el-form-item
+                :prop="'notifications.' + index + '.options'"
+                :rules="{
+                  required: true,
+                  message: '指定通知人不能为空',
+                  trigger: 'blur'
+                }"
+              >
                 <el-select
+                  v-if="!notificationType.type"
                   class="module-input"
-                  v-model="notificationType.repairModel"
-                  placeholder="请选择通知人"
+                  v-model="notificationType.options"
+                  placeholder="请选择指定通知人"
+                  clearable
+                  multiple
+                />
+                <el-select
+                  v-if="notificationType.type === 10"
+                  class="module-input"
+                  v-model="notificationType.options"
+                  placeholder="请选择指定通知人"
+                  clearable
+                  multiple
                 >
                   <el-option
-                    v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_CHANNELS)"
-                    :key="dict.value"
-                    :label="dict.label"
-                    :value="dict.value"
+                    v-for="item in roleOptions"
+                    :key="item.id"
+                    :label="item.name"
+                    :value="item.id"
                   />
                 </el-select>
+                <el-tree-select
+                  v-if="notificationType.type === 20 || notificationType.type === 21"
+                  ref="treeRef"
+                  v-model="notificationType.options"
+                  :data="deptTreeOptions"
+                  :props="defaultProps"
+                  empty-text="加载中，请稍后"
+                  multiple
+                  node-key="id"
+                  show-checkbox
+                />
+                <el-select
+                  v-if="notificationType.type === 22"
+                  class="module-input"
+                  v-model="notificationType.options"
+                  clearable
+                  multiple
+                >
+                  <el-option
+                    v-for="item in postOptions"
+                    :key="parseInt(item.id)"
+                    :label="item.name"
+                    :value="parseInt(item.id)"
+                  />
+                </el-select>
+                <el-select
+                  v-if="
+                    notificationType.type === 30 ||
+                    notificationType.type === 31 ||
+                    notificationType.type === 32
+                  "
+                  class="module-input"
+                  v-model="notificationType.options"
+                  clearable
+                  multiple
+                >
+                  <el-option
+                    v-for="item in userOptions"
+                    :key="parseInt(item.id)"
+                    :label="item.nickname"
+                    :value="parseInt(item.id)"
+                  />
+                </el-select>
+                <el-select
+                  v-if="notificationType.type === 40"
+                  class="module-input"
+                  v-model="notificationType.options"
+                  clearable
+                  multiple
+                >
+                  <el-option
+                    v-for="item in userGroupOptions"
+                    :key="parseInt(item.id)"
+                    :label="item.name"
+                    :value="parseInt(item.id)"
+                  />
+                </el-select>
+                <el-input
+                  v-if="notificationType.type === 50"
+                  class="module-input"
+                  v-model="notificationType.options"
+                />
               </el-form-item>
               <el-button type="danger" link @click="handleDeleteNotificationType(index)">
                 <Icon icon="ep:delete" />
@@ -116,7 +212,14 @@
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { defaultProps, handleTree } from '@/utils/tree'
 import * as NotificationTemplateApi from '@/api/notification/template'
+import * as TaskAssignRuleApi from '@/api/bpm/taskAssignRule'
+import * as RoleApi from '@/api/system/role'
+import * as DeptApi from '@/api/system/dept'
+import * as PostApi from '@/api/system/post'
+import * as UserApi from '@/api/system/user'
+import * as UserGroupApi from '@/api/bpm/userGroup'
 
 defineOptions({ name: 'TemplateForm' })
 
@@ -133,17 +236,27 @@ const formData = ref<any>({
   eventName: undefined,
   eventKey: undefined,
   template: undefined,
-  notificationTypeList: [],
+  notifications: [],
   enable: true
 })
 const formRules = reactive({
   eventName: [{ required: true, message: '事件名称不能为空', trigger: 'blur' }],
   eventKey: [{ required: true, message: '事件KEY不能为空', trigger: 'blur' }],
   template: [{ required: true, message: '内容模板不能为空', trigger: 'blur' }],
-  notificationTypeList: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
+  notifications: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const notificationKeys = ref([])
+const roleOptions = ref<RoleApi.RoleVO[]>([]) // 角色列表
+const deptOptions = ref<DeptApi.DeptVO[]>([]) // 部门列表
+const deptTreeOptions = ref() // 部门树
+const postOptions = ref<PostApi.PostVO[]>([]) // 岗位列表
+const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
+const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([]) // 用户组列表
+
+const handleTypeChange = (index) => {
+  formData.value.notifications[index].options = []
+}
 
 const handleEventChange = (value) => {
   const event: any = notificationKeys.value.find((item) => item.label === value)
@@ -151,18 +264,18 @@ const handleEventChange = (value) => {
 }
 
 const handleAddNotificationType = () => {
-  formData.value.notificationTypeList.push({
-    repairNumber: '',
-    repairName: '',
-    repairModel: '',
-    quantity: undefined
+  formData.value.notifications.push({
+    channelKey: '',
+    timeEventKey: '',
+    type: '',
+    options: ''
   })
 }
 
 const handleDeleteNotificationType = (index) => {
-  const notificationTypeList = [...formData.value.notificationTypeList]
-  notificationTypeList.splice(index, 1)
-  formData.value.notificationTypeList = notificationTypeList
+  const notifications = [...formData.value.notifications]
+  notifications.splice(index, 1)
+  formData.value.notifications = notifications
 }
 
 /** 打开弹窗 */
@@ -182,6 +295,17 @@ const open = async (type: string, id?: number) => {
   }
 
   notificationKeys.value = await NotificationTemplateApi.getNotificationKeys()
+  // 获得角色列表
+  roleOptions.value = await RoleApi.getSimpleRoleList()
+  // 获得部门列表
+  deptOptions.value = await DeptApi.getSimpleDeptList()
+  deptTreeOptions.value = handleTree(deptOptions.value, 'id')
+  // 获得岗位列表
+  postOptions.value = await PostApi.getSimplePostList()
+  // 获得用户列表
+  userOptions.value = await UserApi.getSimpleUserList()
+  // 获得用户组列表
+  userGroupOptions.value = await UserGroupApi.getSimpleUserGroupList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -217,7 +341,7 @@ const resetForm = () => {
     eventName: undefined,
     eventKey: undefined,
     template: undefined,
-    notificationTypeList: [],
+    notifications: [],
     enable: true
   }
   formRef.value?.resetFields()
@@ -228,14 +352,14 @@ const resetForm = () => {
   width: 100%;
 }
 .eqp-module {
-  width: 640px;
+  width: 870px;
   padding: 14px;
   border: 1px dashed #ccc;
   .module-header {
     display: flex;
     gap: 20px;
     > div {
-      width: 135px;
+      width: 185px;
     }
   }
   .module-container {
@@ -243,7 +367,7 @@ const resetForm = () => {
     gap: 20px;
     margin-bottom: 20px;
     .module-input {
-      width: 135px;
+      width: 185px;
     }
   }
 }

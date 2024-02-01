@@ -8,20 +8,19 @@
       label-width="140px"
     >
       <el-form-item label="物料编码" prop="repairNumber">
-        <el-select
+        <el-select-v2
           class="select"
           v-model="formData.repairNumber"
-          placeholder="请选择物料编码"
           filterable
+          :options="
+            repairList?.map((item) => ({
+              label: item.repairNumber,
+              value: item.repairNumber
+            })) || []
+          "
+          placeholder="请选择物料编码"
           @change="($event) => handleRepairChange($event)"
-        >
-          <el-option
-            v-for="repair in repairList"
-            :key="repair.repairNumber"
-            :label="repair.repairNumber"
-            :value="repair.repairNumber"
-          />
-        </el-select>
+        />
       </el-form-item>
       <el-form-item label="备件名称" prop="repairName">
         <el-input v-model="formData.repairName" :disabled="true" />
