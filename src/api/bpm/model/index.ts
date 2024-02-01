@@ -85,3 +85,11 @@ export const getModelModuleRelationList = async (params) => {
 export const createModelModuleRelation = async (data) => {
   return await request.post({ url: '/bpm/model-module-relation/create', data })
 }
+
+export const batchUpdateModel = async (data) => {
+  return await request.post({ url: '/bpm/model/batch-update', data })
+}
+
+export const batchDeployModel = async (data) => {
+  return await request.post({ url: '/bpm/model/batch-deploy', data })
+}

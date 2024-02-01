@@ -72,14 +72,21 @@
             >
               <Icon icon="ep:upload" class="mr-5px" /> 导入流程
             </el-button>
+            <el-button type="success" plain @click="handleBatchUpdate">
+              <Icon icon="ep:refresh" class="mr-5px" /> 批量更新
+            </el-button>
+            <el-button type="success" plain @click="handleBatchDeploy">
+              <Icon icon="ep:promotion" class="mr-5px" /> 批量发布
+            </el-button>
           </el-form-item>
         </el-form>
       </ContentWrap>
 
       <!-- 列表 -->
       <ContentWrap>
-        <el-table v-loading="loading" :data="list">
+        <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
           <!-- <el-table-column label="流程标识" align="center" prop="key" width="200" /> -->
+          <el-table-column type="selection" width="40" fixed="left" />
           <el-table-column label="流程名称" align="center" prop="name" width="200">
             <template #default="scope">
               <el-button type="primary" link @click="handleBpmnDetail(scope.row)">
@@ -272,6 +279,8 @@ import * as ProcessApi from '@/api/model/process'
 import ModelForm from './ModelForm.vue'
 import ModelImportForm from '@/views/bpm/model/ModelImportForm.vue'
 import ProcessTree from '@/components/ProcessTree/ProcessTree.vue'
+import { cloneDeep, isEmpty } from 'lodash-es'
+import { getFormPermissionList, updateOptionsAuthority } from '@/utils/form'
 
 defineOptions({ name: 'BpmModel' })
 const { proxy } = getCurrentInstance()
@@ -303,6 +312,11 @@ const queryFormRef = ref() // 搜索的表单
 const formJson = { widgetList: [], formConfig: { jsonVersion: 3 } }
 const formData = ref({})
 const optionData = ref({})
+const multipleSelection = ref<any>([])
+
+const handleSelectionChange = (val) => {
+  multipleSelection.value = val
+}
 
 const processTypeMap = ref({})
 
@@ -317,7 +331,7 @@ const getProcessTypeMap = async () => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ModelApi.getModelPage(queryParams)
+    const ddefineExposeata = await ModelApi.getModelPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -362,6 +376,61 @@ const handleDelete = async (id: number) => {
     // 发起删除
     await ModelApi.deleteModel(id)
     message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+const handleBatchUpdate = async () => {
+  if (isEmpty(multipleSelection.value)) {
+    message.success('请选择流程')
+    return
+  }
+  let modelUpdateList = multipleSelection.value.map((item) => {
+    let formJson = JSON.parse(item.formJson || '{}')
+    let formWidgetList = formJson.widgetList
+    let formPermission = JSON.parse(item.formPermission || '{}')
+    Object.keys(formPermission).forEach((key) => {
+      const formPermissionList = []
+      getFormPermissionList(formPermission[key]?.widgetList, formPermissionList)
+      let widgetList = cloneDeep(formWidgetList)
+      updateOptionsAuthority(widgetList, formPermissionList)
+      formPermission[key].widgetList = widgetList
+    })
+
+    let eqpIds = item.eqps?.map((item) => item.eqpId) || []
+    return {
+      ...item,
+      formPermission: JSON.stringify(formPermission),
+      eqpIds
+    }
+  })
+  let data = {
+    modelUpdateList
+  }
+  try {
+    await message.confirm('是否批量更新流程！！')
+    // 发起更新
+    await ModelApi.batchUpdateModel(data)
+    message.success(t('更新成功'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+const handleBatchDeploy = async () => {
+  if (isEmpty(multipleSelection.value)) {
+    message.success('请选择流程')
+    return
+  }
+  let data = {
+    modelUpdateList: multipleSelection.value.map((item) => ({ id: item.id, name: item.name }))
+  }
+  try {
+    await message.confirm('是否批量部署流程！！')
+    // 发起更新
+    await ModelApi.batchDeployModel(data)
+    message.success(t('部署成功'))
     // 刷新列表
     await getList()
   } catch {}
@@ -467,6 +536,8 @@ const handleBpmnDetail = async (row) => {
   bpmnXML.value = data.bpmnXml || ''
   bpmnDetailVisible.value = true
 }
+
+defineExpose({ handleQuery })
 
 /** 初始化 **/
 onMounted(async () => {
