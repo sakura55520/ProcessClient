@@ -21,6 +21,6 @@ export const updateDeviceLife = (data) => {
 }
 
 // 删除设备寿命预警
-export const deleteDeviceLife = (data) => {
-  return request.delete({ url: `/bpm/eqp-life/delete`, data })
+export const deleteDeviceLife = (params) => {
+  return request.delete({ url: `/bpm/eqp-life/delete`, params })
 }

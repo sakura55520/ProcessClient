@@ -74,7 +74,7 @@
                     v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_EVENTS)"
                     :key="dict.value"
                     :label="dict.label"
-                    :value="dict.value"
+                    :value="dict.value + ''"
                   />
                 </el-select>
               </el-form-item>

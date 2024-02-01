@@ -21,8 +21,8 @@ export const updateNotificationTemplate = (data) => {
 }
 
 // 删除消息通知模版
-export const deleteNotificationTemplate = (data) => {
-  return request.delete({ url: `/notification/template/delete`, data })
+export const deleteNotificationTemplate = (params) => {
+  return request.delete({ url: `/notification/template/delete`, params })
 }
 
 // 获取通知事件渠道列表
