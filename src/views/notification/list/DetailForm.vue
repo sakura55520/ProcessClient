@@ -27,21 +27,20 @@
       <el-form-item label="事件KEY" prop="eventKey">
         <el-input v-model="formData.eventKey" placeholder="请选择事件" disabled />
       </el-form-item>
-      <el-form-item label="内容模板" prop="templateContent">
-        <el-input v-model="formData.templateContent" type="textarea" disabled />
+      <el-form-item label="消息通知内容" prop="templateRendered">
+        <el-input v-model="formData.templateRendered" type="textarea" disabled />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as lifeApi from '@/api/life/device'
+import * as NotificationListApi from '@/api/notification/list'
 
-defineOptions({ name: 'LifeForm' })
+defineOptions({ name: 'DetailForm' })
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
@@ -55,12 +54,12 @@ const formData = ref<any>({
   id: undefined,
   eventName: undefined,
   eventKey: undefined,
-  templateContent: undefined
+  templateRendered: undefined
 })
 const formRules = reactive({
   // eventName: [{ required: true, message: '事件名称不能为空', trigger: 'blur' }],
   // eventKey: [{ required: true, message: '事件KEY不能为空', trigger: 'blur' }],
-  // templateContent: [{ required: true, message: '内容模板不能为空', trigger: 'blur' }],
+  // templateRendered: [{ required: true, message: '内容模板不能为空', trigger: 'blur' }],
   // notificationTypeList: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
@@ -82,37 +81,12 @@ const open = async (type: string, id: number) => {
   // 修改时，设置数据
   formLoading.value = true
   try {
-    // formData.value = await lifeApi.getSparePartLifeDetail({ id })
+    formData.value = await NotificationListApi.getNotificationListDetail({ id })
   } finally {
     formLoading.value = false
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-const submitForm = async () => {
-  // 校验表单
-  if (!formRef) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await lifeApi.createDeviceLife(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await lifeApi.updateDeviceLife(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
 
 /** 重置表单 */
 const resetForm = () => {
@@ -120,7 +94,7 @@ const resetForm = () => {
     id: undefined,
     eventName: undefined,
     eventKey: undefined,
-    templateContent: undefined
+    templateRendered: undefined
   }
   formRef.value?.resetFields()
 }

@@ -15,12 +15,12 @@
       <el-form-item label="事件KEY" prop="eventKey">
         <el-input v-model="queryParams.eventKey" placeholder="请输入事件KEY" />
       </el-form-item>
-      <el-form-item label="状态" prop="enable">
-        <el-select v-model="queryParams.enable" placeholder="请选择状态" filterable clearable>
+      <el-form-item label="状态" prop="ackStatus">
+        <el-select v-model="queryParams.ackStatus" placeholder="请选择状态" filterable clearable>
           <el-option
             v-for="dict in [
-              { label: '启用', value: true },
-              { label: '禁用', value: false }
+              { label: '已处理', value: 1 },
+              { label: '未处理', value: 0 }
             ]"
             :key="dict.value"
             :label="dict.label"
@@ -38,22 +38,33 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="事件名称" align="center" prop="eventName" width="150" />
-      <el-table-column label="事件KEY" align="center" prop="eventKey" width="120" />
-      <el-table-column label="通知内容" align="center" prop="templateContent" width="120" />
-      <el-table-column label="通知时间" align="center" prop="ackTime" :formatter="dateFormatter" />
+      <el-table-column label="事件名称" align="center" prop="eventName" min-width="150" />
+      <el-table-column label="事件KEY" align="center" prop="eventKey" min-width="150" />
+      <el-table-column
+        label="通知内容"
+        align="center"
+        prop="templateRendered"
+        min-width="200"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="通知时间"
+        align="center"
+        prop="createTime"
+        :formatter="dateFormatter"
+        min-width="180"
+      />
       <el-table-column label="是否处理" align="center" prop="ackStatus">
         <template #default="scope">
-          <el-switch v-model="scope.row.ackStatus" />
+          <el-tag type="success" v-if="scope.row.ackStatus">已处理</el-tag>
+          <el-tag type="danger" v-if="!scope.row.ackStatus">未处理</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" width="120">
         <template #default="scope">
-          <div class="btn">
-            <el-button link type="primary" @click="openForm('detail', scope.row.id)">
-              详情
-            </el-button>
-          </div>
+          <el-button link type="primary" @click="openForm('detail', scope.row.id)">
+            详情
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -96,7 +107,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await NotificationListApi.getNotificationPage(queryParams)
+    const data = await NotificationListApi.getNotificationListPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -140,9 +151,3 @@ onMounted(() => {
   getList()
 })
 </script>
-<style lang="scss" scoped>
-.btn {
-  display: flex;
-  justify-content: flex-end;
-}
-</style>
