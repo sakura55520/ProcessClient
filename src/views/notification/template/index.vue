@@ -9,7 +9,7 @@
       label-width="68px"
       @submit.native.prevent
     >
-      <el-form-item label="事件名称" prop="eventKey">
+      <el-form-item label="事件名称" prop="eventName">
         <el-input v-model="queryParams.eventName" placeholder="请输入事件名称" />
       </el-form-item>
       <el-form-item label="事件KEY" prop="eventKey">
@@ -91,7 +91,7 @@ const queryParams = reactive({
   pageSize: 10,
   eventName: undefined,
   eventKey: undefined,
-  enable: true
+  enable: ''
 })
 const queryFormRef = ref() // 搜索的表单
 
