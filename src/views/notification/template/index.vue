@@ -16,7 +16,7 @@
         <el-input v-model="queryParams.eventKey" placeholder="请输入事件KEY" />
       </el-form-item>
       <el-form-item label="状态" prop="enable">
-        <el-select v-model="queryParams.enable" placeholder="请选择状态" filterable>
+        <el-select v-model="queryParams.enable" placeholder="请选择状态" filterable clearable>
           <el-option
             v-for="dict in [
               { label: '启用', value: true },
@@ -42,11 +42,17 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="事件名称" align="center" prop="eventName" min-width="150" />
-      <el-table-column label="事件KEY" align="center" prop="eventKey" min-width="120" />
-      <el-table-column label="内容模版" align="center" prop="template" min-width="300" />
+      <el-table-column label="事件KEY" align="center" prop="eventKey" min-width="150" />
+      <el-table-column
+        label="内容模版"
+        align="center"
+        prop="template"
+        min-width="300"
+        :show-overflow-tooltip="true"
+      />
       <el-table-column label="状态" align="center" prop="enable">
         <template #default="scope">
-          <el-switch v-model="scope.row.enable" />
+          <el-switch v-model="scope.row.enable" @change="handleEnableChange(scope.row)" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" width="120">
@@ -94,6 +100,16 @@ const queryParams = reactive({
   enable: ''
 })
 const queryFormRef = ref() // 搜索的表单
+
+const handleEnableChange = async (row) => {
+  let data = await NotificationTemplateApi.getNotificationTemplateDetail({ id: row.id })
+  await NotificationTemplateApi.updateNotificationTemplate({
+    ...data,
+    enable: row.enable
+  })
+  message.success(t('common.updateSuccess'))
+  await getList()
+}
 
 /** 查询保养计划列表 */
 const getList = async () => {

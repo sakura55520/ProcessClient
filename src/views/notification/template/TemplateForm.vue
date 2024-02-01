@@ -74,7 +74,7 @@
                     v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_EVENTS)"
                     :key="dict.value"
                     :label="dict.label"
-                    :value="dict.value"
+                    :value="dict.value + ''"
                   />
                 </el-select>
               </el-form-item>
@@ -288,7 +288,16 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await NotificationTemplateApi.getNotificationTemplateDetail({ id })
+      let data = await NotificationTemplateApi.getNotificationTemplateDetail({ id })
+      let notifications =
+        data.notifications?.map((item) => ({
+          ...item,
+          options: item.type !== 50 ? item.options : item.options[0]
+        })) || []
+      formData.value = {
+        ...data,
+        notifications
+      }
     } finally {
       formLoading.value = false
     }
@@ -318,6 +327,12 @@ const submitForm = async () => {
   if (!valid) return
   // 提交请求
   formLoading.value = true
+  let notifications =
+    formData.value.notifications?.map((item) => ({
+      ...item,
+      options: item.type !== 50 ? item.options : [item.options]
+    })) || []
+  formData.value.notifications = notifications
   try {
     if (formType.value === 'create') {
       await NotificationTemplateApi.createNotificationTemplate(formData.value)
