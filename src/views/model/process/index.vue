@@ -1,7 +1,7 @@
 <template>
-  <el-tabs v-model="activeName">
+  <el-tabs v-model="activeName" @tab-change="tabChange">
     <el-tab-pane label="流程建模" name="bpmModel">
-      <BpmModel />
+      <BpmModel ref="bpmModelRef" />
     </el-tab-pane>
     <el-tab-pane label="表单建模" name="bpmForm">
       <BpmForm />
@@ -14,4 +14,8 @@ import BpmForm from '@/views/bpm/form/index.vue'
 
 defineOptions({ name: 'ModelProcess' })
 const activeName = ref('bpmModel')
+const bpmModelRef = ref()
+const tabChange = (val) => {
+  if (val === 'bpmModel') bpmModelRef.value.handleQuery()
+}
 </script>

@@ -331,7 +331,7 @@ const getProcessTypeMap = async () => {
 const getList = async () => {
   loading.value = true
   try {
-    const ddefineExposeata = await ModelApi.getModelPage(queryParams)
+    const data = await ModelApi.getModelPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
