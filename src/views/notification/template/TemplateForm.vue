@@ -189,20 +189,11 @@
                     :value="parseInt(item.id)"
                   />
                 </el-select>
-                <el-select
+                <el-input
                   v-if="notificationType.type === 50"
                   class="module-input"
                   v-model="notificationType.options"
-                  clearable
-                  multiple
-                >
-                  <el-option
-                    v-for="dict in taskAssignScriptDictDatas"
-                    :key="dict.value"
-                    :label="dict.label"
-                    :value="dict.value"
-                  />
-                </el-select>
+                />
               </el-form-item>
               <el-button type="danger" link @click="handleDeleteNotificationType(index)">
                 <Icon icon="ep:delete" />
@@ -262,7 +253,6 @@ const deptTreeOptions = ref() // 部门树
 const postOptions = ref<PostApi.PostVO[]>([]) // 岗位列表
 const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
 const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([]) // 用户组列表
-const taskAssignScriptDictDatas = getIntDictOptions(DICT_TYPE.BPM_TASK_ASSIGN_SCRIPT)
 
 const handleTypeChange = (index) => {
   formData.value.notifications[index].options = []
