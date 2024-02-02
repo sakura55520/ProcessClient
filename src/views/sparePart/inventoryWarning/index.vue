@@ -31,7 +31,7 @@
       <el-table-column label="备件名称" align="center" prop="repairName" width="180" />
       <el-table-column label="规格型号" align="center" prop="repairModel" width="120" />
       <el-table-column label="库存预警值" align="center" prop="alertValue" width="120" />
-      <el-table-column label="预警仓库" align="center" prop="treeIds">
+      <el-table-column label="预警仓库" align="center" prop="treeIds" width="180">
         <template #default="scope">
           <Tags :values="scope.row.treeIds?.map((item) => warehouseMap[item].name)" :maxCount="2" />
         </template>
