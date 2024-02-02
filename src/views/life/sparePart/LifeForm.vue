@@ -7,10 +7,10 @@
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="物料编码" prop="repairNumber">
+      <el-form-item label="物料编码" prop="eqpRepairNumber">
         <el-select-v2
           class="select"
-          v-model="formData.repairNumber"
+          v-model="formData.eqpRepairNumber"
           filterable
           :options="
             repairList?.map((item) => ({
@@ -22,27 +22,27 @@
           @change="($event) => handleRepairChange($event)"
         />
       </el-form-item>
-      <el-form-item label="备件名称" prop="repairName">
-        <el-input v-model="formData.repairName" :disabled="true" />
+      <el-form-item label="备件名称" prop="eqpRepairName">
+        <el-input v-model="formData.eqpRepairName" :disabled="true" />
       </el-form-item>
-      <el-form-item label="规格型号" prop="repairModel">
-        <el-input v-model="formData.repairModel" :disabled="true" />
+      <el-form-item label="规格型号" prop="eqpRepairModel">
+        <el-input v-model="formData.eqpRepairModel" :disabled="true" />
       </el-form-item>
-      <el-form-item label="寿命预警值(天)" prop="life">
-        <el-input-number v-model="formData.life" />
+      <el-form-item label="寿命预警值(天)" prop="lifeAlarm">
+        <el-input-number v-model="formData.lifeAlarm" />
       </el-form-item>
-      <el-form-item label="通知方式选择" prop="notificationType">
+      <el-form-item label="通知方式选择" prop="messageKey">
         <el-select
           class="select"
-          v-model="formData.notificationType"
+          v-model="formData.messageKey"
           placeholder="请选择通知方式"
           filterable
         >
           <el-option
-            v-for="notification in notificationList"
-            :key="notification"
-            :label="notification"
-            :value="notification"
+            v-for="dict in getIntDictOptions(DICT_TYPE.NOTIFICATION_KEYS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
           />
         </el-select>
       </el-form-item>
@@ -54,6 +54,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as LifeApi from '@/api/life/sparePart'
 import * as SparePartApi from '@/api/model/sparePart'
 
@@ -69,22 +70,21 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
   id: undefined,
-  repairNumber: undefined,
-  repairName: '',
-  repairModel: '',
-  life: '',
-  notificationType: ''
+  eqpRepairNumber: undefined,
+  eqpRepairName: '',
+  eqpRepairModel: '',
+  lifeAlarm: '',
+  messageKey: ''
 })
 const formRules = reactive({
-  repairNumber: [{ required: true, message: '物料编码不能为空', trigger: 'blur' }],
-  repairName: [{ required: true, message: '备件名称不能为空', trigger: 'blur' }],
-  repairModel: [{ required: true, message: '规格模型不能为空', trigger: 'blur' }],
-  life: [{ required: true, message: '寿命预警值不能为空', trigger: 'blur' }],
-  notificationType: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
+  eqpRepairNumber: [{ required: true, message: '物料编码不能为空', trigger: 'blur' }],
+  eqpRepairName: [{ required: true, message: '备件名称不能为空', trigger: 'blur' }],
+  eqpRepairModel: [{ required: true, message: '规格模型不能为空', trigger: 'blur' }],
+  lifeAlarm: [{ required: true, message: '寿命预警值不能为空', trigger: 'blur' }],
+  messageKey: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const repairList = ref<any[]>([])
-const notificationList = ref<any[]>([])
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -96,7 +96,7 @@ const open = async (type: string, id?: number) => {
   if (id) {
     formLoading.value = true
     try {
-      // formData.value = await LifeApi.getSparePartLifeDetail({ id })
+      formData.value = await LifeApi.getSparePartLifeDetail({ id })
     } finally {
       formLoading.value = false
     }
@@ -109,8 +109,8 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const handleRepairChange = (repairNumber) => {
   const repair = repairList.value.find((item) => item.repairNumber === repairNumber)
-  formData.value.repairName = repair.repairName
-  formData.value.repairModel = repair.repairModel
+  formData.value.eqpRepairName = repair.repairName
+  formData.value.eqpRepairModel = repair.repairModel
 }
 
 /** 提交表单 */
@@ -142,11 +142,11 @@ const submitForm = async () => {
 const resetForm = () => {
   formData.value = {
     id: undefined,
-    repairNumber: undefined,
-    repairName: '',
-    repairModel: '',
-    life: '',
-    notificationType: ''
+    eqpRepairNumber: undefined,
+    eqpRepairName: '',
+    eqpRepairModel: '',
+    lifeAlarm: '',
+    messageKey: ''
   }
   formRef.value?.resetFields()
 }
@@ -156,4 +156,3 @@ const resetForm = () => {
   width: 100%;
 }
 </style>
-@/api/life/device
