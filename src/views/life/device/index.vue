@@ -9,8 +9,8 @@
       label-width="68px"
       @submit.native.prevent
     >
-      <el-form-item label="设备名称" prop="eqpId">
-        <device-tree-select v-model:modelValue="queryParams.eqpId" />
+      <el-form-item label="设备名称" prop="eqpRepairId">
+        <device-tree-select v-model:modelValue="queryParams.eqpRepairId" />
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
@@ -25,13 +25,13 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="设备编号" align="center" prop="eqpNumber" width="120" />
-      <el-table-column label="设备名称" align="center" prop="eqpName" width="150" />
-      <el-table-column label="规格型号" align="center" prop="eqpModel" width="120" />
-      <el-table-column label="寿命预警值(天)" align="center" prop="life" width="120" />
-      <el-table-column label="通知方式" align="center" prop="notificationType">
+      <el-table-column label="设备编号" align="center" prop="eqpRepairNumber" width="150" />
+      <el-table-column label="设备名称" align="center" prop="eqpRepairName" width="150" />
+      <el-table-column label="规格型号" align="center" prop="eqpRepairModel" width="120" />
+      <el-table-column label="寿命预警值(天)" align="center" prop="lifeAlarm" width="120" />
+      <el-table-column label="通知方式" align="center" prop="messageKey">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MAINTENANCE_STATUS" :value="scope.row.status" />
+          <dict-tag :type="DICT_TYPE.NOTIFICATION_KEYS" :value="scope.row.messageKey" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" width="120">
@@ -73,7 +73,7 @@ const list = ref([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  eqpId: undefined
+  eqpRepairId: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 

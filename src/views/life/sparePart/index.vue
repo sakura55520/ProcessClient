@@ -75,8 +75,8 @@ const list = ref([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  repairNumber: undefined,
-  repairName: undefined
+  eqpRepairNumber: undefined,
+  eqpRepairName: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 
