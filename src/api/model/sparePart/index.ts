@@ -90,5 +90,5 @@ export const createAllocation = (data) => {
 
 // 关闭备件调拨记录
 export const closeAllocation = (id: number) => {
-  return request.delete({ url: '/repair/order-allocate/close/' + id })
+  return request.get({ url: '/repair/order-allocate/close/' + id })
 }
