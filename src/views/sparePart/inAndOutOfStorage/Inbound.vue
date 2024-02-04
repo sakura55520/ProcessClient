@@ -74,6 +74,12 @@
           >{{ getDictLabel(DICT_TYPE.INBOUND_TYPE, scope.row.inboundType) }}
         </template>
       </el-table-column>
+      <el-table-column
+        label="使用期限(天)"
+        align="center"
+        prop="expiryDate"
+        :show-overflow-tooltip="true"
+      />
       <!-- <el-table-column
         label="关联工单"
         align="center"
