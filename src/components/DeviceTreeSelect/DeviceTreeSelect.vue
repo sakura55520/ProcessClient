@@ -15,6 +15,7 @@
     collapse-tags
     :max-collapse-tags="3"
     :disabled="disabled"
+    clearable
   />
 </template>
 

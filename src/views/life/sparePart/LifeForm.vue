@@ -70,6 +70,7 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
   id: undefined,
+  eqpRepairId: undefined,
   eqpRepairNumber: undefined,
   eqpRepairName: '',
   eqpRepairModel: '',
@@ -109,6 +110,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const handleRepairChange = (repairNumber) => {
   const repair = repairList.value.find((item) => item.repairNumber === repairNumber)
+  formData.value.eqpRepairId = repair.id
   formData.value.eqpRepairName = repair.repairName
   formData.value.eqpRepairModel = repair.repairModel
 }
@@ -142,6 +144,7 @@ const submitForm = async () => {
 const resetForm = () => {
   formData.value = {
     id: undefined,
+    eqpRepairId: undefined,
     eqpRepairNumber: undefined,
     eqpRepairName: '',
     eqpRepairModel: '',

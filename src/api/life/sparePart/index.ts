@@ -7,7 +7,7 @@ export const getSparePartLifePage = (params) => {
 
 // 备件寿命预警详情
 export const getSparePartLifeDetail = (params) => {
-  return request.get({ url: `/bpm/eqp-life/get/repair`, params })
+  return request.get({ url: `/bpm/eqp-life/get`, params })
 }
 
 // 创建备件寿命预警
@@ -17,10 +17,10 @@ export const createSparePartLife = (data) => {
 
 // 修改备件寿命预警
 export const updateSparePartLife = (data) => {
-  return request.put({ url: `/bpm/eqp-life/update/repair`, data })
+  return request.put({ url: `/bpm/eqp-life/update`, data })
 }
 
 // 删除备件寿命预警
-export const deleteSparePartLife = (data) => {
-  return request.delete({ url: `/bpm/eqp-life/delete/repair`, data })
+export const deleteSparePartLife = (params) => {
+  return request.delete({ url: `/bpm/eqp-life/delete`, params })
 }

@@ -8,11 +8,11 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="物料编码" prop="repairNumber">
-        <el-input v-model="queryParams.repairNumber" placeholder="请输入物料编码" />
+      <el-form-item label="物料编码" prop="eqpRepairNumber">
+        <el-input v-model="queryParams.eqpRepairNumber" placeholder="请输入物料编码" />
       </el-form-item>
-      <el-form-item label="备件名称" prop="repairName">
-        <el-input v-model="queryParams.repairName" placeholder="请输入备件名称" />
+      <el-form-item label="备件名称" prop="eqpRepairName">
+        <el-input v-model="queryParams.eqpRepairName" placeholder="请输入备件名称" />
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>

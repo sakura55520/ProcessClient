@@ -39,6 +39,7 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as LifeApi from '@/api/life/device'
 import * as SparePartApi from '@/api/model/sparePart'
+import * as DeviceApi from '@/api/model/device'
 
 defineOptions({ name: 'LifeForm' })
 
@@ -53,6 +54,9 @@ const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref({
   id: undefined,
   eqpRepairId: undefined,
+  eqpRepairNumber: undefined,
+  eqpRepairName: '',
+  eqpRepairModel: '',
   lifeAlarm: '',
   messageKey: ''
 })
@@ -111,11 +115,28 @@ const resetForm = () => {
   formData.value = {
     id: undefined,
     eqpRepairId: undefined,
+    eqpRepairNumber: undefined,
+    eqpRepairName: '',
+    eqpRepairModel: '',
     lifeAlarm: '',
     messageKey: ''
   }
   formRef.value?.resetFields()
 }
+
+watch(
+  () => formData.value.eqpRepairId,
+  async (val) => {
+    if (!val) return
+    let eqp = await DeviceApi.getDevice(val)
+    formData.value.eqpRepairNumber = eqp.eqpNumber
+    formData.value.eqpRepairName = eqp.eqpName
+    formData.value.eqpRepairModel = eqp.eqpModel
+  },
+  {
+    immediate: true
+  }
+)
 </script>
 <style lang="scss" scoped>
 .select {
