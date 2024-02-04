@@ -28,7 +28,7 @@
         <el-input v-model="formData.eventKey" placeholder="请选择事件" disabled />
       </el-form-item>
       <el-form-item label="消息通知内容" prop="templateRendered">
-        <el-input v-model="formData.templateRendered" type="textarea" disabled />
+        <el-input autosize v-model="formData.templateRendered" type="textarea" disabled />
       </el-form-item>
     </el-form>
     <template #footer>
