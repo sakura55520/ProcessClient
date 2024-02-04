@@ -27,7 +27,7 @@
         <el-input v-model="formData.eventKey" placeholder="请选择事件" disabled />
       </el-form-item>
       <el-form-item label="内容模板" prop="template">
-        <el-input v-model="formData.template" type="textarea" />
+        <el-input autosize v-model="formData.template" type="textarea" />
       </el-form-item>
       <el-form-item label="通知方式" prop="notifications">
         <div class="eqp-module">
