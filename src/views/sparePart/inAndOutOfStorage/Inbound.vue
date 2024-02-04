@@ -74,12 +74,12 @@
           >{{ getDictLabel(DICT_TYPE.INBOUND_TYPE, scope.row.inboundType) }}
         </template>
       </el-table-column>
-      <el-table-column
+      <!-- <el-table-column
         label="关联工单"
         align="center"
         prop="taskOrderNumber"
         :show-overflow-tooltip="true"
-      />
+      /> -->
       <!-- <el-table-column label="时间" align="center" prop="" :formatter="dateFormatter" width="180" /> -->
       <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">

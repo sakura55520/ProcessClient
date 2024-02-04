@@ -53,11 +53,11 @@
             </el-button>
             <el-button
               v-if="inOutFlittingFlag"
-              type="primary"
+              type="success"
               plain
               @click="openFlittingForm(null, warehouseId)"
             >
-              <Icon icon="ep:download" /> 调拨申请
+              <Icon icon="ep:sort" /> 调拨申请
             </el-button>
           </el-form-item>
         </el-form>
