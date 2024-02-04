@@ -26,6 +26,7 @@
     "lint:lint-staged": "lint-staged -c "
   },
   "dependencies": {
+    "@chenfengyuan/vue-qrcode": "2",
     "@element-plus/icons-vue": "^2.1.0",
     "@iconify/iconify": "^3.1.1",
     "@videojs-player/vue": "^1.0.0",
@@ -60,7 +61,7 @@
     "steady-xml": "^0.1.0",
     "url": "^0.11.3",
     "video.js": "^7.21.5",
-    "vue": "^3.3.8",
+    "vue": "^3.4.15",
     "vue-dompurify-html": "^4.1.4",
     "vue-i18n": "^9.6.5",
     "vue-router": "^4.2.5",
@@ -83,8 +84,8 @@
     "@types/sortablejs": "^1.15.5",
     "@typescript-eslint/eslint-plugin": "6.13.0",
     "@typescript-eslint/parser": "6.13.0",
-    "@unocss/transformer-variant-group": "^0.57.4",
     "@unocss/eslint-config": "^0.57.4",
+    "@unocss/transformer-variant-group": "^0.57.4",
     "@vitejs/plugin-legacy": "^4.1.1",
     "@vitejs/plugin-vue": "^4.4.1",
     "@vitejs/plugin-vue-jsx": "^3.0.2",

@@ -54,10 +54,19 @@
         :formatter="dateFormatter"
         min-width="180"
       />
-      <el-table-column label="是否处理" align="center" prop="ackStatus">
+      <el-table-column label="是否处理" align="center" prop="ackStatus" min-width="120">
         <template #default="scope">
-          <el-tag type="success" v-if="scope.row.ackStatus">已处理</el-tag>
-          <el-tag type="danger" v-if="!scope.row.ackStatus">未处理</el-tag>
+          <el-tag type="success" v-if="scope.row.ackStatus">
+            <div class="status">
+              <el-checkbox :model-value="true" disabled /><span>已处理</span>
+            </div></el-tag
+          >
+          <el-tag type="danger" v-if="!scope.row.ackStatus">
+            <div class="status">
+              <el-checkbox :model-value="false" @change="handleAckStatusChange(scope.row.id)" />
+              <span>未处理</span>
+            </div>
+          </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" width="120">
@@ -146,8 +155,22 @@ const handleDelete = async (id: number) => {
   } catch {}
 }
 
+const handleAckStatusChange = async (id) => {
+  await NotificationListApi.ackNotification({ id })
+  message.success(t('common.updateSuccess'))
+  await getList()
+}
+
 /** 初始化 **/
 onMounted(() => {
   getList()
 })
 </script>
+<style lang="scss" scoped>
+.status {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+}
+</style>

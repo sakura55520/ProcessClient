@@ -8,10 +8,13 @@
       label-width="140px"
     >
       <el-form-item label="设备名称" prop="eqpRepairId">
-        <device-tree-select v-model:modelValue="formData.eqpRepairId" />
+        <device-tree-select
+          v-model:modelValue="formData.eqpRepairId"
+          @handleChange="handleDeviceChange"
+        />
       </el-form-item>
       <el-form-item label="寿命预警值(天)" prop="lifeAlarm">
-        <el-input-number v-model="formData.lifeAlarm" />
+        <el-input-number v-model="formData.lifeAlarm" min="0" />
       </el-form-item>
       <el-form-item label="通知方式选择" prop="messageKey">
         <el-select
@@ -124,19 +127,14 @@ const resetForm = () => {
   formRef.value?.resetFields()
 }
 
-watch(
-  () => formData.value.eqpRepairId,
-  async (val) => {
-    if (!val) return
-    let eqp = await DeviceApi.getDevice(val)
-    formData.value.eqpRepairNumber = eqp.eqpNumber
-    formData.value.eqpRepairName = eqp.eqpName
-    formData.value.eqpRepairModel = eqp.eqpModel
-  },
-  {
-    immediate: true
-  }
-)
+const handleDeviceChange = async (eqpId) => {
+  if (!eqpId) return
+  let eqp = await DeviceApi.getDevice(eqpId)
+  formData.value.eqpRepairNumber = eqp.eqpNumber
+  formData.value.eqpRepairName = eqp.eqpName
+  formData.value.eqpRepairModel = eqp.eqpModel
+  formData.value.lifeAlarm = eqp.expiryPeriod
+}
 </script>
 <style lang="scss" scoped>
 .select {

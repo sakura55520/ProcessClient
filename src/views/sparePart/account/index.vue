@@ -241,13 +241,16 @@
             :show-overflow-tooltip="true"
             width="150"
           />
-          <el-table-column
-            label="出/入库单号"
-            align="center"
-            prop="number"
-            :show-overflow-tooltip="true"
-            width="250"
-          />
+          <el-table-column label="出/入库单号" align="center" prop="number" width="300">
+            <template #default="scope">
+              <el-tooltip placement="top">
+                <template #content>
+                  <vue-qrcode :value="scope.row.number" :options="{ width: 150 }"></vue-qrcode>
+                </template>
+                {{ scope.row.number }}
+              </el-tooltip>
+            </template>
+          </el-table-column>
           <el-table-column
             label="时间"
             align="center"
@@ -293,6 +296,7 @@ import FlittingForm from '../FlittingForm.vue'
 import { isEmpty } from 'lodash-es'
 import * as FactoryApi from '@/api/model/factory'
 import * as WarehouseApi from '@/api/model/warehouse'
+import VueQrcode from '@chenfengyuan/vue-qrcode'
 
 defineOptions({ name: 'SparePartAccount' })
 
