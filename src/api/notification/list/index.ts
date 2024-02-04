@@ -19,3 +19,8 @@ export const updateNotificationList = (data) => {
 export const deleteNotificationList = (params) => {
   return request.delete({ url: `/notification/instance/delete`, params })
 }
+
+// 确认消息
+export const ackNotification = (data) => {
+  return request.put({ url: `/notification/instance/ack`, data })
+}
