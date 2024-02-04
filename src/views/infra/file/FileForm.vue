@@ -13,7 +13,7 @@
       :on-error="submitFormError"
       :on-exceed="handleExceed"
       :on-success="submitFormSuccess"
-      accept=".jpg, .png, .gif"
+      accept=".jpg, .png, .gif, .apk"
       drag
     >
       <i class="el-icon-upload"></i>
