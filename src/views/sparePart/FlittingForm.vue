@@ -32,7 +32,7 @@
           <el-form-item label="出库仓库" prop="fromWarehouseId">
             <warehouse-tree-select
               v-model:modelValue="formData.fromWarehouseId"
-              :inOutFlittingFormDisabled="true"
+              :inOutFlittingDisabled="true"
             />
           </el-form-item>
         </el-col>
@@ -40,7 +40,7 @@
           <el-form-item label="入库仓库" prop="toWarehouseId">
             <warehouse-tree-select
               v-model:modelValue="formData.toWarehouseId"
-              :inOutFlittingFormDisabled="true"
+              :inOutFlittingDisabled="true"
             />
           </el-form-item>
         </el-col>
