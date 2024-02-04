@@ -119,7 +119,7 @@
                 />
               </el-form-item>
               <el-form-item
-                :prop="'orderInboundDetailList.' + index + '.quantity'"
+                :prop="'orderInboundDetailList.' + index + '.expiryDate'"
                 :rules="{
                   required: true,
                   message: '使用期限不能为空',
@@ -128,8 +128,8 @@
               >
                 <el-input-number
                   class="module-input"
-                  v-model="orderInboundDetail.quantity"
-                  placeholder="请输入使用期限"
+                  v-model="orderInboundDetail.expiryDate"
+                  placeholder="使用期限"
                   :min="0"
                 />
               </el-form-item>
@@ -194,7 +194,8 @@ const addRepair = () => {
     repairNumber: '',
     repairName: '',
     repairModel: '',
-    quantity: undefined
+    quantity: undefined,
+    expiryDate: undefined
   })
 }
 
