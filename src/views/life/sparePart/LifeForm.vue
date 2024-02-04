@@ -29,7 +29,7 @@
         <el-input v-model="formData.eqpRepairModel" :disabled="true" />
       </el-form-item>
       <el-form-item label="寿命预警值(天)" prop="lifeAlarm">
-        <el-input-number v-model="formData.lifeAlarm" />
+        <el-input-number v-model="formData.lifeAlarm" min="0" />
       </el-form-item>
       <el-form-item label="通知方式选择" prop="messageKey">
         <el-select
@@ -113,6 +113,7 @@ const handleRepairChange = (repairNumber) => {
   formData.value.eqpRepairId = repair.id
   formData.value.eqpRepairName = repair.repairName
   formData.value.eqpRepairModel = repair.repairModel
+  formData.value.lifeAlarm = repair.lifeMonitor
 }
 
 /** 提交表单 */

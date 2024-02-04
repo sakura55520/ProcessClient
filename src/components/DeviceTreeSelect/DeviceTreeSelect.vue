@@ -32,7 +32,7 @@ const props = defineProps({
   disabled: Boolean
 })
 
-const emits = defineEmits(['update:modelValue'])
+const emits = defineEmits(['update:modelValue', 'handleChange'])
 
 const treeValue = ref()
 const treeSelect = ref()
@@ -61,6 +61,7 @@ const handleChange = () => {
   } else {
     getNodes(treeData.value, [treeValue.value], list)
     emits('update:modelValue', list[0]?.eqpId)
+    emits('handleChange', list[0]?.eqpId)
   }
 }
 
