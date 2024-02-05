@@ -38,7 +38,23 @@
           :checkable="true"
         />
       </el-form-item>
-      <el-form-item label="通知方式选择" prop="messageKey">
+      <el-form-item prop="messageKey">
+        <template #label>
+          <div class="label">
+            <div> 通知方式选择 </div>
+            <el-tooltip>
+              <template #content>
+                <div>请在以下字典中配置选项:</div>
+                <div>
+                  <span>字典名称: </span
+                  ><span class="dict-value">通知中心-消息事件渠道-外部调用入口</span></div
+                >
+                <div> <span>字典类型: </span><span class="dict-value">notification_keys</span></div>
+              </template>
+              <el-button type="primary" link>?</el-button>
+            </el-tooltip>
+          </div>
+        </template>
         <el-select
           class="select"
           v-model="formData.messageKey"
@@ -166,5 +182,10 @@ const resetForm = () => {
 <style lang="scss" scoped>
 .select {
   width: 100%;
+}
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>

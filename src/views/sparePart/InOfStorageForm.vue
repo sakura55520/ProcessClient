@@ -37,7 +37,22 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="入库类型" prop="inboundType">
+          <el-form-item prop="inboundType">
+            <template #label>
+              <div class="label">
+                <div> 入库类型 </div>
+                <el-tooltip>
+                  <template #content>
+                    <div>请在以下字典中配置选项:</div>
+                    <div>
+                      <span>字典名称: </span><span class="dict-value">备件管理_入库类型</span></div
+                    >
+                    <div> <span>字典类型: </span><span class="dict-value">inbound_type</span></div>
+                  </template>
+                  <el-button type="primary" link>?</el-button>
+                </el-tooltip>
+              </div>
+            </template>
             <el-select class="select" v-model="formData.inboundType" placeholder="请选择类别">
               <el-option
                 v-for="dict in getIntDictOptions(DICT_TYPE.INBOUND_TYPE)"
@@ -311,5 +326,10 @@ const resetForm = () => {
 }
 .department-id {
   width: 100%;
+}
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
