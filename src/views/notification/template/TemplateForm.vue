@@ -7,7 +7,23 @@
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="事件名称" prop="eventName">
+      <el-form-item prop="eventName">
+        <template #label>
+          <div class="label">
+            <div> 事件名称 </div>
+            <el-tooltip>
+              <template #content>
+                <div>请在以下字典中配置选项:</div>
+                <div>
+                  <span>字典名称: </span
+                  ><span class="dict-value">通知中心-消息事件渠道-外部调用入口</span></div
+                >
+                <div> <span>字典类型: </span><span class="dict-value">notification_keys</span></div>
+              </template>
+              <el-button type="primary" link>?</el-button>
+            </el-tooltip>
+          </div>
+        </template>
         <el-select
           class="select"
           v-model="formData.eventName"
@@ -31,8 +47,39 @@
       </el-form-item>
       <el-form-item label="通知方式" prop="notifications">
         <div class="eqp-module">
-          <div class="module-header"
-            ><div>通知方式</div><div>通知事件点</div><div>通知人规则</div><div>指定通知人</div></div
+          <div class="module-header">
+            <div class="notification-type-title">
+              <div> 通知方式 </div>
+              <el-tooltip>
+                <template #content>
+                  <div>请在以下字典中配置选项:</div>
+                  <div>
+                    <span>字典名称: </span
+                    ><span class="dict-value">通知中心-通知渠道管理</span></div
+                  >
+                  <div>
+                    <span>字典类型: </span
+                    ><span class="dict-value">notification_channels</span></div
+                  >
+                </template>
+                <el-button type="primary" link>?</el-button>
+              </el-tooltip> </div
+            ><div class="notification-type-title">
+              <div> 通知事件点 </div>
+              <el-tooltip>
+                <template #content>
+                  <div>请在以下字典中配置选项:</div>
+                  <div>
+                    <span>字典名称: </span
+                    ><span class="dict-value">通知中心-事件管理（通知事件点）</span></div
+                  >
+                  <div>
+                    <span>字典类型: </span><span class="dict-value">notification_events</span></div
+                  >
+                </template>
+                <el-button type="primary" link>?</el-button>
+              </el-tooltip> </div
+            ><div>通知人规则</div><div>指定通知人</div></div
           >
           <div v-for="(notificationType, index) in formData.notifications" :key="index">
             <div class="module-container">
@@ -385,5 +432,14 @@ const resetForm = () => {
       width: 185px;
     }
   }
+}
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.notification-type-title {
+  display: flex;
+  align-items: center;
 }
 </style>
