@@ -53,6 +53,13 @@
         min-width="150"
         :formatter="dateFormatter"
       />
+      <el-table-column label="发送状态" align="center" prop="ackStatus" min-width="150">
+        <template #default="scope">
+          <el-tag type="warning" v-if="scope.row.sendStatus == 0">未发送</el-tag>
+          <el-tag type="success" v-if="scope.row.sendStatus == 10">发送成功 </el-tag>
+          <el-tag type="danger" v-if="scope.row.sendStatus == 11">发送失败 </el-tag>
+        </template>
+      </el-table-column>
     </el-table>
     <template #footer>
       <el-button @click="dialogVisible = false">取 消</el-button>
