@@ -47,7 +47,22 @@
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="调拨类型" prop="allocateType">
+          <el-form-item prop="allocateType">
+            <template #label>
+              <div class="label">
+                <div> 调拨类型 </div>
+                <el-tooltip>
+                  <template #content>
+                    <div>请在以下字典中配置选项:</div>
+                    <div>
+                      <span>字典名称: </span><span class="dict-value">备件管理_调拨类型</span></div
+                    >
+                    <div> <span>字典类型: </span><span class="dict-value">allocate_type</span></div>
+                  </template>
+                  <el-button type="primary" link>?</el-button>
+                </el-tooltip>
+              </div>
+            </template>
             <el-select class="select" v-model="formData.allocateType" placeholder="请选择类别">
               <el-option
                 v-for="dict in getIntDictOptions(DICT_TYPE.ALLOCATE_TYPE)"
@@ -309,5 +324,10 @@ const resetForm = () => {
 }
 .department-id {
   width: 100%;
+}
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>

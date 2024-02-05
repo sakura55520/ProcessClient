@@ -37,7 +37,22 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="出库类型" prop="outboundType">
+          <el-form-item prop="outboundType">
+            <template #label>
+              <div class="label">
+                <div> 出库类型 </div>
+                <el-tooltip>
+                  <template #content>
+                    <div>请在以下字典中配置选项:</div>
+                    <div>
+                      <span>字典名称: </span><span class="dict-value">备件管理_出库类型</span></div
+                    >
+                    <div> <span>字典类型: </span><span class="dict-value">outbound_type</span></div>
+                  </template>
+                  <el-button type="primary" link>?</el-button>
+                </el-tooltip>
+              </div>
+            </template>
             <el-select class="select" v-model="formData.outboundType" placeholder="请选择类别">
               <el-option
                 v-for="dict in getIntDictOptions(DICT_TYPE.OUTBOUND_TYPE)"
@@ -340,5 +355,10 @@ const resetForm = () => {
 }
 .department-id {
   width: 100%;
+}
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
