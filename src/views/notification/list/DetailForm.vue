@@ -32,6 +32,7 @@
       </el-form-item>
     </el-form>
     <el-table :data="formData.users">
+      <el-table-column label="通知渠道" align="center" prop="user.channel" min-width="150" />
       <el-table-column label="通知人" align="center" prop="user.nickname" min-width="150" />
       <el-table-column
         label="通知时间"
