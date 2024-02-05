@@ -69,6 +69,7 @@
           </el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="处理人" align="center" prop="ackUser.nickname" min-width="170" />
       <el-table-column label="操作" align="center" fixed="right" width="120">
         <template #default="scope">
           <el-button link type="primary" @click="openForm('detail', scope.row.id)">
