@@ -41,8 +41,8 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="事件名称" align="center" prop="eventName" min-width="150" />
-      <el-table-column label="事件KEY" align="center" prop="eventKey" min-width="150" />
+      <el-table-column label="事件名称" align="center" prop="eventName" min-width="170" />
+      <el-table-column label="事件KEY" align="center" prop="eventKey" min-width="170" />
       <el-table-column
         label="内容模版"
         align="center"
