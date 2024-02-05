@@ -31,12 +31,36 @@
         <el-input autosize v-model="formData.templateRendered" type="textarea" disabled />
       </el-form-item>
     </el-form>
+    <el-table :data="formData.users">
+      <el-table-column label="通知人" align="center" prop="user.nickname" min-width="150" />
+      <el-table-column
+        label="通知时间"
+        align="center"
+        prop="createTime"
+        min-width="180"
+        :formatter="dateFormatter"
+      />
+      <el-table-column label="是否处理" align="center" prop="ackStatus" min-width="150">
+        <template #default="scope">
+          <el-tag type="success" v-if="scope.row.ackStatus">已处理</el-tag>
+          <el-tag type="danger" v-if="!scope.row.ackStatus">未处理 </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="处理时间"
+        align="center"
+        prop="eventName"
+        min-width="150"
+        :formatter="dateFormatter"
+      />
+    </el-table>
     <template #footer>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { dateFormatter } from '@/utils/formatTime'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as NotificationListApi from '@/api/notification/list'
 
