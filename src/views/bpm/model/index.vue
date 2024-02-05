@@ -429,7 +429,9 @@ const handleBatchDeploy = async () => {
   try {
     await message.confirm('是否批量部署流程！！')
     // 发起更新
+    loading.value = true
     await ModelApi.batchDeployModel(data)
+    loading.value = false
     message.success(t('部署成功'))
     // 刷新列表
     await getList()
