@@ -183,6 +183,17 @@
               {{ `${scope.row.expiryPeriod} ${scope.row.expiryPeriodUnit}` }}
             </template>
           </el-table-column>
+          <!-- <el-table-column
+            label="当前寿命"
+            align="center"
+            prop="life"
+            :show-overflow-tooltip="true"
+            width="120"
+          >
+            <template #default="scope">
+              {{ scope.row.life ? `${scope.row.life} 天` : '' }}
+            </template>
+          </el-table-column> -->
           <el-table-column label="操作" align="center" width="140" fixed="right">
             <template #default="scope">
               <div class="flex items-center justify-center">

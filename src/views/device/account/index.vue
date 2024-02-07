@@ -85,6 +85,10 @@
               <div class="value">{{ eqp.expiryPeriod + ' ' + eqp.expiryPeriodUnit }}</div>
             </div>
             <div class="info">
+              <div class="label">当前寿命</div>
+              <div class="value">{{ eqp.life ? `${eqp.life} 天` : '' }}</div>
+            </div>
+            <div class="info">
               <div class="label">使用部门</div>
               <div class="value">{{
                 getDictLabel(DICT_TYPE.SYSTEM_EQP_DEPARTMENT, eqp.dept?.name)
