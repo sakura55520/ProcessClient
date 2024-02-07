@@ -110,18 +110,24 @@ const highlightDiagram = async () => {
     if (!activity) {
       return
     }
+    const outgoing = getActivityOutgoing(activity)
     if (n.$type === 'bpmn:UserTask') {
       // 用户任务
       // 处理用户任务的高亮
-      const task: any = taskList.value.find((m: any) => m.id === activity.taskId) // 找到活动对应的 taskId
+      let task
+      activityList.forEach((item) => {
+        if (item.key !== n.id) return
+        let currentTask = taskList.value.find((m: any) => m.id === item.taskId)
+        if (currentTask) task = currentTask
+      })
       if (!task) {
         return
       }
       //进行中的任务已经高亮过了，则不高亮后面的任务了
-      if (findProcessTask) {
-        removeTaskDefinitionKeyList.push(n.id)
-        return
-      }
+      // if (findProcessTask) {
+      //   removeTaskDefinitionKeyList.push(n.id)
+      //   return
+      // }
       // 高亮任务
       canvas.addMarker(n.id, getResultCss(task.result))
       //标记是否高亮了进行中任务
@@ -133,7 +139,6 @@ const highlightDiagram = async () => {
         return
       }
       // 处理 outgoing 出线
-      const outgoing = getActivityOutgoing(activity)
       outgoing?.forEach((nn: any) => {
         // debugger
         let targetActivity: any = activityList.find((m: any) => m.key === nn.targetRef.id)
@@ -163,7 +168,7 @@ const highlightDiagram = async () => {
       // 查找需要高亮的连线
       let matchNN: any = undefined
       let matchActivity: any = undefined
-      n.outgoing?.forEach((nn: any) => {
+      outgoing?.forEach((nn: any) => {
         let targetActivity = activityList.find((m: any) => m.key === nn.targetRef.id)
         if (!targetActivity) {
           return
@@ -185,7 +190,7 @@ const highlightDiagram = async () => {
       // 并行网关
       // 设置【bpmn:ParallelGateway】并行网关的高亮
       canvas.addMarker(n.id, getActivityHighlightCss(activity))
-      n.outgoing?.forEach((nn: any) => {
+      outgoing?.forEach((nn: any) => {
         // 获得连线是否有指向目标。如果有，则进行高亮
         const targetActivity = activityList.find((m: any) => m.key === nn.targetRef.id)
         if (targetActivity) {
@@ -196,7 +201,7 @@ const highlightDiagram = async () => {
       })
     } else if (n.$type === 'bpmn:StartEvent') {
       // 开始节点
-      n.outgoing?.forEach((nn) => {
+      outgoing?.forEach((nn) => {
         // outgoing 例如说【bpmn:SequenceFlow】连线
         // 获得连线是否有指向目标。如果有，则进行高亮
         let targetActivity = activityList.find((m: any) => m.key === nn.targetRef.id)
