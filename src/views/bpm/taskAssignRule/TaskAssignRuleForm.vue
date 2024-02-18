@@ -89,6 +89,22 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="通知方式">
+        <el-select
+          v-model="formData.notificationKey"
+          placeholder="请选择通知方式"
+          filterable
+          clearable
+          style="width: 100%"
+        >
+          <el-option
+            v-for="dict in notificationKeys"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
     </el-form>
     <!-- 操作按钮 -->
     <template #footer>
@@ -106,6 +122,7 @@ import * as DeptApi from '@/api/system/dept'
 import * as PostApi from '@/api/system/post'
 import * as UserApi from '@/api/system/user'
 import * as UserGroupApi from '@/api/bpm/userGroup'
+import * as NotificationTemplateApi from '@/api/notification/template'
 
 defineOptions({ name: 'BpmTaskAssignRuleForm' })
 
@@ -123,7 +140,8 @@ const formData = ref({
   postIds: [],
   userIds: [],
   userGroupIds: [],
-  scripts: []
+  scripts: [],
+  notificationKey: ''
 })
 const formRules = reactive({
   type: [{ required: true, message: '规则类型不能为空', trigger: 'change' }],
@@ -142,6 +160,8 @@ const postOptions = ref<PostApi.PostVO[]>([]) // 岗位列表
 const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
 const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([]) // 用户组列表
 const taskAssignScriptDictDatas = getIntDictOptions(DICT_TYPE.BPM_TASK_ASSIGN_SCRIPT)
+
+const notificationKeys = ref([])
 
 /** 打开弹窗 */
 const open = async (modelId: string, row: TaskAssignRuleApi.TaskAssignVO) => {
@@ -175,6 +195,8 @@ const open = async (modelId: string, row: TaskAssignRuleApi.TaskAssignVO) => {
   }
   // 打开弹窗
   dialogVisible.value = true
+
+  notificationKeys.value = await NotificationTemplateApi.getNotificationKeys()
 
   // 获得角色列表
   roleOptions.value = await RoleApi.getSimpleRoleList()

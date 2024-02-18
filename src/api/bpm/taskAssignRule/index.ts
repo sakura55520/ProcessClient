@@ -8,6 +8,7 @@ export type TaskAssignVO = {
   taskDefinitionName: string
   options: string[]
   type: number
+  notificationKey: string
 }
 
 export const getTaskAssignRuleList = async (params) => {
