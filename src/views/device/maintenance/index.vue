@@ -11,17 +11,6 @@
       <el-form-item label="设备名称" prop="eqpId">
         <device-tree-select v-model:modelValue="queryParams.eqpId" />
       </el-form-item>
-      <el-form-item label="计划时间" prop="planTime">
-        <el-date-picker
-          v-model="queryParams.planTime"
-          value-format="YYYY-MM-DD HH:mm:ss"
-          type="daterange"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-          class="!w-240px"
-        />
-      </el-form-item>
       <el-form-item label="排期时间" prop="scheduleTime">
         <el-date-picker
           v-model="queryParams.scheduleTime"
@@ -155,7 +144,6 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   eqpId: undefined,
-  planTime: undefined,
   scheduleTime: undefined
 })
 const queryFormRef = ref() // 搜索的表单
