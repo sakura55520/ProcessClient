@@ -18,6 +18,15 @@
           </el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="通知方式" align="center" prop="notificationKey">
+        <template #default="scope">
+          <dict-tag
+            v-if="scope.row.notificationKey"
+            :type="DICT_TYPE.NOTIFICATION_KEYS"
+            :value="scope.row.notificationKey"
+          />
+        </template>
+      </el-table-column>
       <el-table-column v-if="queryParams.modelId" label="操作" align="center">
         <template #default="scope">
           <el-button
