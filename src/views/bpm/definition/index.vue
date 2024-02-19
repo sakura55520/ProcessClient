@@ -14,7 +14,7 @@
           <el-tag>{{ processTypeMap[scope.row.category]?.name }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="表单信息" align="center" prop="formType" width="200">
+      <el-table-column label="表单信息" align="center" prop="formType" min-width="200">
         <template #default="scope">
           <el-button
             v-if="scope.row.formType === 10"

@@ -29,6 +29,13 @@
           class="!w-240px"
         />
       </el-form-item>
+      <el-form-item label="车间" prop="factoryTreeId">
+        <factory-tree-select
+          ref="treeSelect"
+          v-model:modelValue="queryParams.factoryTreeId"
+          @handleSelected="handleSelected"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
@@ -145,10 +152,17 @@ const queryParams = reactive({
   wrapResult: 1,
   bpmProcessTreeId: undefined,
   processTypeKey: undefined,
-  createTime: undefined
+  createTime: undefined,
+  factoryTreeId: undefined,
+  factoryTreeIds: undefined
 })
 const queryFormRef = ref() // 搜索的表单
+const treeSelect = ref()
 const exportLoading = ref(false) // 导出的加载中
+
+const handleSelected = () => {
+  queryParams.factoryTreeIds = treeSelect.value.getIdsById()
+}
 
 /** 查询列表 */
 const getList = async () => {
@@ -172,6 +186,7 @@ const handleQuery = () => {
 
 /** 重置按钮操作 */
 const resetQuery = () => {
+  queryParams.factoryTreeIds = undefined
   queryFormRef.value.resetFields()
   handleQuery()
 }

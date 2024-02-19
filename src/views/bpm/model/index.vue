@@ -87,7 +87,7 @@
         <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
           <!-- <el-table-column label="流程标识" align="center" prop="key" width="200" /> -->
           <el-table-column type="selection" width="40" fixed="left" />
-          <el-table-column label="流程名称" align="center" prop="name" width="200">
+          <el-table-column label="流程名称" align="center" prop="name" min-width="200">
             <template #default="scope">
               <el-button type="primary" link @click="handleBpmnDetail(scope.row)">
                 <span>{{ scope.row.name }}</span>
@@ -103,14 +103,14 @@
             label="设备"
             align="center"
             prop="eqps"
-            width="250"
+            min-width="250"
             :show-overflow-tooltip="true"
           >
             <template #default="scope">
               <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
             </template>
           </el-table-column>
-          <el-table-column label="表单信息" align="center" prop="formType" width="180">
+          <el-table-column label="表单信息" align="center" prop="formType" min-width="180">
             <template #default="scope">
               <el-button
                 v-if="scope.row.formType === 10"
