@@ -94,10 +94,18 @@
               type="primary"
               link
               @click="openOutOfStorageForm(scope.row, scope.row.warehouseId)"
+              v-hasPermi="['repair:order-outbound:create']"
             >
               创建出库单
             </el-button>
-            <el-button type="danger" link @click="handleDelete(scope.row.id)"> 关闭 </el-button>
+            <el-button
+              type="danger"
+              link
+              @click="handleDelete(scope.row.id)"
+              v-hasPermi="['repair:order-outbound:close']"
+            >
+              关闭
+            </el-button>
           </div>
         </template>
       </el-table-column>

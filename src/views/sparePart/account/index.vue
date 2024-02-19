@@ -40,6 +40,7 @@
               type="warning"
               plain
               @click="openOutOfStorageForm(null, warehouseId)"
+              v-hasPermi="['repair:order-outbound:create']"
             >
               <Icon icon="ep:upload" />备件出库
             </el-button>
@@ -48,6 +49,7 @@
               type="primary"
               plain
               @click="openInOfStorageForm(null, warehouseId)"
+              v-hasPermi="['repair:order-inbound:create']"
             >
               <Icon icon="ep:download" /> 备件入库
             </el-button>
@@ -56,6 +58,7 @@
               type="success"
               plain
               @click="openFlittingForm(null, warehouseId)"
+              v-hasPermi="['repair:order-allocate:create']"
             >
               <Icon icon="ep:sort" /> 调拨申请
             </el-button>
@@ -184,6 +187,7 @@
                   type="primary"
                   link
                   @click="openOutOfStorageForm(scope.row, scope.row.warehouseId)"
+                  v-hasPermi="['repair:order-outbound:create']"
                 >
                   出库
                 </el-button>
@@ -191,6 +195,7 @@
                   type="primary"
                   link
                   @click="openInOfStorageForm(scope.row, scope.row.warehouseId)"
+                  v-hasPermi="['repair:order-inbound:create']"
                 >
                   入库
                 </el-button>
@@ -198,6 +203,7 @@
                   type="primary"
                   link
                   @click="openFlittingForm(scope.row, scope.row.warehouseId)"
+                  v-hasPermi="['repair:order-allocate:create']"
                 >
                   调拨
                 </el-button>
