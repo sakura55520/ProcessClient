@@ -1,12 +1,13 @@
 <template>
   <el-tree-select
+    ref="treeSelect"
     class="tree-select"
     :model-value="modelValue"
     :data="treeData"
     :render-after-expand="false"
     :props="defaultProps"
     :check-strictly="true"
-    @change="$emit('update:modelValue', $event)"
+    @change="handleChange"
     filterable
   />
 </template>
@@ -20,7 +21,36 @@ defineProps({
   modelValue: Object
 })
 
+const emits = defineEmits(['update:modelValue', 'handleSelected'])
+
+const treeSelect = ref()
 const treeData = ref<Tree[]>([])
+
+const handleChange = (value) => {
+  emits('update:modelValue', value)
+  emits('handleSelected')
+}
+
+const getIds = (treeData, ids) => {
+  treeData.forEach((item) => {
+    if (item.id) ids.push(item.id)
+    if (!isEmpty(item.children)) {
+      getIds(item.children, ids)
+    }
+  })
+}
+
+const getIdsById = () => {
+  const currentTreeData = [treeSelect.value.getCurrentNode()]
+
+  const ids = []
+  getIds(currentTreeData, ids)
+  return ids
+}
+
+defineExpose({
+  getIdsById
+})
 
 const handleTree = (treeData, newTree) => {
   treeData.forEach((item) => {
