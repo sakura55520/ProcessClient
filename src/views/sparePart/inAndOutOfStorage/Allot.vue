@@ -89,10 +89,18 @@
               type="primary"
               link
               @click="openAllocateForm(scope.row, scope.row.warehouseId)"
+              v-hasPermi="['repair:order-allocate:create']"
             >
               创建调拨单
             </el-button>
-            <el-button type="danger" link @click="handleDelete(scope.row.id)"> 关闭 </el-button>
+            <el-button
+              type="danger"
+              link
+              @click="handleDelete(scope.row.id)"
+              v-hasPermi="['repair:order-allocate:close']"
+            >
+              关闭
+            </el-button>
           </div>
         </template>
       </el-table-column>
