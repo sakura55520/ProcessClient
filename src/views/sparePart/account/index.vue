@@ -62,6 +62,15 @@
             >
               <Icon icon="ep:sort" /> 调拨申请
             </el-button>
+            <el-button
+              v-if="inOutFlittingFlag"
+              type="primary"
+              plain
+              @click="handleBatchInbound"
+              v-hasPermi="['repair:order-inbound:create']"
+            >
+              <Icon icon="ep:download" /> 备件批量入库
+            </el-button>
           </el-form-item>
         </el-form>
       </ContentWrap>
@@ -291,6 +300,7 @@
   <InOfStorageForm ref="inOfStorageFormRef" @success="getList" />
   <OutOfStorageForm ref="outOfStorageFormRef" @success="getList" />
   <FlittingForm ref="flittingFormRef" @success="getList" />
+  <BatchInboundForm ref="batchInboundFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
@@ -299,6 +309,7 @@ import * as SparePartApi from '@/api/model/sparePart'
 import InOfStorageForm from '../InOfStorageForm.vue'
 import OutOfStorageForm from '../OutOfStorageForm.vue'
 import FlittingForm from '../FlittingForm.vue'
+import BatchInboundForm from './BatchInboundForm.vue'
 import { isEmpty } from 'lodash-es'
 import * as FactoryApi from '@/api/model/factory'
 import * as WarehouseApi from '@/api/model/warehouse'
@@ -403,6 +414,12 @@ const openOutOfStorageForm = (row, warehouseId) => {
 const flittingFormRef = ref()
 const openFlittingForm = (row, warehouseId) => {
   flittingFormRef.value.open(row, warehouseId)
+}
+
+/** 备件批量入库 */
+const batchInboundFormRef = ref()
+const handleBatchInbound = () => {
+  batchInboundFormRef.value.open()
 }
 
 const getIOList = async () => {
