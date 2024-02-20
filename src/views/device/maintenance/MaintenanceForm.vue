@@ -15,17 +15,30 @@
         />
       </el-form-item>
       <el-form-item label="保养类型" prop="type">
-        <el-select class="select" v-model="formData.type" placeholder="请选择保养类型" filterable>
+        <el-select
+          :disabled="formData.status !== 0"
+          class="select"
+          v-model="formData.type"
+          placeholder="请选择保养类型"
+          filterable
+        >
           <el-option v-for="dict in typeList" :key="dict" :label="dict" :value="dict" />
         </el-select>
       </el-form-item>
       <el-form-item label="保养归属" prop="belong">
-        <el-select class="select" v-model="formData.belong" placeholder="请选择保养归属" filterable>
+        <el-select
+          :disabled="formData.status !== 0"
+          class="select"
+          v-model="formData.belong"
+          placeholder="请选择保养归属"
+          filterable
+        >
           <el-option v-for="dict in belongList" :key="dict" :label="dict" :value="dict" />
         </el-select>
       </el-form-item>
       <el-form-item label="计划时间" prop="planTime">
         <el-date-picker
+          :disabled="formData.status !== 0"
           style="width: 100%"
           v-model="formData.planTime"
           type="month"
@@ -34,6 +47,7 @@
       </el-form-item>
       <el-form-item label="排期时间" prop="scheduleTime">
         <el-date-picker
+          :disabled="formData.status !== 0"
           style="width: 100%"
           v-model="formData.scheduleTime"
           type="date"
@@ -70,7 +84,8 @@ const formData = ref({
   belong: '',
   planTime: '',
   scheduleTime: '',
-  comment: ''
+  comment: '',
+  status: undefined
 })
 const formRules = reactive({
   eqpId: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
@@ -143,7 +158,8 @@ const resetForm = () => {
     belong: '',
     planTime: '',
     scheduleTime: '',
-    comment: ''
+    comment: '',
+    status: undefined
   } as any
   formRef.value?.resetFields()
 }

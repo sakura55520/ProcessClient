@@ -95,12 +95,7 @@
       <el-table-column label="操作" align="center" fixed="right" width="120">
         <template #default="scope">
           <div class="btn">
-            <el-button
-              v-if="scope.row.status === 0"
-              link
-              type="primary"
-              @click="openForm('update', scope.row.id)"
-            >
+            <el-button link type="primary" @click="openForm('update', scope.row.id)">
               编辑
             </el-button>
             <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
