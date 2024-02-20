@@ -50,6 +50,11 @@ export const createOrderInbound = (data) => {
   return request.post({ url: '/repair/order-inbound', data })
 }
 
+// 下载备件批量入库模板
+export const batchInboundTemplate = () => {
+  return request.download({ url: '/repair/order-inbound/exportTemplate' })
+}
+
 // 关闭备件出库记录
 export const closeOrderOutbound = (id: number) => {
   return request.get({ url: '/repair/order-outbound/close/' + id })
