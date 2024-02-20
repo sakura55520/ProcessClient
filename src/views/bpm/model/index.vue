@@ -396,6 +396,7 @@ const handleBatchUpdate = async () => {
       let widgetList = cloneDeep(formWidgetList)
       updateOptionsAuthority(widgetList, formPermissionList)
       formPermission[key].widgetList = widgetList
+      formPermission[key].formConfig = formJson.formConfig
     })
 
     let eqpIds = item.eqps?.map((item) => item.eqpId) || []
