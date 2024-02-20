@@ -475,7 +475,7 @@
             <el-button type="primary" class="upload" @click="handleSopImport"
               ><Icon icon="ep:upload-filled" />选取文件</el-button
             >
-            <div style="font-size: 12px"> 大小不超过 <b style="color: #f56c6c">20MB</b> </div>
+            <div style="font-size: 12px"> 大小不超过 <b style="color: #f56c6c">30MB</b> </div>
             <div style="font-size: 12px">
               格式为 <b style="color: #f56c6c">xlsx,xls,doc,docx,pdf</b> 的文件
             </div>
