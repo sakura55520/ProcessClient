@@ -181,6 +181,17 @@
             </template>
           </el-table-column>
           <el-table-column
+            label="当前寿命"
+            align="center"
+            prop="repairDtoList"
+            :formatter="dateFormatter"
+            min-width="300"
+          >
+            <template #default="scope">
+              <custom-tags :values="scope.row.repairDtoList" :maxCount="2" />
+            </template>
+          </el-table-column>
+          <el-table-column
             label="单价"
             align="center"
             prop="repairInfoDTO.repairCost"
