@@ -34,7 +34,7 @@
         <process-tree-select v-model:modelValue="formData.processTreeId" />
       </el-form-item>
       <el-form-item label="设备" prop="eqpIds">
-        <device-tree-select
+        <device-tree-select-virtual
           v-model:modelValue="formData.eqpIds"
           :selectKey="true"
           :multiple="true"
