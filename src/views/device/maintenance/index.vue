@@ -9,7 +9,7 @@
       label-width="68px"
     >
       <el-form-item label="设备名称" prop="eqpId">
-        <device-tree-select v-model:modelValue="queryParams.eqpId" />
+        <device-tree-select v-model:modelValue="queryParams.eqpId" class="!w-240px" />
       </el-form-item>
       <el-form-item label="排期时间" prop="scheduleTime">
         <el-date-picker

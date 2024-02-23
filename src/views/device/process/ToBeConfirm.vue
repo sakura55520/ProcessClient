@@ -34,6 +34,7 @@
           ref="treeSelect"
           v-model:modelValue="queryParams.factoryTreeId"
           @handleSelected="handleSelected"
+          class="!w-240px"
         />
       </el-form-item>
       <el-form-item>
