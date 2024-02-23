@@ -1,25 +1,37 @@
 <template>
-  <el-tree-select
-    ref="treeSelect"
+  <el-select
     class="tree-select"
-    node-key="uuid"
     v-model="treeValue"
-    :data="treeData"
-    :render-after-expand="false"
-    :props="deviceProps"
-    :show-checkbox="checkable"
-    :multiple="multiple"
-    @change="handleChange"
-    filterable
     placeholder="请选择设备"
-    collapse-tags
-    :max-collapse-tags="3"
+    :multiple="multiple"
     :disabled="disabled"
     clearable
-  />
-  <el-select v-model="treeValue" placeholder="请选择设备">
-    <el-option v-if="treeData.length !== 0" :style="{ display: 'none' }" />
-    123
+    filterable
+    :filter-method="filterMethod"
+    @clear="handleClear"
+  >
+    <el-option v-if="treeData.length !== 0" class="placeholder-option" />
+    <el-tree-v2
+      ref="tree"
+      node-key="uuid"
+      :data="treeData"
+      :props="deviceProps"
+      :show-checkbox="checkable"
+      :filter-method="filterNode"
+      @check-change="handleCheckChange"
+      @current-change="handleCurrentChange"
+    />
+    <template #tag>
+      <div class="tag-list">
+        <el-tag v-for="item in treeValue.slice(0, 3)" :key="item" type="info">
+          <div class="tag">
+            <div>{{ eqpMap[item] }}</div>
+            <el-icon class="close" @click="handleDelete(item)"><Close /></el-icon>
+          </div>
+        </el-tag>
+        <el-tag v-if="treeValue?.length > 3" type="info">+{{ treeValue?.length - 3 }}</el-tag>
+      </div>
+    </template>
   </el-select>
 </template>
 
@@ -38,9 +50,10 @@ const props = defineProps({
 
 const emits = defineEmits(['update:modelValue', 'handleChange'])
 
+const tree = ref()
 const treeValue = ref()
-const treeSelect = ref()
 const treeData = ref<Tree[]>([])
+const eqpMap = ref({})
 
 const getNodes = (treeData, uuids, checkedList) => {
   treeData.forEach((item) => {
@@ -51,22 +64,36 @@ const getNodes = (treeData, uuids, checkedList) => {
   })
 }
 
-const handleChange = () => {
-  const list: any[] = []
-  if (props.multiple) {
-    getNodes(treeData.value, treeValue.value, list)
-    const checkedList = list.filter((item) => item.eqpId && !item.hide)
-    treeValue.value = checkedList.map((item) => item.uuid)
-    const value = checkedList.map((item) => {
-      delete item.id
-      return props.selectKey ? item.eqpId : item
-    })
-    emits('update:modelValue', value)
-  } else {
-    getNodes(treeData.value, [treeValue.value], list)
-    emits('update:modelValue', list[0]?.eqpId)
-    emits('handleChange', list[0]?.eqpId)
-  }
+const handleClear = () => {
+  emits('update:modelValue', props.multiple ? [] : null)
+}
+
+const handleDelete = (uuid) => {
+  if (!props.multiple) return
+  const checkedList = tree.value
+    .getCheckedNodes()
+    .filter((item) => item.eqpId && !item.hide && item.uuid !== uuid)
+  const value = checkedList.map((item) => {
+    delete item.id
+    return props.selectKey ? item.eqpId : item
+  })
+  emits('update:modelValue', value)
+}
+
+const handleCheckChange = () => {
+  if (!props.multiple) return
+  const checkedList = tree.value.getCheckedNodes().filter((item) => item.eqpId && !item.hide)
+  const value = checkedList.map((item) => {
+    delete item.id
+    return props.selectKey ? item.eqpId : item
+  })
+  emits('update:modelValue', value)
+}
+
+const handleCurrentChange = (node) => {
+  if (props.multiple) return
+  emits('update:modelValue', node?.eqpId)
+  emits('handleChange', node?.eqpId)
 }
 
 const getSelectNode = () => {
@@ -83,9 +110,12 @@ const handleTree = (treeData, newTree) => {
   treeData.forEach((item) => {
     if (item.hide || item.levelName === 'chamber') return
 
+    let uuid = item.levelName + '_' + item.id
+    if (item.levelName === 'eqp') eqpMap.value[uuid] = item.name
+
     let node = {
       ...item,
-      uuid: item.levelName + '_' + item.id,
+      uuid,
       disabled: !props.multiple && !item.eqpId,
       moduleId: item.eqpId ? item.childrenTrees?.[0]?.moduleId : undefined,
       children: []
@@ -97,6 +127,15 @@ const handleTree = (treeData, newTree) => {
   })
 }
 
+const filterMethod = (value) => {
+  tree.value.filter(value)
+}
+
+const filterNode = (value: string, node) => {
+  if (!value) return true
+  return node.name.indexOf(value) !== -1
+}
+
 const getTree = async () => {
   const data = await FactoryApi.getEqpTree(1)
   const newTree = []
@@ -104,23 +143,63 @@ const getTree = async () => {
   treeData.value = newTree
 }
 
+const initTreeValue = () => {
+  if (props.multiple) {
+    treeValue.value =
+      props.modelValue?.map((item) => 'eqp_' + (props.selectKey ? item : item.eqpId)) || []
+    tree.value.setCheckedKeys(treeValue.value)
+  } else {
+    treeValue.value = props.modelValue ? 'eqp_' + props.modelValue : undefined
+    tree.value.setCurrentKey(treeValue.value)
+  }
+}
+
 /** 初始化 */
 onMounted(() => {
   getTree()
+  initTreeValue()
 })
 watch(
   () => props.modelValue,
-  () => {
-    if (props.multiple)
-      treeValue.value =
-        props.modelValue?.map((item) => 'eqp_' + (props.selectKey ? item : item.eqpId)) || []
-    else treeValue.value = props.modelValue ? 'eqp_' + props.modelValue : undefined
-  },
-  { immediate: true }
+  (val) => {
+    if (props.multiple) {
+      treeValue.value = val?.map((item) => 'eqp_' + (props.selectKey ? item : item.eqpId)) || []
+      setTimeout(() => {
+        tree.value.setCheckedKeys(treeValue.value)
+      }, 200)
+    } else {
+      treeValue.value = val ? 'eqp_' + val : undefined
+      setTimeout(() => {
+        tree.value.setCurrentKey(treeValue.value)
+      }, 200)
+    }
+  }
 )
 </script>
 <style lang="scss" scoped>
 .tree-select {
   width: 100%;
+}
+
+.placeholder-option {
+  display: none;
+}
+
+.tag-list {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.close:hover {
+  background-color: #909399;
+  color: white;
 }
 </style>
