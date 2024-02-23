@@ -16,7 +16,13 @@
         <el-input v-model="queryParams.eventKey" placeholder="请输入事件KEY" />
       </el-form-item>
       <el-form-item label="状态" prop="ackStatus">
-        <el-select v-model="queryParams.ackStatus" placeholder="请选择状态" filterable clearable>
+        <el-select
+          v-model="queryParams.ackStatus"
+          placeholder="请选择状态"
+          filterable
+          clearable
+          class="!w-240px"
+        >
           <el-option
             v-for="dict in [
               { label: '已处理', value: 1 },

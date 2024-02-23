@@ -10,7 +10,7 @@
       @submit.native.prevent
     >
       <el-form-item label="设备名称" prop="eqpRepairId">
-        <device-tree-select v-model:modelValue="queryParams.eqpRepairId" />
+        <device-tree-select v-model:modelValue="queryParams.eqpRepairId" class="!w-240px" />
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
