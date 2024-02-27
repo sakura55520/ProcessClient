@@ -242,7 +242,7 @@
   <ModelForm ref="formRef" @success="getList" :processTypeMap="processTypeMap" />
 
   <!-- 表单弹窗：导入流程 -->
-  <ModelImportForm ref="importFormRef" @success="getList" />
+  <ModelImportForm ref="importFormRef" @success="getList" :processTypeMap="processTypeMap" />
 
   <!-- 弹窗：表单详情 -->
   <Dialog title="表单详情" v-model="formDetailVisible" width="800">
