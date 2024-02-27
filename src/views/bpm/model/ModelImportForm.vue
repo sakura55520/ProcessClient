@@ -38,17 +38,88 @@
               <el-form-item label="流程分类" prop="processTreeId">
                 <process-tree-select v-model:modelValue="formData.processTreeId" />
               </el-form-item>
-              <!-- <el-form-item label="设备" prop="eqpIds">
-                <device-tree-select
+              <el-form-item label="设备" prop="eqpIds">
+                <device-tree-select-virtual
                   v-model:modelValue="formData.eqpIds"
                   :selectKey="true"
                   :multiple="true"
                   :checkable="true"
                 />
-              </el-form-item> -->
+              </el-form-item>
+              <el-form-item v-if="showJob" label="定时任务" prop="quartzId">
+                <el-select v-model="formData.quartzId" clearable style="width: 100%">
+                  <el-option
+                    v-for="job in jobList"
+                    :key="job.id"
+                    :label="job.name"
+                    :value="job.id"
+                  />
+                </el-select>
+              </el-form-item>
               <el-form-item label="流程描述" prop="description">
                 <el-input v-model="formData.description" clearable type="textarea" />
               </el-form-item>
+              <div>
+                <el-form-item label="表单类型" prop="formType">
+                  <el-radio-group v-model="formData.formType">
+                    <el-radio
+                      v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_FORM_TYPE)"
+                      :key="dict.value"
+                      :label="dict.value"
+                    >
+                      {{ dict.label }}
+                    </el-radio>
+                  </el-radio-group>
+                </el-form-item>
+                <el-form-item v-if="formData.formType === 10" label="流程表单" prop="formId">
+                  <el-select v-model="formData.formId" clearable style="width: 100%">
+                    <el-option
+                      v-for="form in formList"
+                      :key="form.id"
+                      :label="form.name"
+                      :value="form.id"
+                    />
+                  </el-select>
+                </el-form-item>
+                <el-form-item
+                  v-if="formData.formType === 20"
+                  label="表单提交路由"
+                  prop="formCustomCreatePath"
+                >
+                  <el-input
+                    v-model="formData.formCustomCreatePath"
+                    placeholder="请输入表单提交路由"
+                    style="width: 330px"
+                  />
+                  <el-tooltip
+                    class="item"
+                    content="自定义表单的提交路径，使用 Vue 的路由地址，例如说：bpm/oa/leave/create"
+                    effect="light"
+                    placement="top"
+                  >
+                    <i class="el-icon-question" style="padding-left: 5px"></i>
+                  </el-tooltip>
+                </el-form-item>
+                <el-form-item
+                  v-if="formData.formType === 20"
+                  label="表单查看路由"
+                  prop="formCustomViewPath"
+                >
+                  <el-input
+                    v-model="formData.formCustomViewPath"
+                    placeholder="请输入表单查看路由"
+                    style="width: 330px"
+                  />
+                  <el-tooltip
+                    class="item"
+                    content="自定义表单的查看路径，使用 Vue 的路由地址，例如说：bpm/oa/leave/view"
+                    effect="light"
+                    placement="top"
+                  >
+                    <i class="el-icon-question" style="padding-left: 5px"></i>
+                  </el-tooltip>
+                </el-form-item>
+              </div>
             </el-form>
           </div>
         </template>
@@ -61,9 +132,18 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import BpmnModeler from 'bpmn-js/lib/Modeler'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { getAccessToken, getTenantId } from '@/utils/auth'
+import * as FormApi from '@/api/bpm/form'
+import * as JobApi from '@/api/infra/job'
 
 defineOptions({ name: 'ModelImportForm' })
+
+const props = defineProps({
+  processTypeMap: Object
+})
+const showJob = ref(false)
 
 const message = useMessage() // 消息弹窗
 
@@ -71,29 +151,76 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
 const formData = ref({
   key: '',
+  formType: 10,
   name: '',
+  category: undefined,
   description: '',
+  formId: '',
+  formCustomCreatePath: '',
+  formCustomViewPath: '',
   processTreeId: undefined,
-  eqpIds: []
+  eqpIds: [],
+  quartzId: undefined,
+  formPermission: {}
 })
 const formRules = reactive({
-  key: [{ required: true, message: '流程标识不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],
+  category: [{ required: true, message: '参数分类不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '参数名称不能为空', trigger: 'blur' }],
+  key: [{ required: true, message: '参数键名不能为空', trigger: 'blur' }],
+  value: [{ required: true, message: '参数键值不能为空', trigger: 'blur' }],
+  visible: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }],
   processTreeId: [{ required: true, message: '流程分类不能为空', trigger: 'blur' }],
-  eqpIds: [{ required: true, message: '设备不能为空', trigger: 'blur' }]
+  eqpIds: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
+  formType: [{ required: true, message: '表单类型不能为空', trigger: 'blur' }],
+  formId: [{ required: true, message: '流程表单不能为空', trigger: 'blur' }],
+  formCustomCreatePath: [{ required: true, message: '表单提交路由不能为空', trigger: 'blur' }],
+  formCustomViewPath: [{ required: true, message: '表单查看路由不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const uploadRef = ref() // 上传 Ref
 const importUrl = import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/bpm/model/import'
 const uploadHeaders = ref() // 上传 Header 头
-const fileList = ref([]) // 文件列表
+const fileList = ref<any>([]) // 文件列表
+const formList = ref([]) // 流程表单的下拉框的数据
+const jobList = ref([]) // 定时任务的下拉框的数据
 
 /** 打开弹窗 */
 const open = async () => {
   dialogVisible.value = true
   resetForm()
+  // 获得流程表单的下拉框的数据
+  formList.value = await FormApi.getSimpleFormList()
+  // 获取定时任务的下拉框的数据
+  jobList.value = await JobApi.getJobList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+// 加载本地文件
+const importLocalFile = () => {
+  const file = fileList.value[0].raw
+  const reader = new FileReader()
+  reader.readAsText(file)
+  reader.onload = function () {
+    updatePermission(this.result)
+  }
+}
+
+const updatePermission = async (xmlStr) => {
+  let bpmnModeler = new BpmnModeler({})
+  await bpmnModeler.importXML(xmlStr)
+
+  let formPermission = {}
+  const allElements = bpmnModeler?.get('elementRegistry')?._elements || {}
+  Object.keys(allElements).forEach((key) => {
+    const type = allElements[key].element.type
+    if (type === 'bpmn:UserTask' || type === 'bpmn:StartEvent' || type === 'bpmn:EndEvent')
+      formPermission[key] = {
+        start: allElements[key]?.element?.type === 'bpmn:StartEvent'
+      }
+  })
+  formData.value.formPermission = JSON.stringify(formPermission)
+  uploadRef.value!.submit()
+}
 
 /** 提交表单 */
 const submitForm = async () => {
@@ -111,7 +238,7 @@ const submitForm = async () => {
     'tenant-id': getTenantId()
   }
   formLoading.value = true
-  uploadRef.value!.submit()
+  importLocalFile()
 }
 
 /** 文件上传成功 */
@@ -153,10 +280,17 @@ const resetForm = () => {
     // 重置表单
     formData.value = {
       key: '',
+      formType: 10,
       name: '',
+      category: undefined,
       description: '',
+      formId: '',
+      formCustomCreatePath: '',
+      formCustomViewPath: '',
       processTreeId: undefined,
-      eqpIds: []
+      eqpIds: [],
+      quartzId: undefined,
+      formPermission: {}
     }
     formRef.value?.resetFields()
   })
@@ -166,6 +300,21 @@ const resetForm = () => {
 const handleExceed = (): void => {
   message.error('最多只能上传一个文件！')
 }
+
+watch(
+  () => formData.value.processTreeId,
+  (val) => {
+    if (props.processTypeMap?.[val]?.dictType === 'process_check_type') {
+      showJob.value = true
+    } else {
+      showJob.value = false
+      formData.value.quartzId = undefined
+    }
+  },
+  {
+    immediate: true
+  }
+)
 </script>
 <style lang="scss" scoped>
 .form-container {

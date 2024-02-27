@@ -49,7 +49,7 @@
       <el-form-item label="流程描述" prop="description">
         <el-input v-model="formData.description" clearable type="textarea" />
       </el-form-item>
-      <div v-if="formData.id">
+      <div>
         <el-form-item label="表单类型" prop="formType">
           <el-radio-group v-model="formData.formType">
             <el-radio
@@ -159,7 +159,11 @@ const formRules = reactive({
   value: [{ required: true, message: '参数键值不能为空', trigger: 'blur' }],
   visible: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }],
   processTreeId: [{ required: true, message: '流程分类不能为空', trigger: 'blur' }],
-  eqpIds: [{ required: true, message: '设备不能为空', trigger: 'blur' }]
+  eqpIds: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
+  formType: [{ required: true, message: '表单类型不能为空', trigger: 'blur' }],
+  formId: [{ required: true, message: '流程表单不能为空', trigger: 'blur' }],
+  formCustomCreatePath: [{ required: true, message: '表单提交路由不能为空', trigger: 'blur' }],
+  formCustomViewPath: [{ required: true, message: '表单查看路由不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const formList = ref([]) // 流程表单的下拉框的数据
