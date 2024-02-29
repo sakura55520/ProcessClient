@@ -181,7 +181,7 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="当前寿命"
+            label="剩余寿命"
             align="center"
             prop="repairDtoList"
             :formatter="dateFormatter"

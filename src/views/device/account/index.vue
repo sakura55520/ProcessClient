@@ -85,7 +85,7 @@
               <div class="value">{{ eqp.expiryPeriod + ' ' + eqp.expiryPeriodUnit }}</div>
             </div>
             <div class="info">
-              <div class="label">当前寿命</div>
+              <div class="label">剩余寿命</div>
               <div class="value">{{ eqp.life ? `${eqp.life} 天` : '' }}</div>
             </div>
             <div class="info">

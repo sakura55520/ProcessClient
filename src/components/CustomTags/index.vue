@@ -5,7 +5,7 @@
         <el-divider v-if="index !== 0" border-style="dashed" class="divider" />
         <div>工单名称: {{ value.reason }}</div>
         <div>工单编号: {{ value.processInstanceId }}</div>
-        <div>当前寿命: {{ value.life }}天</div>
+        <div>剩余寿命: {{ value.life }}天</div>
       </div>
     </template>
     <div class="tag-list">
