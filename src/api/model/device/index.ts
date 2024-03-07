@@ -37,17 +37,17 @@ export const importDeviceTemplate = () => {
 
 // 点检台账分页
 export const getCheckPage = (params) => {
-  return request.get({ url: '/bpm/device-check/ledger-page', params })
+  return request.get({ url: '/bpm/device-check/ledger-page-new', params })
 }
 
 // 点检维修分页
 export const getRepairPage = (params) => {
-  return request.get({ url: '/bpm/device-repair/ledger-page', params })
+  return request.get({ url: '/bpm/device-repair/ledger-page-new', params })
 }
 
 // 点检保养分页
 export const getMaintanencePage = (params) => {
-  return request.get({ url: '/bpm/device-maintanence/ledger-page', params })
+  return request.get({ url: '/bpm/device-maintanence/ledger-page-new', params })
 }
 
 // 过程管理分页
