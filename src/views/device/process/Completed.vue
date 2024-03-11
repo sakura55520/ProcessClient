@@ -44,6 +44,7 @@
           <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
         <el-button
+          v-hasPermi="['bpm:process-instance:delete']"
           type="danger"
           plain
           @click="handleClose(multipleSelection?.map((item) => item.id))"
