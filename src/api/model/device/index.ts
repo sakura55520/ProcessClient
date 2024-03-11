@@ -66,8 +66,8 @@ export const exportProcess = (params) => {
 }
 
 // 删除工单
-export const deleteProcess = (params) => {
-  return request.delete({ url: `/bpm/device-${params.processTypeKey}/delete`, params })
+export const deleteProcess = (data) => {
+  return request.delete({ url: `/bpm/device-${data.processTypeKey}/delete`, data })
 }
 
 // 批量保存sop文档
