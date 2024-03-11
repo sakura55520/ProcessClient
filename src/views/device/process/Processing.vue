@@ -110,9 +110,17 @@
         width="180"
         :formatter="dateFormatter"
       /> -->
-      <el-table-column label="操作" align="center" width="100px" fixed="right">
+      <el-table-column label="操作" align="center" width="150" fixed="right">
         <template #default="scope">
           <el-button link type="primary" @click="handleDetail(scope.row)"> 工单详情 </el-button>
+          <el-button
+            v-hasPermi="['bpm:process-instance:delete']"
+            link
+            type="danger"
+            @click="handleClose(scope.row)"
+          >
+            删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -222,7 +230,7 @@ const handleClose = async (row) => {
   const params = { id: row.id, processTypeKey: queryParams.processTypeKey }
   // 发起取消
   await DeviceApi.deleteProcess(params)
-  message.success('关闭成功')
+  message.success('删除成功')
   // 刷新列表
   await getList()
 }
