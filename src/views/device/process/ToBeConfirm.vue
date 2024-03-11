@@ -43,6 +43,13 @@
         <el-button type="success" plain @click="handleExport" :loading="exportLoading">
           <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
+        <el-button
+          type="danger"
+          plain
+          @click="handleClose(multipleSelection?.map((item) => item.id))"
+        >
+          <Icon icon="ep:delete" class="mr-5px" /> 批量删除
+        </el-button>
         <!-- <el-button
           type="primary"
           plain
@@ -57,7 +64,8 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
+    <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="40" fixed="left" />
       <el-table-column label="工单名称" align="center" prop="reason" min-width="170px" />
       <el-table-column
         label="设备编号"
@@ -110,7 +118,7 @@
             v-hasPermi="['bpm:process-instance:delete']"
             link
             type="danger"
-            @click="handleClose(scope.row)"
+            @click="handleClose([scope.row.id])"
           >
             删除
           </el-button>
@@ -132,6 +140,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import { ElMessageBox } from 'element-plus'
 import * as DeviceApi from '@/api/model/device'
+import { isEmpty } from '@/utils/is'
 
 defineOptions({ name: 'Completed' })
 
@@ -161,6 +170,11 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const treeSelect = ref()
 const exportLoading = ref(false) // 导出的加载中
+
+const multipleSelection = ref<any>([])
+const handleSelectionChange = (val) => {
+  multipleSelection.value = val
+}
 
 const handleSelected = () => {
   queryParams.factoryTreeIds = treeSelect.value.getIdsById()
@@ -211,7 +225,11 @@ const handleDetail = (row) => {
 }
 
 /** 取消按钮操作 */
-const handleClose = async (row) => {
+const handleClose = async (idList) => {
+  if (isEmpty(idList)) {
+    message.warning('请选择工单')
+    return
+  }
   // 二次确认
   // const { value } = await ElMessageBox.prompt('请输入取消原因', '取消流程', {
   //   confirmButtonText: t('common.ok'),
@@ -220,7 +238,11 @@ const handleClose = async (row) => {
   //   inputErrorMessage: '取消原因不能为空'
   // })
   await message.delConfirm()
-  const params = { id: row.id, processTypeKey: queryParams.processTypeKey }
+  const params = {
+    idList,
+    batchFlag: idList?.length > 1,
+    processTypeKey: queryParams.processTypeKey
+  }
   // 发起取消
   await DeviceApi.deleteProcess(params)
   message.success('删除成功')
