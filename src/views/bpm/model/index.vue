@@ -406,14 +406,23 @@ const handleBatchUpdate = async () => {
       eqpIds
     }
   })
-  let data = {
+  let params = {
     modelUpdateList
   }
   try {
     await message.confirm('是否批量更新流程！！')
     // 发起更新
-    await ModelApi.batchUpdateModel(data)
-    message.success(t('更新成功'))
+    let data = await ModelApi.batchUpdateModel(params)
+    // 拼接提示语
+    let text = '<div>更新总数量：' + data.total + '</div>'
+    text += '<div>更新成功数量：' + data.success + '</div>'
+    text += '<div>更新失败数量：' + data.failList.length + '</div>'
+    for (const fail of data.failList) {
+      text += `<div style="margin-left:20px;">${fail.name}` + ': ' + fail.failReason + '</div>'
+    }
+    ElMessageBox.alert(text, '批量更新结果', {
+      dangerouslyUseHTMLString: true
+    })
     // 刷新列表
     await getList()
   } catch {}
@@ -424,16 +433,25 @@ const handleBatchDeploy = async () => {
     message.success('请选择流程')
     return
   }
-  let data = {
+  let params = {
     modelUpdateList: multipleSelection.value.map((item) => ({ id: item.id, name: item.name }))
   }
   try {
-    await message.confirm('是否批量部署流程！！')
+    await message.confirm('是否批量发布流程！！')
     // 发起更新
     loading.value = true
-    await ModelApi.batchDeployModel(data)
+    let data = await ModelApi.batchDeployModel(params)
+    // 拼接提示语
+    let text = '<div>发布总数量：' + data.total + '</div>'
+    text += '<div>发布成功数量：' + data.success + '</div>'
+    text += '<div>发布失败数量：' + data.failList.length + '</div>'
+    for (const fail of data.failList) {
+      text += `<div style="margin-left:20px;">${fail.name}` + ': ' + fail.failReason + '</div>'
+    }
+    ElMessageBox.alert(text, '批量发布结果', {
+      dangerouslyUseHTMLString: true
+    })
     loading.value = false
-    message.success(t('部署成功'))
     // 刷新列表
     await getList()
   } catch {}
