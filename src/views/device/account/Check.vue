@@ -52,7 +52,7 @@ const props = defineProps({
 const emits = defineEmits(['openFormDetail', 'handleSelected'])
 
 const table = ref()
-const loading = ref(true) // 列表的加载中
+const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const tableDatas = ref([]) // 列表的数
 const tableFields = ref([])
@@ -92,11 +92,6 @@ const getDurationTime = ({ pmsWorkStartTime, pmsWorkEndTime }) => {
   }
   return ''
 }
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
 
 watch(
   () => props.eqpId,

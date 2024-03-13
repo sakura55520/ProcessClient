@@ -177,6 +177,9 @@
               @handleSelected="handleSelected"
             />
           </el-tab-pane>
+          <el-tab-pane label="备件寿命" name="life">
+            <Life ref="life" :eqpId="eqpId" />
+          </el-tab-pane>
         </el-tabs>
       </ContentWrap>
       <ProcessInstanceTasks :loading="tasksLoad" :tasks="tasks" />
@@ -192,6 +195,7 @@ import { ElMessage } from 'element-plus'
 import Repair from './Repair.vue'
 import Check from './Check.vue'
 import Maintanence from './Maintanence.vue'
+import Life from './Life.vue'
 import FormDetail from './FormDetail.vue'
 import * as DeviceApi from '@/api/model/device'
 import * as TaskApi from '@/api/bpm/task'
@@ -208,6 +212,7 @@ const message = useMessage() // 消息弹窗
 const check = ref()
 const maintanence = ref()
 const repair = ref()
+const life = ref()
 
 const activeName = ref('check')
 const eqpId = ref()
@@ -293,6 +298,7 @@ const handleRefresh = () => {
   check.value.getList()
   maintanence.value.getList()
   repair.value.getList()
+  life.value.getList()
   message.success('刷新成功')
 }
 
