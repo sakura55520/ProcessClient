@@ -74,3 +74,8 @@ export const deleteProcess = (data) => {
 export const batchSaveSop = (data) => {
   return request.post({ url: '/system/eqp/batchsavesop', data })
 }
+
+// 备件寿命分页
+export const getLifePage = (params) => {
+  return request.get({ url: '/bpm/device-repair/life', params })
+}
