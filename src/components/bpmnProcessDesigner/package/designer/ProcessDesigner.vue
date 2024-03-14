@@ -564,9 +564,22 @@ const importLocalFile = () => {
     createNewDiagram(xmlStr)
     nextTick(() => {
       emit('updatePermission')
+      updateProcess()
     })
   }
 }
+
+const updateProcess = () => {
+  let bpmnElement =
+    bpmnModeler.get('elementRegistry').find((el) => el.type === 'bpmn:Process') ??
+    bpmnModeler.get('elementRegistry').find((el) => el.type === 'bpmn:Collaboration')
+  bpmnModeler.get('modeling').updateProperties(toRaw(bpmnElement), {
+    id: props.processId,
+    name: props.processName,
+    di: { id: `${props.processId}_di` }
+  })
+}
+
 /* ------------------------------------------------ refs methods ------------------------------------------------------ */
 const downloadProcessAsXml = () => {
   downloadProcess('xml')

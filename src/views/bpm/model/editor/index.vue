@@ -8,6 +8,8 @@
           v-if="xmlString !== undefined"
           v-model="xmlString"
           :value="xmlString"
+          :processId="processId"
+          :processName="processName"
           v-bind="controlForm"
           keyboard
           ref="processDesigner"
@@ -75,6 +77,8 @@ provide('formWidgetList', formWidgetList)
 provide('formPermissionMap', formPermissionMap)
 
 const maskVisible = ref(false)
+const processId = ref()
+const processName = ref()
 
 /** 初始化 modeler */
 const initModeler = (item) => {
@@ -120,6 +124,8 @@ onMounted(async () => {
   let data: any = {}
   try {
     data = await ModelApi.getModel(modelId)
+    processId.value = data.key
+    processName.value = data.name
     xmlString.value = data.bpmnXml
     model.value = {
       ...data,
