@@ -160,7 +160,7 @@ const formData = ref({
   formCustomViewPath: '',
   processTreeId: undefined,
   eqpIds: [],
-  quartzId: undefined,
+  quartzId: '',
   formPermission: {}
 })
 const formRules = reactive({
@@ -200,15 +200,16 @@ const importLocalFile = () => {
   const file = fileList.value[0].raw
   const reader = new FileReader()
   reader.readAsText(file)
-  reader.onload = function () {
-    updatePermission(this.result)
+  reader.onload = async function () {
+    let bpmnModeler = new BpmnModeler({})
+    await bpmnModeler.importXML(this.result)
+    updatePermission(bpmnModeler)
+    await updateProcess(bpmnModeler)
+    uploadRef.value!.submit()
   }
 }
 
-const updatePermission = async (xmlStr) => {
-  let bpmnModeler = new BpmnModeler({})
-  await bpmnModeler.importXML(xmlStr)
-
+const updatePermission = (bpmnModeler) => {
   let formPermission = {}
   const allElements = bpmnModeler?.get('elementRegistry')?._elements || {}
   Object.keys(allElements).forEach((key) => {
@@ -219,7 +220,22 @@ const updatePermission = async (xmlStr) => {
       }
   })
   formData.value.formPermission = JSON.stringify(formPermission)
-  uploadRef.value!.submit()
+}
+
+const updateProcess = async (bpmnModeler) => {
+  let bpmnElement =
+    bpmnModeler.get('elementRegistry').find((el) => el.type === 'bpmn:Process') ??
+    bpmnModeler.get('elementRegistry').find((el) => el.type === 'bpmn:Collaboration')
+  bpmnModeler.get('modeling').updateProperties(toRaw(bpmnElement), {
+    id: formData.value.key,
+    name: formData.value.name,
+    di: { id: `${formData.value.key}_di` }
+  })
+  let { xml } = await bpmnModeler.saveXML({ format: true })
+  let blob = new Blob([xml], { type: 'text/xml' })
+  let file: any = new File([blob], fileList.value[0].name, { type: 'text/xml' })
+  file.uid = fileList.value[0].raw.uid
+  fileList.value[0].raw = file
 }
 
 /** 提交表单 */
@@ -289,7 +305,7 @@ const resetForm = () => {
       formCustomViewPath: '',
       processTreeId: undefined,
       eqpIds: [],
-      quartzId: undefined,
+      quartzId: '',
       formPermission: {}
     }
     formRef.value?.resetFields()
@@ -308,7 +324,7 @@ watch(
       showJob.value = true
     } else {
       showJob.value = false
-      formData.value.quartzId = undefined
+      formData.value.quartzId = ''
     }
   },
   {
