@@ -66,11 +66,8 @@ watch(
       ]"
       to="/"
     >
-      <img
-        class="h-[calc(var(--logo-height)-10px)] w-[calc(var(--logo-height)-10px)]"
-        src="@/assets/svgs/login-icon.svg"
-      />
-      <div
+      <img class="h-[calc(var(--logo-height)-10px)]" src="@/assets/imgs/logo.png" />
+      <!-- <div
         v-if="show"
         :class="[
           'ml-10px text-16px font-700',
@@ -82,7 +79,7 @@ watch(
         ]"
       >
         {{ title }}
-      </div>
+      </div> -->
     </router-link>
   </div>
 </template>
