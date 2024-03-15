@@ -1,7 +1,10 @@
 <template>
-  <h2 class="enter-x mb-3 text-center text-2xl font-bold xl:text-center xl:text-3xl">
-    {{ getFormTitle }}
-  </h2>
+  <div class="login-header">
+    <h2 class="login-title">
+      {{ getFormTitle }}
+    </h2>
+    <div class="login-tip">Log into c-PMS</div>
+  </div>
 </template>
 <script lang="ts" setup>
 import { LoginStateEnum, useLoginState } from './useLogin'
@@ -24,3 +27,15 @@ const getFormTitle = computed(() => {
   return titleObj[unref(getLoginState)]
 })
 </script>
+<style lang="scss" scoped>
+.login-header {
+  text-align: center;
+  .login-title {
+    font-size: 32px;
+    margin: 0px;
+  }
+  .login-tip {
+    color: rgba(0, 0, 0, 0.3);
+  }
+}
+</style>

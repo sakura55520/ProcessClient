@@ -181,17 +181,6 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="剩余寿命"
-            align="center"
-            prop="repairDtoList"
-            :formatter="dateFormatter"
-            min-width="300"
-          >
-            <template #default="scope">
-              <custom-tags :values="scope.row.repairDtoList" :maxCount="2" />
-            </template>
-          </el-table-column>
-          <el-table-column
             label="单价"
             align="center"
             prop="repairInfoDTO.repairCost"
@@ -239,71 +228,166 @@
         />
       </ContentWrap>
       <ContentWrap>
-        <div class="title">出入库明细</div>
-        <el-divider class="divider" />
-        <el-table v-loading="IOLoading" :data="IOList">
-          <el-table-column
-            label="备件名称"
-            align="center"
-            prop="repairName"
-            :show-overflow-tooltip="true"
-            width="150"
-          />
-          <el-table-column label="类型" align="center" prop="type" :show-overflow-tooltip="true">
-            <template #default="scope">
-              <el-tag>{{ getType(scope.row) }}</el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="数量"
-            align="center"
-            prop="quantity"
-            :show-overflow-tooltip="true"
-          />
-          <el-table-column
-            label="仓库"
-            align="center"
-            prop="warehouse"
-            :show-overflow-tooltip="true"
-            width="150"
-          />
-          <el-table-column label="出/入库单号" align="center" prop="number" width="300">
-            <template #default="scope">
-              <el-tooltip placement="top">
-                <template #content>
-                  <vue-qrcode :value="scope.row.number" :options="{ width: 150 }"></vue-qrcode>
-                </template>
-                {{ scope.row.number }}
-              </el-tooltip>
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="时间"
-            align="center"
-            prop="date"
-            :formatter="dateFormatter"
-            width="180"
-          />
-          <el-table-column
-            label="关联工单"
-            align="center"
-            prop="taskOrderNumber"
-            :show-overflow-tooltip="true"
-            width="250"
-          />
-          <!-- <el-table-column
-            label="寿命监控"
-            align="center"
-            prop="repairInfoDTO.lifeMonitor"
-            :show-overflow-tooltip="true"
-          /> -->
-        </el-table>
-        <Pagination
-          :total="IOTotal"
-          v-model:page="IOQueryParams.pageNo"
-          v-model:limit="IOQueryParams.pageSize"
-          @pagination="getIOList"
-        />
+        <div class="tab-container">
+          <el-tabs v-model="activeName">
+            <el-tab-pane label="出入库明细" name="detail">
+              <el-table v-loading="IOLoading" :data="IOList">
+                <el-table-column
+                  label="备件名称"
+                  align="center"
+                  prop="repairName"
+                  :show-overflow-tooltip="true"
+                  width="150"
+                />
+                <el-table-column
+                  label="类型"
+                  align="center"
+                  prop="type"
+                  :show-overflow-tooltip="true"
+                >
+                  <template #default="scope">
+                    <el-tag>{{ getType(scope.row) }}</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="数量"
+                  align="center"
+                  prop="quantity"
+                  :show-overflow-tooltip="true"
+                />
+                <el-table-column
+                  label="仓库"
+                  align="center"
+                  prop="warehouse"
+                  :show-overflow-tooltip="true"
+                  width="150"
+                />
+                <el-table-column label="出/入库单号" align="center" prop="number" width="300">
+                  <template #default="scope">
+                    <el-tooltip placement="top">
+                      <template #content>
+                        <vue-qrcode
+                          :value="scope.row.number"
+                          :options="{ width: 150 }"
+                        ></vue-qrcode>
+                      </template>
+                      {{ scope.row.number }}
+                    </el-tooltip>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="时间"
+                  align="center"
+                  prop="date"
+                  :formatter="dateFormatter"
+                  width="180"
+                />
+                <el-table-column
+                  label="关联工单"
+                  align="center"
+                  prop="taskOrderNumber"
+                  :show-overflow-tooltip="true"
+                  width="250"
+                />
+              </el-table>
+              <Pagination
+                :total="IOTotal"
+                v-model:page="IOQueryParams.pageNo"
+                v-model:limit="IOQueryParams.pageSize"
+                @pagination="getIOList"
+              />
+            </el-tab-pane>
+            <el-tab-pane label="更换记录" name="replace">
+              <el-table v-loading="replaceLoading" :data="replaceList">
+                <el-table-column
+                  label="备件名称"
+                  align="center"
+                  prop="repairName"
+                  :show-overflow-tooltip="true"
+                  width="150"
+                />
+                <el-table-column
+                  label="更换设备"
+                  align="center"
+                  prop="type"
+                  :show-overflow-tooltip="true"
+                  min-width="120"
+                >
+                  <template #default="scope">
+                    <el-tag>{{ scope.row.eqpName }}</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column label="数量" align="center" prop="actualCnt" min-width="80" />
+                <el-table-column
+                  label="时间"
+                  align="center"
+                  prop="replaceTime"
+                  :formatter="dateFormatter"
+                  width="180"
+                />
+                <el-table-column
+                  label="出库仓库"
+                  align="center"
+                  prop="warehouseName"
+                  :show-overflow-tooltip="true"
+                  width="150"
+                />
+                <el-table-column label="出库单号" align="center" prop="outBoundNumber" width="300">
+                  <template #default="scope">
+                    <el-tooltip placement="top">
+                      <template #content>
+                        <vue-qrcode
+                          :value="scope.row.outBoundNumber"
+                          :options="{ width: 150 }"
+                        ></vue-qrcode>
+                      </template>
+                      {{ scope.row.outBoundNumber }}
+                    </el-tooltip>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="关联工单名称"
+                  align="center"
+                  prop="reason"
+                  :show-overflow-tooltip="true"
+                  width="250"
+                />
+                <el-table-column
+                  label="关联工单编号"
+                  align="center"
+                  prop="processInstanceId"
+                  :show-overflow-tooltip="true"
+                  width="250"
+                />
+                <el-table-column
+                  label="寿命监控(天)"
+                  align="center"
+                  prop="life"
+                  :show-overflow-tooltip="true"
+                  min-width="120"
+                />
+              </el-table>
+              <Pagination
+                :total="replaceTotal"
+                v-model:page="replaceQueryParams.pageNo"
+                v-model:limit="replaceQueryParams.pageSize"
+                @pagination="getReplaceList"
+              />
+            </el-tab-pane>
+          </el-tabs>
+          <div class="date-picker" v-show="activeName === 'replace'">
+            <el-date-picker
+              v-model="replaceQueryParams.replaceTime"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              type="daterange"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+              class="!w-240px"
+              @change="handleReplaceTimeChange"
+            />
+          </div>
+        </div>
       </ContentWrap>
     </div>
   </div>
@@ -328,6 +412,7 @@ import VueQrcode from '@chenfengyuan/vue-qrcode'
 
 defineOptions({ name: 'SparePartAccount' })
 
+const activeName = ref('detail')
 const tree = ref()
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
@@ -349,6 +434,16 @@ const IOQueryParams = reactive({
   pageSize: 10,
   warehouseId: undefined,
   repairId: undefined
+})
+const replaceLoading = ref(false) // 列表的加载中
+const replaceTotal = ref(0) // 列表的总页数
+const replaceList = ref([]) // 列表的数
+const replaceQueryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  warehouseId: undefined,
+  repairId: undefined,
+  replaceTime: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const eqpMap = ref({})
@@ -444,11 +539,30 @@ const getIOList = async () => {
   }
 }
 
-const handleCurrentChange = async (row) => {
+const getReplaceList = async () => {
+  replaceLoading.value = true
+  try {
+    const data = await SparePartApi.getRepairReplace(replaceQueryParams)
+    replaceList.value = data.list
+    replaceTotal.value = data.total
+  } finally {
+    replaceLoading.value = false
+  }
+}
+
+const handleReplaceTimeChange = () => {
+  getReplaceList()
+}
+
+const handleCurrentChange = (row) => {
   if (!row) return
   IOQueryParams.warehouseId = row.warehouseId
   IOQueryParams.repairId = row.repairId
-  await getIOList()
+  getIOList()
+
+  replaceQueryParams.warehouseId = row.warehouseId
+  replaceQueryParams.repairId = row.repairId
+  getReplaceList()
 }
 
 const getType = (row) => {
@@ -488,5 +602,14 @@ onMounted(async () => {
 
 .divider {
   margin: 8px 0px;
+}
+
+.tab-container {
+  position: relative;
+  .date-picker {
+    position: absolute;
+    right: 0px;
+    top: 0px;
+  }
 }
 </style>
