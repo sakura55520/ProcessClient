@@ -228,7 +228,7 @@
         />
       </ContentWrap>
       <ContentWrap>
-        <div class="tab-container">
+        <div class="tab-box">
           <el-tabs v-model="activeName">
             <el-tab-pane label="出入库明细" name="detail">
               <el-table v-loading="IOLoading" :data="IOList">
@@ -604,7 +604,7 @@ onMounted(async () => {
   margin: 8px 0px;
 }
 
-.tab-container {
+.tab-box {
   position: relative;
   .date-picker {
     position: absolute;
