@@ -83,6 +83,14 @@ export const getRepairDetails = (params) => {
   })
 }
 
+// 更换记录
+export const getRepairReplace = (params) => {
+  return request.get({
+    url: `/repair/warehouse-stock/replace`,
+    params
+  })
+}
+
 // 备件调拨记录分页
 export const getAllocateDetails = (params) => {
   return request.get({ url: '/repair/order-allocate-detail/details', params })
