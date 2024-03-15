@@ -28,7 +28,7 @@
 import Msg from './Msg.vue'
 import { formatDate } from '@/utils/formatTime'
 import { User } from '../types'
-import avatarWechat from '@/assets/imgs/wechat.png'
+import avatarWechat from '@/assets/imgs/logo.png'
 
 defineOptions({ name: 'MsgList' })
 
