@@ -691,6 +691,7 @@ const previewProcessJson = () => {
 }
 /* ------------------------------------------------  methods ------------------------------------------------------ */
 const processSave = async () => {
+  updateProcess()
   const { err, xml } = await bpmnModeler.saveXML()
   // 读取异常时抛出异常
   if (err) {
