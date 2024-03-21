@@ -24,20 +24,14 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="备件类型" prop="categoryVos">
-            <el-select
+            <el-select-v2
               class="select"
               v-model="formData.categoryVos"
               placeholder="请选择备件类型"
               multiple
               value-key="category"
-            >
-              <el-option
-                v-for="dict in repairCategoryList"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict"
-              />
-            </el-select>
+              :options="repairCategoryList"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -83,20 +77,15 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="代替配件" prop="replacePartInfos">
-            <el-select
+            <el-select-v2
               class="select"
               v-model="formData.replacePartInfos"
+              filterable
               placeholder="请选择代替配件"
               multiple
               value-key="replaceId"
-            >
-              <el-option
-                v-for="repair in repairList"
-                :key="repair.replaceId"
-                :label="repair.replaceName"
-                :value="repair"
-              />
-            </el-select>
+              :options="repairList"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -238,11 +227,9 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 
-const repairList = ref<any>([])
-
 const repairCategoryList = getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_CATEGORY).map((item) => ({
-  ...item,
-  category: item.value
+  label: item.label,
+  value: { ...item, category: item.value }
 }))
 
 /** 打开弹窗 */
@@ -260,11 +247,10 @@ const open = async (type: string, row) => {
       formLoading.value = false
     }
   }
-
-  const data = await SparePartApi.getSparePartPage({ pageNo: 1, pageSize: 10000 })
-  repairList.value = data.list.map((item) => ({ replaceId: item.id, replaceName: item.repairName }))
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+const props = defineProps({ repairList: Array })
 
 /** 提交表单 */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
