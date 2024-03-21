@@ -202,8 +202,8 @@ const eqpMap = ref({})
 const repairMap = ref({})
 
 const getRepairMap = async () => {
-  const data = await SparePartApi.getSparePartPage({ pageNo: 1, pageSize: 10000 })
-  data.list.forEach((item) => {
+  const data = await SparePartApi.getSparePartAll()
+  data.forEach((item) => {
     repairMap.value[item.id] = item
   })
 }
