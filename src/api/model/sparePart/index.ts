@@ -5,6 +5,11 @@ export const getSparePartPage = (params) => {
   return request.get({ url: '/system/repair', params })
 }
 
+// 查询全部备件
+export const getSparePartAll = () => {
+  return request.get({ url: '/system/repair/list' })
+}
+
 // 查询备件详情
 export const getSparePart = (id: number) => {
   return request.get({ url: `/system/repair/${id}/detail` })

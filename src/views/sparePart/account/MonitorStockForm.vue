@@ -177,7 +177,6 @@ const open = async (row?) => {
   dialogVisible.value = true
   dialogTitle.value = '出库'
   resetForm()
-  console.log(row)
   // 修改时，设置数据
   if (row) {
     formLoading.value = true
@@ -187,11 +186,8 @@ const open = async (row?) => {
       formLoading.value = false
     }
   }
-
-  console.log(formData.value)
-
-  const data = await SparePartApi.getSparePartPage({ pageNo: 1, pageSize: 10000 })
-  repairList.value = data.list
+  const data = await SparePartApi.getSparePartAll()
+  repairList.value = data
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 

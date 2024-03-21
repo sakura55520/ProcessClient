@@ -169,7 +169,7 @@
   </ContentWrap>
 
   <!-- 添加或修改用户对话框 -->
-  <SparePartForm ref="formRef" @success="getList" />
+  <SparePartForm ref="formRef" @success="getList" :repairList="repairList" />
   <!-- 用户导入对话框 -->
   <SparePartImportForm ref="importFormRef" @success="getList" />
 </template>
@@ -200,11 +200,20 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const eqpMap = ref({})
 const repairMap = ref({})
+const repairList = ref([])
 
 const getRepairMap = async () => {
-  const data = await SparePartApi.getSparePartPage({ pageNo: 1, pageSize: 10000 })
-  data.list.forEach((item) => {
+  const data = await SparePartApi.getSparePartAll()
+
+  repairList.value = data.map((item) => {
     repairMap.value[item.id] = item
+    return {
+      label: item.repairName,
+      value: {
+        replaceId: item.id,
+        replaceName: item.repairName
+      }
+    }
   })
 }
 
