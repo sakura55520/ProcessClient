@@ -37,6 +37,16 @@
           class="!w-240px"
         />
       </el-form-item>
+      <el-form-item label="人员" prop="director">
+        <el-select v-model="queryParams.director" clearable class="!w-240px">
+          <el-option
+            v-for="item in userOptions"
+            :key="item.nickname"
+            :label="item.nickname"
+            :value="item.nickname"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
@@ -148,6 +158,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import { ElMessageBox } from 'element-plus'
 import * as DeviceApi from '@/api/model/device'
+import * as UserApi from '@/api/system/user'
 import { isEmpty } from '@/utils/is'
 
 defineOptions({ name: 'Completed' })
@@ -173,11 +184,14 @@ const queryParams = reactive({
   processTypeKey: undefined,
   createTime: undefined,
   factoryTreeId: undefined,
-  factoryTreeIds: undefined
+  factoryTreeIds: undefined,
+  director: null
 })
 const queryFormRef = ref() // 搜索的表单
 const treeSelect = ref()
 const exportLoading = ref(false) // 导出的加载中
+
+const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
 
 const multipleSelection = ref<any>([])
 const handleSelectionChange = (val) => {
@@ -286,6 +300,8 @@ const handleExport = async () => {
 /** 初始化 **/
 onMounted(async () => {
   await getList()
+  // 获得用户列表
+  userOptions.value = await UserApi.getSimpleUserList()
 })
 
 onActivated(() => {
