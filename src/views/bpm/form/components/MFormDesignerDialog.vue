@@ -45,6 +45,7 @@
 </template>
 
 <script setup>
+import { ElMessageBox } from 'element-plus'
 import * as FormApi from '@/api/bpm/form'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { provide, inject } from 'vue'
@@ -135,8 +136,15 @@ function submitData() {
   saveDialogVisible.value = true
 }
 function handleClose() {
-  window.localStorage.removeItem('widget__list__backup')
-  props.dialogClose()
+  ElMessageBox.confirm('确认关闭吗？', '提示', {
+    confirmButtonText: '确 认',
+    cancelButtonText: '取 消'
+  })
+    .then(() => {
+      window.localStorage.removeItem('widget__list__backup')
+      props.dialogClose()
+    })
+    .catch(() => console.info('操作取消'))
 }
 
 onMounted(async () => {
