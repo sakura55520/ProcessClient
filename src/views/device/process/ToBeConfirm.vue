@@ -18,6 +18,15 @@
           class="!w-240px"
         />
       </el-form-item>
+      <el-form-item label="工单编号" prop="processInstanceId">
+        <el-input
+          v-model="queryParams.processInstanceId"
+          placeholder="请输入工单编号"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-240px"
+        />
+      </el-form-item>
       <el-form-item label="提交时间" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
@@ -112,7 +121,7 @@
         label="工单编号"
         align="center"
         prop="processInstanceId"
-        width="200px"
+        width="320px"
         :show-overflow-tooltip="true"
       />
       <!-- <el-table-column
@@ -172,6 +181,7 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   reason: '',
+  processInstanceId: undefined,
   wrapResult: 0,
   bpmProcessTreeId: undefined,
   processTypeKey: undefined,
