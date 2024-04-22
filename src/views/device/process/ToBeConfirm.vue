@@ -121,7 +121,7 @@
         label="工单编号"
         align="center"
         prop="processInstanceId"
-        width="200px"
+        width="320px"
         :show-overflow-tooltip="true"
       />
       <!-- <el-table-column
