@@ -77,13 +77,13 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+const formData = ref<any>({
   id: undefined,
   eqpId: undefined,
   type: '',
   belong: '',
-  planTime: '',
-  scheduleTime: '',
+  planTime: undefined,
+  scheduleTime: undefined,
   comment: '',
   status: undefined
 })
@@ -130,8 +130,8 @@ const submitForm = async () => {
   try {
     const data = {
       ...formData.value,
-      planTime: formData.value.planTime?.valueOf(),
-      scheduleTime: formData.value.scheduleTime?.valueOf(),
+      planTime: formData.value.planTime?.valueOf() || null,
+      scheduleTime: formData.value.scheduleTime?.valueOf() || null,
       eqpName: treeRef.value.getSelectNode()?.name
     }
     if (formType.value === 'create') {
@@ -156,8 +156,8 @@ const resetForm = () => {
     eqpId: undefined,
     type: '',
     belong: '',
-    planTime: '',
-    scheduleTime: '',
+    planTime: undefined,
+    scheduleTime: undefined,
     comment: '',
     status: undefined
   } as any
