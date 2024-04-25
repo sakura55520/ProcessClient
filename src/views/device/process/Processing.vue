@@ -6,7 +6,7 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="100px"
       @submit.native.prevent
     >
       <el-form-item label="工单名称" prop="reason">
@@ -54,6 +54,16 @@
             :label="item.nickname"
             :value="item.nickname"
           />
+        </el-select>
+      </el-form-item>
+      <el-form-item
+        label="点检是否异常"
+        prop="checkAbnormal"
+        v-if="queryParams.processTypeKey === 'check'"
+      >
+        <el-select v-model="queryParams.checkAbnormal" clearable class="!w-240px">
+          <el-option :key="true" label="是" :value="true" />
+          <el-option :key="false" label="否" :value="false" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -195,7 +205,8 @@ const queryParams = reactive({
   createTime: undefined,
   factoryTreeId: undefined,
   factoryTreeIds: undefined,
-  director: null
+  director: null,
+  checkAbnormal: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const treeSelect = ref()
