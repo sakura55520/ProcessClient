@@ -134,6 +134,20 @@
         width="320px"
         :show-overflow-tooltip="true"
       />
+      <el-table-column
+        label="维修工单"
+        align="center"
+        prop="processInstance"
+        :show-overflow-tooltip="true"
+        width="250"
+        v-if="queryParams.processTypeKey !== 'repair'"
+      >
+        <template #default="scope">
+          <el-button type="text" @click="handleTaskOrderNavigate(scope.row.processInstance)">{{
+            scope.row.processInstance
+          }}</el-button>
+        </template>
+      </el-table-column>
       <!-- <el-table-column
         label="结束时间"
         align="center"
@@ -309,6 +323,15 @@ const handleExport = async () => {
   } finally {
     exportLoading.value = false
   }
+}
+
+const handleTaskOrderNavigate = (taskOrderNumber) => {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: taskOrderNumber
+    }
+  })
 }
 
 /** 初始化 **/
