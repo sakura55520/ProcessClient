@@ -137,15 +137,15 @@
       <el-table-column
         label="关联工单"
         align="center"
-        prop="relationProcessInstanceId"
+        prop="relation.processInstanceId"
         :show-overflow-tooltip="true"
         width="250"
       >
         <template #default="scope">
           <el-button
             type="text"
-            @click="handleTaskOrderNavigate(scope.row.relationProcessInstanceId)"
-            >{{ scope.row.relationProcessInstanceId }}</el-button
+            @click="handleTaskOrderNavigate(scope.row.relation?.processInstanceId)"
+            >{{ scope.row.relation?.processInstanceId }}</el-button
           >
         </template>
       </el-table-column>
