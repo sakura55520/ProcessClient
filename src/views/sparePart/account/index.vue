@@ -366,7 +366,15 @@
                   prop="processInstanceId"
                   :show-overflow-tooltip="true"
                   width="250"
-                />
+                >
+                  <template #default="scope">
+                    <el-button
+                      type="text"
+                      @click="handleTaskOrderNavigate(scope.row.processInstanceId)"
+                      >{{ scope.row.processInstanceId }}</el-button
+                    >
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="寿命监控(天)"
                   align="center"

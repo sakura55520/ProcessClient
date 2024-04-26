@@ -78,7 +78,14 @@
         align="center"
         prop="taskOrderNumber"
         :show-overflow-tooltip="true"
-      />
+        width="250"
+      >
+        <template #default="scope">
+          <el-button type="text" @click="handleTaskOrderNavigate(scope.row.taskOrderNumber)">{{
+            scope.row.taskOrderNumber
+          }}</el-button>
+        </template>
+      </el-table-column>
       <!-- <el-table-column label="时间" align="center" prop="" :formatter="dateFormatter" width="180" /> -->
       <el-table-column label="领用人" align="center" prop="owner" :show-overflow-tooltip="true" />
       <el-table-column
@@ -125,6 +132,8 @@ import { DICT_TYPE, getDictLabel } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as SparePartApi from '@/api/model/sparePart'
 import OutOfStorageForm from '../OutOfStorageForm.vue'
+
+const router = useRouter() // 路由对象
 
 defineOptions({ name: 'Outbound' })
 
@@ -182,6 +191,15 @@ const handleDelete = async (id: number) => {
 const outOfStorageFormRef = ref()
 const openOutOfStorageForm = (row, warehouseId) => {
   outOfStorageFormRef.value.open(row, warehouseId)
+}
+
+const handleTaskOrderNavigate = (taskOrderNumber) => {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: taskOrderNumber
+    }
+  })
 }
 
 /** 初始化 */

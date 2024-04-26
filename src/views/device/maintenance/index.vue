@@ -98,6 +98,7 @@
             v-else
             :values="scope.row.processInstances?.map((item) => item.processInstanceId)"
             :maxCount="1"
+            @handleClick="handleTaskOrderNavigate"
           />
         </template>
       </el-table-column>
@@ -136,6 +137,8 @@ import * as MaintenanceApi from '@/api/model/maintenance'
 import MaintenanceForm from './MaintenanceForm.vue'
 import MaintenanceImportForm from './MaintenanceImportForm.vue'
 import { exportMaintenancePlanTemplate } from '@/api/model/maintenance'
+
+const router = useRouter() // 路由对象
 
 defineOptions({ name: 'DeviceMaintenance' })
 
@@ -238,6 +241,15 @@ const handleStartMaintenance = async (id) => {
   await MaintenanceApi.startMaintenance({ id })
   message.success('保养已开始')
   await getList()
+}
+
+const handleTaskOrderNavigate = (taskOrderNumber) => {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: taskOrderNumber
+    }
+  })
 }
 
 /** 初始化 **/

@@ -5,7 +5,7 @@
     </template>
     <div class="tag-list">
       <div v-for="(item, index) in list" :key="index">
-        <el-tag v-if="item">{{ item }}</el-tag></div
+        <el-tag v-if="item" @click="handleClick(item)" class="tag">{{ item }}</el-tag></div
       >
       <el-tag v-if="values?.length > maxCount">+{{ values?.length - maxCount }}</el-tag>
     </div>
@@ -20,9 +20,15 @@ const props = defineProps({
   }
 })
 
+const emit = defineEmits(['handleClick'])
+
 const list = computed(() => {
   return props.values?.filter((item, index) => index < props.maxCount)
 })
+
+const handleClick = (val) => {
+  emit('handleClick', val)
+}
 </script>
 <style lang="scss" scoped>
 .tag-list {
@@ -30,5 +36,8 @@ const list = computed(() => {
   gap: 5px;
   align-items: center;
   justify-content: center;
+}
+.tag {
+  cursor: pointer;
 }
 </style>

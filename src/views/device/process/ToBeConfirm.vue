@@ -135,17 +135,18 @@
         :show-overflow-tooltip="true"
       />
       <el-table-column
-        label="维修工单"
+        label="关联工单"
         align="center"
-        prop="processInstance"
+        prop="relationProcessInstanceId"
         :show-overflow-tooltip="true"
         width="250"
-        v-if="queryParams.processTypeKey !== 'repair'"
       >
         <template #default="scope">
-          <el-button type="text" @click="handleTaskOrderNavigate(scope.row.processInstance)">{{
-            scope.row.processInstance
-          }}</el-button>
+          <el-button
+            type="text"
+            @click="handleTaskOrderNavigate(scope.row.relationProcessInstanceId)"
+            >{{ scope.row.relationProcessInstanceId }}</el-button
+          >
         </template>
       </el-table-column>
       <!-- <el-table-column
