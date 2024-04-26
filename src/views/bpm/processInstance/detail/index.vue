@@ -65,21 +65,28 @@
     <!-- 申请信息 -->
     <el-card v-loading="processInstanceLoading" class="box-card">
       <template #header>
-        <span class="el-icon-document">申请信息【{{ processInstance.name }}】</span>
+        <div class="box-header">
+          <span class="el-icon-document">申请信息【{{ processInstance.name }}】</span>
+          <el-button type="primary" @click="handleScreenShot">
+            <el-icon><Crop /></el-icon><span class="screen-shot-text">截屏</span></el-button
+          >
+        </div>
       </template>
       <!-- 情况一：流程表单 -->
       <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="0" :span="24">
         <!-- style="pointer-events:none;" -->
-        <m-form-render
-          v-loading="isLoading"
-          :element-loading-text="loadingText"
-          ref="render"
-          style=""
-          :form-json="formJson"
-          :form-data="formData"
-          :option-data="{}"
-          :global-dsv="{ orderId: processInstance.id, bpmModelId }"
-        />
+        <div ref="formRender">
+          <m-form-render
+            v-loading="isLoading"
+            :element-loading-text="loadingText"
+            ref="render"
+            style=""
+            :form-json="formJson"
+            :form-data="formData"
+            :option-data="{}"
+            :global-dsv="{ orderId: processInstance.id, bpmModelId }"
+          />
+        </div>
       </el-col>
       <!-- 情况二：业务表单 -->
       <div v-if="processInstance?.processDefinition?.formType === 20">
@@ -122,9 +129,12 @@ import TaskDelegateForm from './TaskDelegateForm.vue'
 import TaskAddSignDialogForm from './TaskAddSignDialogForm.vue'
 import { registerComponent } from '@/utils/routerHelper'
 import { isEmpty } from '@/utils/is'
+import html2canvas from 'html2canvas'
+import { downloadByUrl } from '@/utils/filt'
 
 defineOptions({ name: 'BpmProcessInstanceDetail' })
 
+const formRender = ref()
 const { query } = useRoute() // 查询参数
 const message = useMessage() // 消息弹窗
 const { proxy } = getCurrentInstance() as any
@@ -327,8 +337,41 @@ const loadRunningTask = (tasks) => {
   })
 }
 
+const handleScreenShot = () => {
+  let el = formRender.value
+  let options = {
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+    useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
+    allowTaint: false // 是否允许跨源图像污染画布
+  }
+  html2canvas(el, options).then((canvas) => {
+    // let canvasImg = canvas.toDataURL('image/png')
+    // downloadByUrl({ fileName: processInstance.value.name, url: canvasImg })
+    var imgUrl = canvas.toDataURL('image/png')
+    var eleLink = document.createElement('a')
+    eleLink.href = imgUrl // 转换后的图片地址
+    eleLink.download = 'pictureName'
+    // 触发点击
+    document.body.appendChild(eleLink)
+    eleLink.click()
+    // 然后移除
+    document.body.removeChild(eleLink)
+  })
+}
+
 /** 初始化 */
 onMounted(() => {
   getDetail()
 })
 </script>
+<style lang="scss" scoped>
+.box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  .screen-shot-text {
+    margin-left: 5px;
+  }
+}
+</style>
