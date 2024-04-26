@@ -346,17 +346,8 @@ const handleScreenShot = () => {
     allowTaint: false // 是否允许跨源图像污染画布
   }
   html2canvas(el, options).then((canvas) => {
-    // let canvasImg = canvas.toDataURL('image/png')
-    // downloadByUrl({ fileName: processInstance.value.name, url: canvasImg })
-    var imgUrl = canvas.toDataURL('image/png')
-    var eleLink = document.createElement('a')
-    eleLink.href = imgUrl // 转换后的图片地址
-    eleLink.download = 'pictureName'
-    // 触发点击
-    document.body.appendChild(eleLink)
-    eleLink.click()
-    // 然后移除
-    document.body.removeChild(eleLink)
+    let canvasImg = canvas.toDataURL('image/png')
+    downloadByUrl({ fileName: processInstance.value.name, url: canvasImg })
   })
 }
 
