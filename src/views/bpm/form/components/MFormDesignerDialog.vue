@@ -126,7 +126,8 @@ const saveForm = async () => {
     props.getList()
     saveDialogVisible.value = false
     resetFormData()
-    handleClose()
+    window.localStorage.removeItem('widget__list__backup')
+    props.dialogClose()
   } finally {
     formLoading.value = false
   }

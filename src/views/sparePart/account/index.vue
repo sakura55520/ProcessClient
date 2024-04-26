@@ -288,7 +288,15 @@
                   prop="taskOrderNumber"
                   :show-overflow-tooltip="true"
                   width="250"
-                />
+                >
+                  <template #default="scope">
+                    <el-button
+                      type="text"
+                      @click="handleTaskOrderNavigate(scope.row.taskOrderNumber)"
+                      >{{ scope.row.taskOrderNumber }}</el-button
+                    >
+                  </template>
+                </el-table-column>
               </el-table>
               <Pagination
                 :total="IOTotal"
@@ -358,7 +366,15 @@
                   prop="processInstanceId"
                   :show-overflow-tooltip="true"
                   width="250"
-                />
+                >
+                  <template #default="scope">
+                    <el-button
+                      type="text"
+                      @click="handleTaskOrderNavigate(scope.row.processInstanceId)"
+                      >{{ scope.row.processInstanceId }}</el-button
+                    >
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="寿命监控(天)"
                   align="center"
@@ -411,6 +427,8 @@ import * as WarehouseApi from '@/api/model/warehouse'
 import VueQrcode from '@chenfengyuan/vue-qrcode'
 
 defineOptions({ name: 'SparePartAccount' })
+
+const router = useRouter() // 路由对象
 
 const activeName = ref('detail')
 const tree = ref()
@@ -569,6 +587,15 @@ const getType = (row) => {
   const dict = row.quantity >= 0 ? DICT_TYPE.INBOUND_TYPE : DICT_TYPE.OUTBOUND_TYPE
   const type = row.repairOrderType || row.type
   return getDictLabel(dict, type) || type
+}
+
+const handleTaskOrderNavigate = (taskOrderNumber) => {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: taskOrderNumber
+    }
+  })
 }
 
 /** 初始化 */

@@ -6,7 +6,7 @@
       :model="queryParams"
       ref="queryFormRef"
       :inline="true"
-      label-width="68px"
+      label-width="100px"
       @submit.native.prevent
     >
       <el-form-item label="工单名称" prop="reason">
@@ -54,6 +54,16 @@
             :label="item.nickname"
             :value="item.nickname"
           />
+        </el-select>
+      </el-form-item>
+      <el-form-item
+        label="点检是否异常"
+        prop="checkAbnormal"
+        v-if="queryParams.processTypeKey === 'check'"
+      >
+        <el-select v-model="queryParams.checkAbnormal" clearable class="!w-240px">
+          <el-option :key="true" label="是" :value="true" />
+          <el-option :key="false" label="否" :value="false" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -131,6 +141,21 @@
         width="320px"
         :show-overflow-tooltip="true"
       />
+      <el-table-column
+        label="关联工单"
+        align="center"
+        prop="relationProcessInstanceId"
+        :show-overflow-tooltip="true"
+        width="250"
+      >
+        <template #default="scope">
+          <el-button
+            type="text"
+            @click="handleTaskOrderNavigate(scope.row.relationProcessInstanceId)"
+            >{{ scope.row.relationProcessInstanceId }}</el-button
+          >
+        </template>
+      </el-table-column>
       <!-- <el-table-column
         label="结束时间"
         align="center"
@@ -195,7 +220,8 @@ const queryParams = reactive({
   createTime: undefined,
   factoryTreeId: undefined,
   factoryTreeIds: undefined,
-  director: null
+  director: null,
+  checkAbnormal: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const treeSelect = ref()
@@ -305,6 +331,15 @@ const handleExport = async () => {
   } finally {
     exportLoading.value = false
   }
+}
+
+const handleTaskOrderNavigate = (taskOrderNumber) => {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: taskOrderNumber
+    }
+  })
 }
 
 /** 初始化 **/

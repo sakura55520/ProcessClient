@@ -22,6 +22,16 @@
           class="!w-240px"
         />
       </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.MAINTENANCE_STATUS)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
@@ -88,6 +98,7 @@
             v-else
             :values="scope.row.processInstances?.map((item) => item.processInstanceId)"
             :maxCount="1"
+            @handleClick="handleTaskOrderNavigate"
           />
         </template>
       </el-table-column>
@@ -127,6 +138,8 @@ import MaintenanceForm from './MaintenanceForm.vue'
 import MaintenanceImportForm from './MaintenanceImportForm.vue'
 import { exportMaintenancePlanTemplate } from '@/api/model/maintenance'
 
+const router = useRouter() // 路由对象
+
 defineOptions({ name: 'DeviceMaintenance' })
 
 const message = useMessage() // 消息弹窗
@@ -139,7 +152,8 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   eqpId: undefined,
-  scheduleTime: undefined
+  scheduleTime: undefined,
+  status: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
@@ -227,6 +241,15 @@ const handleStartMaintenance = async (id) => {
   await MaintenanceApi.startMaintenance({ id })
   message.success('保养已开始')
   await getList()
+}
+
+const handleTaskOrderNavigate = (taskOrderNumber) => {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: taskOrderNumber
+    }
+  })
 }
 
 /** 初始化 **/
