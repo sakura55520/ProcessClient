@@ -274,6 +274,30 @@
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
+          <el-form-item label="计划验收时间" prop="planInspectionTime">
+            <el-date-picker
+              style="width: 100%"
+              v-model="formData.planInspectionTime"
+              type="datetime"
+              placeholder="请输入计划验收时间"
+              value-format="YYYY-MM-DD HH:mm:ss"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="实际验收时间" prop="actualInspectionTime">
+            <el-date-picker
+              style="width: 100%"
+              v-model="formData.actualInspectionTime"
+              type="datetime"
+              placeholder="请输入实际验收时间"
+              value-format="YYYY-MM-DD HH:mm:ss"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
           <el-form-item label="生产厂家" prop="manufacturer">
             <el-input v-model="formData.manufacturer" placeholder="请输入生产厂家" />
           </el-form-item>
