@@ -9,7 +9,11 @@
       label-width="68px"
     >
       <el-form-item label="设备名称" prop="eqpId">
-        <device-tree-select v-model:modelValue="queryParams.eqpId" class="!w-240px" />
+        <all-selectable-device-tree-select
+          @handleChange="handleDeviceTreeChange"
+          @handleClear="handleDeviceTreeClear"
+          class="!w-240px"
+        />
       </el-form-item>
       <el-form-item label="排期时间" prop="scheduleTime">
         <el-date-picker
@@ -152,6 +156,7 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   eqpId: undefined,
+  treeIds: undefined,
   scheduleTime: undefined,
   status: undefined
 })
@@ -250,6 +255,16 @@ const handleTaskOrderNavigate = (taskOrderNumber) => {
       id: taskOrderNumber
     }
   })
+}
+
+const handleDeviceTreeChange = ({ eqpId, treeIds }) => {
+  queryParams.eqpId = eqpId
+  queryParams.treeIds = treeIds
+}
+
+const handleDeviceTreeClear = () => {
+  queryParams.eqpId = undefined
+  queryParams.treeIds = undefined
 }
 
 /** 初始化 **/
