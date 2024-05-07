@@ -73,6 +73,14 @@
               }}</div>
             </div>
             <div class="info">
+              <div class="label">计划验收时间</div>
+              <div class="value">{{ eqp.planInspectionTime }}</div>
+            </div>
+            <div class="info">
+              <div class="label">实际验收时间</div>
+              <div class="value">{{ eqp.actualInspectionTime }}</div>
+            </div>
+            <div class="info">
               <div class="label">生产厂家</div>
               <div class="value">{{ eqp.manufacturer }}</div>
             </div>
