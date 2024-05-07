@@ -66,11 +66,89 @@
       </el-row>
       <h3>出库备件</h3>
       <el-form-item prop="orderOutboundDetailList">
-        <div class="eqp-module">
-          <div class="module-header"
-            ><div>物料编码</div><div>备件名称</div><div>规格型号</div><div>出库数量</div
-            ><div>关联设备</div><div>领用原因</div><div>领用人</div><div>关联单号</div></div
+        <div class="eqp-module" v-if="formData.outboundType === 'scrap'">
+          <div class="module-header">
+            <div>物料编码</div>
+            <div>备件名称</div>
+            <div>规格型号</div>
+            <div>出库数量</div>
+          </div>
+          <div
+            v-for="(orderOutboundDetail, index) in formData.orderOutboundDetailList"
+            :key="index"
           >
+            <div class="module-container">
+              <el-form-item
+                :prop="'orderOutboundDetailList.' + index + '.repairNumber'"
+                :rules="{
+                  required: true,
+                  message: '物料编码不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-select-v2
+                  class="module-input"
+                  v-model="orderOutboundDetail.repairNumber"
+                  filterable
+                  :options="
+                    repairList?.map((item) => ({
+                      label: item.repairNumber,
+                      value: item.repairNumber
+                    })) || []
+                  "
+                  placeholder="请选择物料编码"
+                  @change="($event) => handleRepairChange($event, index)"
+                />
+              </el-form-item>
+              <el-form-item>
+                <el-input
+                  class="module-input"
+                  v-model="orderOutboundDetail.repairName"
+                  placeholder="输入物料编码自动生成"
+                  disabled
+                />
+              </el-form-item>
+              <el-form-item>
+                <el-input
+                  class="module-input"
+                  v-model="orderOutboundDetail.repairModel"
+                  placeholder="输入物料编码自动生成"
+                  disabled
+                />
+              </el-form-item>
+              <el-form-item
+                :prop="'orderOutboundDetailList.' + index + '.quantity'"
+                :rules="{
+                  required: true,
+                  message: '数量不能为空',
+                  trigger: 'blur'
+                }"
+              >
+                <el-input-number
+                  class="module-input"
+                  v-model="orderOutboundDetail.quantity"
+                  placeholder="请输入数量"
+                  :min="0"
+                />
+              </el-form-item>
+              <el-button type="danger" link @click="deleteRepair(index)">
+                <Icon icon="ep:delete" />
+              </el-button>
+            </div>
+          </div>
+          <el-button type="primary" link @click="addRepair">+ 新增</el-button>
+        </div>
+        <div class="eqp-module" v-else>
+          <div class="module-header">
+            <div>物料编码</div>
+            <div>备件名称</div>
+            <div>规格型号</div>
+            <div>出库数量</div>
+            <div>关联设备</div>
+            <div>领用原因</div>
+            <div>领用人</div>
+            <div>关联单号</div>
+          </div>
           <div
             v-for="(orderOutboundDetail, index) in formData.orderOutboundDetailList"
             :key="index"
