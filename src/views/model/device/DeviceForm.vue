@@ -557,7 +557,9 @@ const formData = ref<any>({
   process: '',
   eqpType: '',
   inspectionStatus: '',
-  eqpStatus: ''
+  eqpStatus: '',
+  planInspectionTime: '',
+  actualInspectionTime: ''
 })
 const formRules = reactive({
   eqpName: [{ required: true, message: '设备名称不能为空', trigger: 'blur' }],
@@ -641,6 +643,8 @@ const open = async (type: string, row?) => {
       formData.value = {
         ...row,
         manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss'),
+        planInspectionTime: dayjs(row.planInspectionTime).format('YYYY-MM-DD HH:mm:ss'),
+        actualInspectionTime: dayjs(row.actualInspectionTime).format('YYYY-MM-DD HH:mm:ss'),
         inspectionStatus: row.inspectionStatus + '',
         department: row.dept?.name,
         persons: isEmpty(row.persons) ? [] : row.persons,
@@ -707,7 +711,9 @@ const resetForm = () => {
     process: '',
     eqpType: '',
     inspectionStatus: '',
-    eqpStatus: ''
+    eqpStatus: '',
+    planInspectionTime: '',
+    actualInspectionTime: ''
   }
   formRef.value?.resetFields()
 }
