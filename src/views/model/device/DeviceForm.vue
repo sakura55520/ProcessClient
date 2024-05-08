@@ -643,8 +643,12 @@ const open = async (type: string, row?) => {
       formData.value = {
         ...row,
         manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss'),
-        planInspectionTime: dayjs(row.planInspectionTime).format('YYYY-MM-DD HH:mm:ss'),
-        actualInspectionTime: dayjs(row.actualInspectionTime).format('YYYY-MM-DD HH:mm:ss'),
+        planInspectionTime: row.planInspectionTime
+          ? dayjs(row.planInspectionTime).format('YYYY-MM-DD HH:mm:ss')
+          : '',
+        actualInspectionTime: row.actualInspectionTime
+          ? dayjs(row.actualInspectionTime).format('YYYY-MM-DD HH:mm:ss')
+          : '',
         inspectionStatus: row.inspectionStatus + '',
         department: row.dept?.name,
         persons: isEmpty(row.persons) ? [] : row.persons,
