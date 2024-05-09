@@ -135,6 +135,13 @@
         :formatter="dateFormatter"
       />
       <el-table-column
+        label="完成时间"
+        align="center"
+        prop="endTime"
+        width="180"
+        :formatter="dateFormatter"
+      />
+      <el-table-column
         label="工单编号"
         align="center"
         prop="processInstanceId"
