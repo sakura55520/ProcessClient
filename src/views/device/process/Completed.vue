@@ -47,7 +47,7 @@
         />
       </el-form-item>
       <el-form-item label="人员" prop="director">
-        <el-select v-model="queryParams.director" clearable class="!w-240px">
+        <el-select v-model="queryParams.director" clearable class="!w-240px" filterable>
           <el-option
             v-for="item in userOptions"
             :key="item.nickname"
