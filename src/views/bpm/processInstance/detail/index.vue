@@ -129,8 +129,8 @@ import TaskDelegateForm from './TaskDelegateForm.vue'
 import TaskAddSignDialogForm from './TaskAddSignDialogForm.vue'
 import { registerComponent } from '@/utils/routerHelper'
 import { isEmpty } from '@/utils/is'
-import html2canvas from 'html2canvas'
 import { downloadByUrl } from '@/utils/filt'
+import domtoimage from 'dom-to-image'
 
 defineOptions({ name: 'BpmProcessInstanceDetail' })
 
@@ -338,16 +338,8 @@ const loadRunningTask = (tasks) => {
 }
 
 const handleScreenShot = () => {
-  let el = formRender.value
-  let options = {
-    width: el.offsetWidth,
-    height: el.offsetHeight,
-    useCORS: true, // 是否尝试使用 CORS 从服务器加载图像
-    allowTaint: false // 是否允许跨源图像污染画布
-  }
-  html2canvas(el, options).then((canvas) => {
-    let canvasImg = canvas.toDataURL('image/png')
-    downloadByUrl({ fileName: processInstance.value.name, url: canvasImg })
+  domtoimage.toPng(formRender.value).then((dataUrl) => {
+    downloadByUrl({ fileName: processInstance.value.name, url: dataUrl })
   })
 }
 
