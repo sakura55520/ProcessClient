@@ -23,10 +23,6 @@
               <div class="value">{{ eqp.eqpNumber }}</div>
             </div>
             <div class="info">
-              <div class="label">设备名称</div>
-              <div class="value">{{ eqp.eqpName }}</div>
-            </div>
-            <div class="info">
               <div class="label">出厂编号</div>
               <div class="value">{{ eqp.factoryNumber }}</div>
             </div>

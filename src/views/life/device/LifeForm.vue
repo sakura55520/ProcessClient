@@ -7,7 +7,7 @@
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="设备名称" prop="eqpRepairId">
+      <el-form-item label="设备编号" prop="eqpRepairId">
         <device-tree-select
           v-model:modelValue="formData.eqpRepairId"
           @handleChange="handleDeviceChange"
@@ -80,7 +80,7 @@ const formData = ref({
   messageKey: ''
 })
 const formRules = reactive({
-  eqpRepairId: [{ required: true, message: '设备名称不能为空', trigger: 'blur' }],
+  eqpRepairId: [{ required: true, message: '设备编号不能为空', trigger: 'blur' }],
   lifeAlarm: [{ required: true, message: '寿命预警值不能为空', trigger: 'blur' }],
   messageKey: [{ required: true, message: '通知方式不能为空', trigger: 'blur' }]
 })
