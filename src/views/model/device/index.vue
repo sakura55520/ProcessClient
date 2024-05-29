@@ -15,10 +15,10 @@
           label-width="68px"
           @submit.native.prevent
         >
-          <el-form-item label="设备名称" prop="eqpName">
+          <el-form-item label="设备编号" prop="eqpNumber">
             <el-input
-              v-model="queryParams.eqpName"
-              placeholder="请输入设备名称"
+              v-model="queryParams.eqpNumber"
+              placeholder="请输入设备编号"
               clearable
               @keyup.enter="handleQuery"
               class="!w-240px"
@@ -244,7 +244,7 @@ const list = ref([]) // 列表的数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  eqpName: '',
+  eqpNumber: '',
   treeIds: ''
 })
 const queryFormRef = ref() // 搜索的表单
