@@ -288,7 +288,7 @@ const formData = ref<any>({
   repairOrderType: '',
   outboundType: '',
   warehouseId: '',
-  inboundDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+  outboundDate: dayjs().format('YYYY-MM-DD HH:mm:ss'),
   orderOutboundDetailList: []
 })
 const formRules = reactive({
