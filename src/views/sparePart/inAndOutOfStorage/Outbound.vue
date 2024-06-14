@@ -68,6 +68,7 @@
         align="center"
         prop="outboundType"
         :show-overflow-tooltip="true"
+        width="100"
       >
         <template #default="scope"
           >{{ getDictLabel(DICT_TYPE.OUTBOUND_TYPE, scope.row.outboundType) }}
@@ -93,6 +94,14 @@
         align="center"
         prop="reason"
         :show-overflow-tooltip="true"
+        width="100"
+      />
+      <el-table-column
+        label="创建时间"
+        align="center"
+        prop="createTime"
+        width="180"
+        :formatter="dateFormatter"
       />
       <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">

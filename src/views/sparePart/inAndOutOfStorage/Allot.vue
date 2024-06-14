@@ -81,6 +81,13 @@
           >{{ getDictLabel(DICT_TYPE.ALLOCATE_TYPE, scope.row.allocateType) }}
         </template>
       </el-table-column>
+      <el-table-column
+        label="创建时间"
+        align="center"
+        prop="createTime"
+        width="180"
+        :formatter="dateFormatter"
+      />
       <!-- <el-table-column label="时间" align="center" prop="" :formatter="dateFormatter" width="180" /> -->
       <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">
