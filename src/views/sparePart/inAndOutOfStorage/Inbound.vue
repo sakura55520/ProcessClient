@@ -69,6 +69,7 @@
         align="center"
         prop="inboundType"
         :show-overflow-tooltip="true"
+        width="100"
       >
         <template #default="scope"
           >{{ getDictLabel(DICT_TYPE.INBOUND_TYPE, scope.row.inboundType) }}
@@ -79,6 +80,14 @@
         align="center"
         prop="expiryDate"
         :show-overflow-tooltip="true"
+        width="120"
+      />
+      <el-table-column
+        label="创建时间"
+        align="center"
+        prop="createTime"
+        width="180"
+        :formatter="dateFormatter"
       />
       <!-- <el-table-column
         label="关联工单"
