@@ -128,6 +128,13 @@
         </template>
       </el-table-column>
       <el-table-column
+        v-if="queryParams.processTypeKey === 'repair'"
+        label="故障原因"
+        align="center"
+        prop="errorReason"
+        min-width="170px"
+      />
+      <el-table-column
         label="提交时间"
         align="center"
         prop="createTime"
