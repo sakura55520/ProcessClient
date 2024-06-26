@@ -41,7 +41,7 @@
             <div class="device-title">
               <span
                 :style="{
-                  color: getDictObj(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, item.eqpStatus).cssClass
+                  color: getDictObj(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, item.eqpStatus)?.cssClass
                 }"
                 >{{ item.eqpNumber }}</span
               >
@@ -49,7 +49,7 @@
                 class="tag"
                 :style="{
                   backgroundColor: getDictObj(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, item.eqpStatus)
-                    .cssClass,
+                    ?.cssClass,
                   color: 'white',
                   fontSize: '14px'
                 }"
