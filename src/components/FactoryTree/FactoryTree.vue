@@ -1,6 +1,6 @@
 <template>
   <div class="tree-container">
-    <el-input v-model="searchText" placeholder="Please enter keyword">
+    <el-input v-model="searchText" placeholder="请输入关键词">
       <template #prefix>
         <img :src="tree_icon" />
       </template>

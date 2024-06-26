@@ -99,6 +99,9 @@ watch(
     if (!val) return
     queryParams.eqpId = val
     getList()
+  },
+  {
+    immediate: true
   }
 )
 </script>
