@@ -197,10 +197,10 @@
     ></div>
   </div>
   <!-- 表单弹窗：添加/修改流程 -->
-  <ModelForm ref="formRef" @success="getList" :processTypeMap="processTypeMap" />
+  <BindForm ref="formRef" @success="getList" :processTypeMap="processTypeMap" />
 
   <!-- 表单弹窗：导入流程 -->
-  <ModelImportForm ref="importFormRef" @success="getList" :processTypeMap="processTypeMap" />
+  <BindImportForm ref="importFormRef" @success="getList" :processTypeMap="processTypeMap" />
 
   <!-- 弹窗：表单详情 -->
   <Dialog title="表单详情" v-model="formDetailVisible" width="800">
@@ -211,7 +211,7 @@
       :form-data="formData"
       :option-data="optionData"
       ref="render"
-      :global-dsv="{ bpmModelId }"
+      :global-dsv="{ bpmBindId }"
     />
   </Dialog>
 
@@ -231,16 +231,16 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter, formatDate } from '@/utils/formatTime'
 import { MyProcessViewer } from '@/components/bpmnProcessDesigner/package'
-import * as ModelApi from '@/api/bpm/bind'
+import * as BindApi from '@/api/bpm/bind'
 import * as FormApi from '@/api/bpm/form'
 import * as ProcessApi from '@/api/model/process'
-import ModelForm from './ModelForm.vue'
-import ModelImportForm from '@/views/bpm/bind/ModelImportForm.vue'
+import BindForm from './BindForm.vue'
+import BindImportForm from '@/views/bpm/bind/BindImportForm.vue'
 import ProcessTree from '@/components/ProcessTree/ProcessTree.vue'
 import { cloneDeep, isEmpty } from 'lodash-es'
 import { getFormPermissionList, updateOptionsAuthority } from '@/utils/form'
 
-defineOptions({ name: 'BpmModel' })
+defineOptions({ name: 'BpmBind' })
 const { proxy } = getCurrentInstance()
 
 const isLoading = ref(false)
@@ -289,7 +289,7 @@ const getProcessTypeMap = async () => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ModelApi.getBindPage(queryParams)
+    const data = await BindApi.getBindPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -332,7 +332,7 @@ const handleDelete = async (id: number) => {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ModelApi.deleteBind(id)
+    await BindApi.deleteBind(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -370,7 +370,7 @@ const handleBatchUpdate = async () => {
   try {
     await message.confirm('是否批量更新流程！！')
     // 发起更新
-    let data = await ModelApi.batchUpdateBind(params)
+    let data = await BindApi.batchUpdateBind(params)
     // 拼接提示语
     let text = '<div>更新总数量：' + data.total + '</div>'
     text += '<div>更新成功数量：' + data.success + '</div>'
@@ -398,7 +398,7 @@ const handleBatchDeploy = async () => {
     await message.confirm('是否批量发布流程！！')
     // 发起更新
     loading.value = true
-    let data = await ModelApi.batchDeployBind(params)
+    let data = await BindApi.batchDeployBind(params)
     // 拼接提示语
     let text = '<div>发布总数量：' + data.total + '</div>'
     text += '<div>发布成功数量：' + data.success + '</div>'
@@ -425,7 +425,7 @@ const handleChangeState = async (row) => {
     const content = '是否确认' + statusState + '流程名字为"' + row.name + '"的数据项?'
     await message.confirm(content)
     // 发起修改状态
-    await ModelApi.updateBindState(id, state)
+    await BindApi.updateBindState(id, state)
     // 刷新列表
     await getList()
   } catch {
@@ -437,7 +437,7 @@ const handleChangeState = async (row) => {
 /** 设计流程 */
 const handleDesign = (row) => {
   push({
-    name: 'BpmModelEditor',
+    name: 'BpmBindEditor',
     query: {
       modelId: row.id,
       formId: row.formId
@@ -451,7 +451,7 @@ const handleDeploy = async (row) => {
     // 删除的二次确认
     await message.confirm('是否部署该流程！！')
     // 发起部署
-    await ModelApi.deployBind(row.id)
+    await BindApi.deployBind(row.id)
     message.success(t('部署成功'))
     // 刷新列表
     await getList()
@@ -478,7 +478,7 @@ const handleDefinitionList = (row) => {
   })
 }
 
-const bpmModelId = ref('')
+const bpmBindId = ref('')
 /** 流程表单的详情按钮操作 */
 const formDetailVisible = ref(false)
 const formDetailPreview = ref({
@@ -489,7 +489,7 @@ const handleFormDetail = async (row) => {
   if (row.formType == 10) {
     // 设置表单
     setLoading(true, '表单数据正在请求...')
-    bpmModelId.value = row.id
+    bpmBindId.value = row.id
     const data = await FormApi.getForm(row.formId)
     formDetailVisible.value = true
     nextTick(() => {
@@ -511,7 +511,7 @@ const bpmnControlForm = ref({
   prefix: 'flowable'
 })
 const handleBpmnDetail = async (row) => {
-  const data = await ModelApi.getBind(row.id)
+  const data = await BindApi.getBind(row.id)
   bpmnXML.value = data.bpmnXml || ''
   bpmnDetailVisible.value = true
 }

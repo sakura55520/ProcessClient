@@ -49,67 +49,6 @@
       <el-form-item label="流程描述" prop="description">
         <el-input v-model="formData.description" clearable type="textarea" />
       </el-form-item>
-      <div>
-        <el-form-item label="表单类型" prop="formType">
-          <el-radio-group v-model="formData.formType">
-            <el-radio
-              v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_FORM_TYPE)"
-              :key="dict.value"
-              :label="dict.value"
-            >
-              {{ dict.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item v-if="formData.formType === 10" label="流程表单" prop="formId">
-          <el-select v-model="formData.formId" clearable style="width: 100%">
-            <el-option
-              v-for="form in formList"
-              :key="form.id"
-              :label="form.name"
-              :value="form.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item
-          v-if="formData.formType === 20"
-          label="表单提交路由"
-          prop="formCustomCreatePath"
-        >
-          <el-input
-            v-model="formData.formCustomCreatePath"
-            placeholder="请输入表单提交路由"
-            style="width: 330px"
-          />
-          <el-tooltip
-            class="item"
-            content="自定义表单的提交路径，使用 Vue 的路由地址，例如说：bpm/oa/leave/create"
-            effect="light"
-            placement="top"
-          >
-            <i class="el-icon-question" style="padding-left: 5px"></i>
-          </el-tooltip>
-        </el-form-item>
-        <el-form-item
-          v-if="formData.formType === 20"
-          label="表单查看路由"
-          prop="formCustomViewPath"
-        >
-          <el-input
-            v-model="formData.formCustomViewPath"
-            placeholder="请输入表单查看路由"
-            style="width: 330px"
-          />
-          <el-tooltip
-            class="item"
-            content="自定义表单的查看路径，使用 Vue 的路由地址，例如说：bpm/oa/leave/view"
-            effect="light"
-            placement="top"
-          >
-            <i class="el-icon-question" style="padding-left: 5px"></i>
-          </el-tooltip>
-        </el-form-item>
-      </div>
     </el-form>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
@@ -120,11 +59,11 @@
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { ElMessageBox } from 'element-plus'
-import * as ModelApi from '@/api/bpm/model'
+import * as BindApi from '@/api/bpm/bind'
 import * as FormApi from '@/api/bpm/form'
 import * as JobApi from '@/api/infra/job'
 
-defineOptions({ name: 'ModelForm' })
+defineOptions({ name: 'BindForm' })
 
 const props = defineProps({
   processTypeMap: Object
@@ -160,7 +99,6 @@ const formRules = reactive({
   visible: [{ required: true, message: '是否可见不能为空', trigger: 'blur' }],
   processTreeId: [{ required: true, message: '流程分类不能为空', trigger: 'blur' }],
   eqpIds: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
-  formType: [{ required: true, message: '表单类型不能为空', trigger: 'blur' }],
   formId: [{ required: true, message: '流程表单不能为空', trigger: 'blur' }],
   formCustomCreatePath: [{ required: true, message: '表单提交路由不能为空', trigger: 'blur' }],
   formCustomViewPath: [{ required: true, message: '表单查看路由不能为空', trigger: 'blur' }]
@@ -179,10 +117,10 @@ const open = async (type: string, row?) => {
   if (row) {
     formLoading.value = true
     try {
-      const data = await ModelApi.getModel(row.id)
+      const data = await BindApi.getBind(row.id)
       formData.value = {
         ...data,
-        processTreeId: Number(data.category)
+        processTreeId: Number(data.model.category)
       }
     } finally {
       formLoading.value = false
@@ -208,7 +146,7 @@ const submitForm = async () => {
     const category = formData.value.processTreeId + ''
     const data: any = { ...formData.value, category }
     if (formType.value === 'create') {
-      await ModelApi.createModel(data)
+      await BindApi.createBind(data)
       // 提示，引导用户做后续的操作
       await ElMessageBox.alert(
         '<strong>新建模型成功！</strong>后续需要执行如下 4 个步骤：' +
@@ -224,7 +162,7 @@ const submitForm = async () => {
         }
       )
     } else {
-      await ModelApi.updateModel(data)
+      await BindApi.updateBind(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

@@ -138,7 +138,7 @@ import { getAccessToken, getTenantId } from '@/utils/auth'
 import * as FormApi from '@/api/bpm/form'
 import * as JobApi from '@/api/infra/job'
 
-defineOptions({ name: 'ModelImportForm' })
+defineOptions({ name: 'BindImportForm' })
 
 const props = defineProps({
   processTypeMap: Object
