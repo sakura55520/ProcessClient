@@ -7,11 +7,11 @@
       :rules="formRules"
       label-width="110px"
     >
-      <el-form-item label="流程标识" prop="key">
+      <el-form-item label="工单规则标识" prop="key">
         <el-input
           v-model="formData.key"
           :disabled="!!formData.id"
-          placeholder="请输入流标标识"
+          placeholder="请输入工单规则标识"
           style="width: 330px"
         />
         <el-tooltip
@@ -27,10 +27,10 @@
           <i class="el-icon-question" style="padding-left: 5px"></i>
         </el-tooltip>
       </el-form-item>
-      <el-form-item label="流程名称" prop="name">
+      <el-form-item label="规则名称" prop="name">
         <el-input v-model="formData.name" clearable placeholder="请输入流程名称" />
       </el-form-item>
-      <el-form-item label="流程分类" prop="processTreeId">
+      <el-form-item label="规则分类" prop="processTreeId">
         <process-tree-select v-model:modelValue="formData.processTreeId" />
       </el-form-item>
       <el-form-item label="设备" prop="eqpIds">

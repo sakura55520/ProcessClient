@@ -25,10 +25,10 @@
               class="!w-240px"
             />
           </el-form-item> -->
-          <el-form-item label="流程名称" prop="name">
+          <el-form-item label="规则名称" prop="name">
             <el-input
               v-model="queryParams.name"
-              placeholder="请输入流程名称"
+              placeholder="请输入规则名称"
               clearable
               @keyup.enter="handleQuery"
               class="!w-240px"
@@ -88,7 +88,7 @@
           <!-- <el-table-column label="流程标识" align="center" prop="key" width="200" /> -->
           <el-table-column type="selection" width="40" fixed="left" />
           <el-table-column
-            label="流程名称"
+            label="规则名称"
             align="center"
             prop="name"
             min-width="200"
@@ -100,7 +100,7 @@
               </el-button>
             </template>
           </el-table-column>
-          <el-table-column label="流程分类" align="center" prop="category" width="130">
+          <el-table-column label="规则分类" align="center" prop="category" width="130">
             <template #default="scope">
               <el-tag>{{ processTypeMap[scope.row.model.category]?.name }}</el-tag>
             </template>
