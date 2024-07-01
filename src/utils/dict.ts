@@ -216,7 +216,7 @@ export enum DICT_TYPE {
   SYSTEM_EQP_DEPARTMENT = 'system_eqp_department',
   MODULE_TYPE_NAME = 'module_type_name',
   SYSTEM_DEVICE_SOPTYPE = 'system_device_sopType',
-
+  REPORT_EQP_STATUS = 'report_eqp_status',
   // 过程状态
   PROCESS_WRAPPER_STATUS = 'process_wrapper_status',
 
