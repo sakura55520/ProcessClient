@@ -463,7 +463,7 @@ const handleAssignRule = (row) => {
   push({
     name: 'BpmTaskAssignRuleList',
     query: {
-      modelId: row.id
+      modelId: row.model.id
     }
   })
 }
