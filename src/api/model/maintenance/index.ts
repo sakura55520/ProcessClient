@@ -54,3 +54,8 @@ export const getMaintenanceExportTemplate = () => {
 export const startMaintenance = (data) => {
   return request.post({ url: '/bpm/maintanence-plan/start', data })
 }
+
+// 开始保养
+export const getMaintenancePlanList = (params) => {
+  return request.get({ url: '/bpm/maintanence-plan/total-list', params })
+}

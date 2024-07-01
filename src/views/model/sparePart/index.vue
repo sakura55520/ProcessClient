@@ -25,6 +25,15 @@
           class="!w-240px"
         />
       </el-form-item>
+      <el-form-item label="规格型号" prop="repairModel">
+        <el-input
+          v-model="queryParams.repairModel"
+          placeholder="请输入规格型号"
+          clearable
+          @keyup.enter="handleQuery"
+          class="!w-240px"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
@@ -195,7 +204,8 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   repairName: undefined,
-  repairNumber: undefined
+  repairNumber: undefined,
+  repairModel: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const eqpMap = ref({})
