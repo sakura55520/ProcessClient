@@ -20,6 +20,16 @@ export const updateMaintenancePlan = (data) => {
   return request.put({ url: '/bpm/maintanence-plan/update', data })
 }
 
+// 批量创建保养计划
+export const batchCreateMaintenancePlan = (data) => {
+  return request.post({ url: '/bpm/maintanence-plan/batch-create', data })
+}
+
+// 批量更新保养计划
+export const batchUpdateMaintenancePlan = (data) => {
+  return request.put({ url: '/bpm/maintanence-plan/batch-update', data })
+}
+
 // 删除保养计划
 export const deleteMaintenancePlan = (params) => {
   return request.delete({ url: '/bpm/maintanence-plan/delete', params })
