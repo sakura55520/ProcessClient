@@ -182,6 +182,12 @@ const getEqpDetail = async () => {
       ...data,
       manufactureDate: data.manufactureDate
         ? dayjs(data.manufactureDate).format('YYYY-MM-DD HH:mm:ss')
+        : '',
+      planInspectionTime: data.planInspectionTime
+        ? dayjs(data.planInspectionTime).format('YYYY-MM-DD HH:mm:ss')
+        : '',
+      actualInspectionTime: data.actualInspectionTime
+        ? dayjs(data.actualInspectionTime).format('YYYY-MM-DD HH:mm:ss')
         : ''
     }
   } finally {

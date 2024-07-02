@@ -121,6 +121,8 @@ defineOptions({ name: 'ModelForm' })
 const props = defineProps({
   processTypeMap: Object
 })
+
+const showDevice = ref(false)
 const showJob = ref(false)
 
 const { t } = useI18n() // 国际化
@@ -249,11 +251,18 @@ const resetForm = () => {
 watch(
   () => formData.value.processTreeId,
   (val) => {
-    if (props.processTypeMap?.[val]?.dictType === 'process_check_type') {
+    const dictType = props.processTypeMap?.[val]?.dictType
+    if (dictType === 'process_check_type') {
       showJob.value = true
     } else {
       showJob.value = false
       formData.value.quartzId = undefined
+    }
+    if (dictType === 'maintanence_plan_approval') {
+      showDevice.value = false
+      formData.value.eqpIds = []
+    } else {
+      showDevice.value = true
     }
   },
   {
