@@ -19,10 +19,21 @@
         :formatter="dateFormatter2"
       />
       <el-table-column
+        label="本次操作"
+        align="center"
+        prop="operateFlag"
+        min-width="120"
+        fixed="left"
+      >
+        <template #default="scope">
+          <el-tag> {{ operateFlagMap[scope.row.operateFlag] }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column
         label="申请原因"
         align="center"
         prop="approvalReason"
-        width="200"
+        width="250"
         fixed="left"
       >
         <template #default="scope">
@@ -37,11 +48,19 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import template from './../../../template/index.vue'
 import * as MaintenanceApi from '@/api/model/maintenance'
 import dayjs from 'dayjs'
 import { dateFormatter2 } from '@/utils/formatTime'
 
 defineOptions({ name: 'ApproveForm' })
+
+const operateFlagMap = ref({
+  0: '新增',
+  1: '修改',
+  2: '删除',
+  3: '无'
+})
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
