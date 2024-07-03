@@ -90,6 +90,12 @@
               >
                 <el-icon><CircleCloseFilled /></el-icon>
               </div>
+              <div
+                v-if="selectedDay === dayjs(data.date).format('YYYY-MM-DD')"
+                class="line-container"
+              >
+                <div class="line"></div>
+              </div>
             </div>
           </template>
         </el-calendar>
@@ -502,6 +508,20 @@ watch(selectedDay, () => {
       top: -20px;
       color: rgb(64, 158, 255);
       z-index: 999;
+    }
+    .line-container {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      .line {
+        z-index: 999;
+        height: 5px;
+        width: 80%;
+        background-color: rgb(64, 158, 255);
+        border-radius: 3px;
+      }
     }
   }
   .month-right {
