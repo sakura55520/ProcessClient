@@ -216,7 +216,7 @@ export enum DICT_TYPE {
   SYSTEM_EQP_DEPARTMENT = 'system_eqp_department',
   MODULE_TYPE_NAME = 'module_type_name',
   SYSTEM_DEVICE_SOPTYPE = 'system_device_sopType',
-
+  REPORT_EQP_STATUS = 'report_eqp_status',
   // 过程状态
   PROCESS_WRAPPER_STATUS = 'process_wrapper_status',
 
@@ -230,6 +230,7 @@ export enum DICT_TYPE {
   MAINTENANCE_QUARTER = 'maintanence_quarter',
   MAINTENANCE_MONTH = 'maintanence_month',
   MAINTENANCE_STATUS = 'maintanence_plan_status',
+  MAINTENANCE_APPROVAL_STATUS = 'maintanence_approval_status',
 
   // 消息通知
   NOTIFICATION_KEYS = 'notification_keys',

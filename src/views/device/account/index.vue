@@ -41,19 +41,19 @@
             <div class="device-title">
               <span
                 :style="{
-                  color: getDictObj(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, item.eqpStatus)?.cssClass
+                  color: getDictObj(DICT_TYPE.REPORT_EQP_STATUS, item.reportEqpStatus)?.cssClass
                 }"
                 >{{ item.eqpNumber }}</span
               >
               <span
                 class="tag"
                 :style="{
-                  backgroundColor: getDictObj(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, item.eqpStatus)
+                  backgroundColor: getDictObj(DICT_TYPE.REPORT_EQP_STATUS, item.reportEqpStatus)
                     ?.cssClass,
                   color: 'white',
                   fontSize: '14px'
                 }"
-                >{{ item.eqpStatus }}</span
+                >{{ item.reportEqpStatus }}</span
               >
             </div>
             <el-divider class="divider" />

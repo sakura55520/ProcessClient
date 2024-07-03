@@ -20,6 +20,16 @@ export const updateMaintenancePlan = (data) => {
   return request.put({ url: '/bpm/maintanence-plan/update', data })
 }
 
+// 批量创建保养计划
+export const batchCreateMaintenancePlan = (data) => {
+  return request.post({ url: '/bpm/maintanence-plan/batch-create', data })
+}
+
+// 批量更新保养计划
+export const batchUpdateMaintenancePlan = (data) => {
+  return request.post({ url: '/bpm/maintanence-plan/batch-update', data })
+}
+
 // 删除保养计划
 export const deleteMaintenancePlan = (params) => {
   return request.delete({ url: '/bpm/maintanence-plan/delete', params })
@@ -53,4 +63,19 @@ export const getMaintenanceExportTemplate = () => {
 // 开始保养
 export const startMaintenance = (data) => {
   return request.post({ url: '/bpm/maintanence-plan/start', data })
+}
+
+// 开始保养
+export const getMaintenancePlanList = (params) => {
+  return request.get({ url: '/bpm/maintanence-plan/total-list', params })
+}
+
+// 获取需审批的保养计划
+export const getApprovalList = () => {
+  return request.get({ url: '/bpm/maintanence-plan/approval-list' })
+}
+
+// 保养计划审批
+export const startApproval = (data) => {
+  return request.post({ url: '/bpm/maintanence-plan/approval', data })
 }
