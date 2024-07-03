@@ -3,7 +3,7 @@
     <template #content>
       <div v-for="(value, index) in values" :key="index">{{ value }}</div>
     </template>
-    <div class="tag-list">
+    <div class="tag-list" :style="{ justifyContent: align || 'center' }">
       <div v-for="(item, index) in list" :key="index">
         <el-tag v-if="item" @click="handleClick(item)" class="tag">{{ item }}</el-tag></div
       >
@@ -17,7 +17,8 @@ const props = defineProps({
   maxCount: {
     required: true,
     type: Number
-  }
+  },
+  align: String
 })
 
 const emit = defineEmits(['handleClick'])
@@ -35,7 +36,6 @@ const handleClick = (val) => {
   display: flex;
   gap: 5px;
   align-items: center;
-  justify-content: center;
 }
 .tag {
   cursor: pointer;

@@ -386,8 +386,9 @@
                 </template>
                 <el-button type="primary" link>?</el-button>
               </el-tooltip></div
-            ><div>组件名称</div></div
-          >
+            ><div>组件名称</div>
+            <div>备件</div>
+          </div>
           <div v-for="(eqpModuleVo, index) in formData.eqpModuleVos" :key="index">
             <div class="module-container">
               <el-form-item
@@ -424,6 +425,22 @@
                   v-model="eqpModuleVo.moduleName"
                   placeholder="请输入组件名称"
                 />
+              </el-form-item>
+
+              <el-form-item :prop="'eqpModuleVos.' + index + '.repairVos'">
+                <div class="repairs">
+                  <Tags
+                    :values="eqpModuleVo.repairVos?.map((item) => item.displayName)"
+                    :maxCount="2"
+                    align="start"
+                  />
+                  <el-button
+                    type="primary"
+                    text
+                    @click="handleEditRepair(eqpModuleVo.repairVos || [], index)"
+                    >+ 备件</el-button
+                  >
+                </div>
               </el-form-item>
 
               <el-button type="danger" link @click="deleteModule(index)">
@@ -506,6 +523,7 @@
     <!-- 设备文档批量导入对话框 -->
     <SopImportForm ref="SopImportFormRef" @success="handleSopChange" />
   </Dialog>
+  <RepairForm ref="repairFormRef" @success="handleRepairChange" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
@@ -515,6 +533,7 @@ import { defaultProps, handleTree } from '@/utils/tree'
 import dayjs from 'dayjs'
 import { isEmpty } from 'lodash-es'
 import SopImportForm from './SopImportForm.vue'
+import RepairForm from './RepairForm.vue'
 import { downloadByUrl } from '@/utils/filt'
 import { UploadProps } from 'element-plus'
 
@@ -713,6 +732,18 @@ const resetForm = () => {
   }
   formRef.value?.resetFields()
 }
+
+const selectedModuleIndex = ref()
+
+const repairFormRef = ref()
+const handleEditRepair = (list, index) => {
+  selectedModuleIndex.value = index
+  repairFormRef.value.open([...list])
+}
+
+const handleRepairChange = (data) => {
+  formData.value.eqpModuleVos[selectedModuleIndex.value].repairVos = data
+}
 </script>
 <style lang="scss" scoped>
 .select {
@@ -752,6 +783,12 @@ const resetForm = () => {
     margin-bottom: 20px;
     .module-input {
       width: 200px;
+    }
+    .repairs {
+      width: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
   }
 }
