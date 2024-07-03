@@ -116,33 +116,33 @@
               <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
             </template>
           </el-table-column>
-          <el-table-column
-            label="表单信息"
-            align="center"
-            prop="formType"
-            min-width="180"
-            :show-overflow-tooltip="true"
-          >
-            <template #default="scope">
-              <el-button
-                v-if="scope.row.model.formType === 10"
-                type="primary"
-                link
-                @click="handleFormDetail(scope.row.model)"
-              >
-                <span>{{ scope.row.model.formName }}</span>
-              </el-button>
-              <el-button
-                v-else-if="scope.row.model.formType === 20"
-                type="primary"
-                link
-                @click="handleFormDetail(scope.row.model)"
-              >
-                <span>{{ scope.row.formCustomCreatePath }}</span>
-              </el-button>
-              <label v-else>暂无表单</label>
-            </template>
-          </el-table-column>
+<!--          <el-table-column-->
+<!--            label="表单信息"-->
+<!--            align="center"-->
+<!--            prop="formType"-->
+<!--            min-width="180"-->
+<!--            :show-overflow-tooltip="true"-->
+<!--          >-->
+<!--            <template #default="scope">-->
+<!--              <el-button-->
+<!--                v-if="scope.row.model.formType === 10"-->
+<!--                type="primary"-->
+<!--                link-->
+<!--                @click="handleFormDetail(scope.row.model)"-->
+<!--              >-->
+<!--                <span>{{ scope.row.model.formName }}</span>-->
+<!--              </el-button>-->
+<!--              <el-button-->
+<!--                v-else-if="scope.row.model.formType === 20"-->
+<!--                type="primary"-->
+<!--                link-->
+<!--                @click="handleFormDetail(scope.row.model)"-->
+<!--              >-->
+<!--                <span>{{ scope.row.formCustomCreatePath }}</span>-->
+<!--              </el-button>-->
+<!--              <label v-else>暂无表单</label>-->
+<!--            </template>-->
+<!--          </el-table-column>-->
           <el-table-column
             label="创建时间"
             align="center"
