@@ -38,7 +38,7 @@
             :key="index"
             @click="handleDeviceSelect(item.id)"
           >
-            <div class="device-title">
+            <!-- <div class="device-title">
               <span
                 :style="{
                   color: getDictObj(DICT_TYPE.REPORT_EQP_STATUS, item.reportEqpStatus)?.cssClass
@@ -54,6 +54,24 @@
                   fontSize: '14px'
                 }"
                 >{{ item.reportEqpStatus }}</span
+              >
+            </div> -->
+            <div class="device-title">
+              <span
+                :style="{
+                  color: getDictObj(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, item.eqpStatus)?.cssClass
+                }"
+                >{{ item.eqpNumber }}</span
+              >
+              <span
+                class="tag"
+                :style="{
+                  backgroundColor: getDictObj(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, item.eqpStatus)
+                    ?.cssClass,
+                  color: 'white',
+                  fontSize: '14px'
+                }"
+                >{{ item.eqpStatus }}</span
               >
             </div>
             <el-divider class="divider" />
