@@ -33,6 +33,16 @@
       <el-form-item label="规则分类" prop="processTreeId">
         <process-tree-select v-model:modelValue="formData.processTreeId" />
       </el-form-item>
+      <el-form-item label="流程绑定" prop="processTreeId">
+        <el-select v-model="formData.modelId" clearable placeholder="请选择">
+          <el-option
+            v-for="item in modelList"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="设备" prop="eqpIds">
         <device-tree-select-virtual
           v-model:modelValue="formData.eqpIds"
@@ -57,11 +67,12 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { ElMessageBox } from 'element-plus'
 import * as BindApi from '@/api/bpm/bind'
 import * as FormApi from '@/api/bpm/form'
 import * as JobApi from '@/api/infra/job'
+import {getModelPage, getModelSimplePage} from '@/api/bpm/model'
+import * as ModelApi from '@/api/bpm/model'
 
 defineOptions({ name: 'BindForm' })
 
@@ -82,6 +93,7 @@ const formData = ref({
   key: '',
   formType: 10,
   name: '',
+  modelId: undefined,
   category: undefined,
   description: '',
   formId: '',
@@ -100,15 +112,30 @@ const formRules = reactive({
   processTreeId: [{ required: true, message: '流程分类不能为空', trigger: 'blur' }],
   eqpIds: [{ required: true, message: '设备不能为空', trigger: 'blur' }],
   formId: [{ required: true, message: '流程表单不能为空', trigger: 'blur' }],
+  modelId: [{ required: true, message: '流程绑定不能为空', trigger: 'blur' }],
   formCustomCreatePath: [{ required: true, message: '表单提交路由不能为空', trigger: 'blur' }],
   formCustomViewPath: [{ required: true, message: '表单查看路由不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
 const formList = ref([]) // 流程表单的下拉框的数据
 const jobList = ref([]) // 定时任务的下拉框的数据
+const modelList = ref([])
+
+const getList = async (processTreeId) => {
+  try {
+    const data = await ModelApi.getModelSimplePage({
+      processTreeId: processTreeId,
+      pageSize: 10000
+    })
+    return data.list
+  } catch (e) {
+    return []
+  }
+}
 
 /** 打开弹窗 */
 const open = async (type: string, row?) => {
+  modelList.value = []
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
@@ -130,6 +157,8 @@ const open = async (type: string, row?) => {
   formList.value = await FormApi.getSimpleFormList()
   // 获取定时任务的下拉框的数据
   jobList.value = await JobApi.getJobList()
+
+  modelList.value = await getList(row.processTreeId)
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -183,6 +212,7 @@ const resetForm = () => {
     category: undefined,
     description: '',
     formId: '',
+    modelId: undefined,
     formCustomCreatePath: '',
     formCustomViewPath: '',
     processTreeId: undefined,
