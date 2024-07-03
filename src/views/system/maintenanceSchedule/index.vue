@@ -7,29 +7,36 @@
       ref="queryFormRef"
       :inline="true"
       label-width="68px"
+      style="display: flex; justify-content: space-between"
     >
-      <el-form-item v-if="type === '年'" label="年份" prop="belong">
-        <el-select v-model="queryParams.belong" placeholder="请选择年份" style="width: 200px">
-          <el-option v-for="(item, index) in belongList" :key="index" :value="item" :label="item" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="设备编号" prop="eqpId">
-        <all-selectable-device-tree-select
-          @handleChange="handleDeviceTreeChange"
-          @handleClear="handleDeviceTreeClear"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item label="" prop="">
+      <div>
+        <el-form-item v-if="type === '年'" label="年份" prop="belong">
+          <el-select v-model="queryParams.belong" placeholder="请选择年份" style="width: 200px">
+            <el-option
+              v-for="(item, index) in belongList"
+              :key="index"
+              :value="item"
+              :label="item"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="设备编号" prop="eqpId">
+          <all-selectable-device-tree-select
+            @handleChange="handleDeviceTreeChange"
+            @handleClear="handleDeviceTreeClear"
+            class="!w-240px"
+          />
+        </el-form-item>
+      </div>
+      <div class="btn">
         <el-select v-model="type" style="width: 100px">
           <el-option label="年" value="年" />
           <el-option label="月" value="月" />
         </el-select>
-      </el-form-item>
-      <el-form-item>
         <el-button @click="handleRefresh"><Icon icon="ep:refresh" class="mr-5px" /> 刷新</el-button>
+        <el-button @click="handleApprove"><Icon icon="ep:user" class="mr-5px" /> 审批</el-button>
         <el-button @click="handleEdit"><Icon icon="ep:edit" class="mr-5px" /> 编辑</el-button>
-      </el-form-item>
+      </div>
     </el-form>
   </ContentWrap>
 
@@ -177,6 +184,7 @@
       </el-table>
     </div>
   </ContentWrap>
+  <ApproveForm ref="approveFormRef" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
@@ -185,6 +193,7 @@ import download from '@/utils/download'
 import * as MaintenanceApi from '@/api/model/maintenance'
 import { exportMaintenancePlanTemplate } from '@/api/model/maintenance'
 import dayjs, { Dayjs } from 'dayjs'
+import ApproveForm from './ApproveForm.vue'
 
 const router = useRouter() // 路由对象
 
@@ -260,6 +269,11 @@ const getList = async () => {
 const handleRefresh = () => {
   getList()
   getDetailList()
+}
+
+const approveFormRef = ref()
+const handleApprove = () => {
+  approveFormRef.value.open()
 }
 
 const handleEdit = () => {
@@ -549,5 +563,9 @@ watch(selectedDay, () => {
 
 ::v-deep .is-selected {
   background-color: white !important;
+}
+
+.btn {
+  width: 350px;
 }
 </style>

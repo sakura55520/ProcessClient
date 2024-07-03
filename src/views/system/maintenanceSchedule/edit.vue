@@ -1,30 +1,49 @@
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
-    <el-form class="-mb-15px" :inline="true" label-width="68px">
-      <el-form-item label="年份">
-        <el-select v-model="maintanenceParams.belong" placeholder="请选择年份" style="width: 200px">
-          <el-option v-for="(item, index) in belongList" :key="index" :value="item" :label="item" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="车间">
-        <factory-tree-select
-          ref="treeSelect"
-          v-model:modelValue="deviceParams.treeId"
-          @handleSelected="handleFactoryChange"
-          class="!w-240px"
-        />
-      </el-form-item>
-      <el-form-item>
+    <el-form
+      class="-mb-15px"
+      :inline="true"
+      label-width="68px"
+      style="display: flex; justify-content: space-between"
+    >
+      <div>
+        <el-form-item label="年份">
+          <el-select
+            v-model="maintanenceParams.belong"
+            placeholder="请选择年份"
+            style="width: 200px"
+          >
+            <el-option
+              v-for="(item, index) in belongList"
+              :key="index"
+              :value="item"
+              :label="item"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="车间">
+          <factory-tree-select
+            ref="treeSelect"
+            v-model:modelValue="deviceParams.treeId"
+            @handleSelected="handleFactoryChange"
+            class="!w-240px"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" plain @click="openForm('create')">
+            <Icon icon="ep:plus" class="mr-5px" /> 新增
+          </el-button>
+          <el-button type="warning" plain @click="openForm('edit')">
+            <Icon icon="ep:edit" class="mr-5px" /> 编辑
+          </el-button>
+        </el-form-item>
+      </div>
+      <div class="btn">
         <el-button @click="handleRefresh"><Icon icon="ep:refresh" class="mr-5px" /> 刷新</el-button>
+        <el-button @click="handleApprove"><Icon icon="ep:user" class="mr-5px" /> 审批</el-button>
         <el-button @click="handlePreview"><Icon icon="ep:view" class="mr-5px" /> 预览</el-button>
-        <el-button type="primary" plain @click="openForm('create')">
-          <Icon icon="ep:plus" class="mr-5px" /> 新增
-        </el-button>
-        <el-button type="warning" plain @click="openForm('edit')">
-          <Icon icon="ep:edit" class="mr-5px" /> 编辑
-        </el-button>
-      </el-form-item>
+      </div>
     </el-form>
   </ContentWrap>
 
@@ -39,7 +58,7 @@
         :label="index + 1 + '月'"
         align="center"
         prop="maintanenceList"
-        width="320"
+        width="280"
       >
         <template #default="scope">
           <div
@@ -47,18 +66,16 @@
             v-for="(item, i) in scope.row.maintanenceList[index] || []"
             :key="i"
           >
-            <el-date-picker
-              class="maintanence-time"
-              v-model="item.scheduleTime"
-              type="date"
-              placeholder="排期时间"
-            />
-            <el-select class="maintanence-type" v-model="item.type" placeholder="保养类型">
-              <el-option v-for="dict in typeList" :key="dict" :label="dict" :value="dict" />
-            </el-select>
-            <el-icon class="maintenance-close" @click="handleDelete(item.id)"
-              ><CircleCloseFilled
-            /></el-icon>
+            <div style="width: 100px">{{ dayjs(item.scheduleTime).format('YYYY-MM-DD') }}</div>
+            <div style="width: 90px">
+              {{ item.type }}
+            </div>
+            <div>
+              <el-icon class="maintenance-btn" @click="handleEdit(item)"><Edit /></el-icon>
+              <el-icon class="maintenance-btn" @click="handleDelete(item.id)"
+                ><CircleCloseFilled
+              /></el-icon>
+            </div>
           </div>
         </template>
       </el-table-column>
@@ -72,7 +89,9 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <MaintenanceForm ref="formRef" @success="handleSucess" />
+  <BatchForm ref="batchFormRef" @success="handleSuccess" />
+  <ApproveForm ref="approveFormRef" />
+  <EditForm ref="editFormRef" @success="handleSuccess" />
 </template>
 <script lang="ts" setup>
 import template from './../../../template/index.vue'
@@ -81,8 +100,9 @@ import { dateFormatter, dateFormatter2, dateFormatter3 } from '@/utils/formatTim
 import download from '@/utils/download'
 import * as MaintenanceApi from '@/api/model/maintenance'
 import * as DeviceApi from '@/api/model/device'
-import MaintenanceForm from './MaintenanceForm.vue'
-import MaintenanceImportForm from './MaintenanceImportForm.vue'
+import BatchForm from './BatchForm.vue'
+import ApproveForm from './ApproveForm.vue'
+import EditForm from './EditForm.vue'
 import { exportMaintenancePlanTemplate } from '@/api/model/maintenance'
 import dayjs from 'dayjs'
 
@@ -123,15 +143,20 @@ const handleSelectionChange = (val) => {
 
 /** 查询保养计划列表 */
 const getMaintenanceList = async () => {
-  const data = await MaintenanceApi.getMaintenancePlanList(maintanenceParams)
-  let map = {}
-  data?.forEach((item) => {
-    if (!map[item.eqpId]) map[item.eqpId] = Array.from({ length: 12 }).map(() => [])
-    if (!item.scheduleTime) return
-    let month = dayjs(item.scheduleTime).month()
-    map[item.eqpId][month].push(item)
-  })
-  maintanenceMap.value = map
+  loading.value = true
+  try {
+    const data = await MaintenanceApi.getMaintenancePlanList(maintanenceParams)
+    let map = {}
+    data?.forEach((item) => {
+      if (!map[item.eqpId]) map[item.eqpId] = Array.from({ length: 12 }).map(() => [])
+      if (!item.scheduleTime) return
+      let month = dayjs(item.scheduleTime).month()
+      map[item.eqpId][month].push(item)
+    })
+    maintanenceMap.value = map
+  } finally {
+    loading.value = false
+  }
 }
 
 const getDeviceList = async () => {
@@ -153,12 +178,17 @@ const list = computed(() => {
 })
 
 /** 添加/修改操作 */
-const formRef = ref()
+const batchFormRef = ref()
 const openForm = (type: string) => {
-  formRef.value.open(type, {
+  batchFormRef.value.open(type, {
     eqpIdList: multipleSelection.value.map((item) => item.id),
     belong: maintanenceParams.belong
   })
+}
+
+const editFormRef = ref()
+const handleEdit = (row) => {
+  editFormRef.value.open({ ...row })
 }
 
 /** 删除按钮操作 */
@@ -168,12 +198,13 @@ const handleDelete = async (id: number) => {
     await message.delConfirm()
     // 发起删除
     await MaintenanceApi.deleteMaintenancePlan({ id })
-    message.success('审批已生成')
+    handleSuccess()
   } catch {}
 }
 
-const handleSucess = () => {
+const handleSuccess = () => {
   message.success('审批已生成')
+  getMaintenanceList()
 }
 
 const handleFactoryChange = () => {
@@ -183,6 +214,11 @@ const handleFactoryChange = () => {
 
 const handleRefresh = () => {
   getMaintenanceList()
+}
+
+const approveFormRef = ref()
+const handleApprove = () => {
+  approveFormRef.value.open()
 }
 
 const handlePreview = () => {
@@ -226,14 +262,19 @@ watch(
 .maintanence-item {
   display: flex;
   align-items: center;
-  gap: 5px;
+  justify-content: space-between;
   .maintanence-type {
     width: 200px;
   }
 }
 
-.maintenance-close {
+.maintenance-btn {
   cursor: pointer;
   color: rgb(64, 158, 255);
+  margin-left: 10px;
+}
+
+.btn {
+  width: 350px;
 }
 </style>

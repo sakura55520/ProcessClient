@@ -15,7 +15,7 @@
           :checkable="true"
         />
       </el-form-item>
-      <el-form-item label="保养日期">
+      <el-form-item label="保养日期" prop="timeList">
         <div>
           <div class="list-container">
             <div v-for="(item, index) in formData.timeList" :key="index">
@@ -25,7 +25,7 @@
                   :rules="{
                     required: true,
                     message: '月份不能为空',
-                    trigger: 'blur'
+                    trigger: 'change'
                   }"
                 >
                   <el-select
@@ -47,7 +47,7 @@
                   :rules="{
                     required: true,
                     message: '日期不能为空',
-                    trigger: 'blur'
+                    trigger: 'change'
                   }"
                 >
                   <el-select
@@ -119,7 +119,8 @@ const formData = ref<any>({
   eqpIdList: []
 })
 const formRules = reactive({
-  eqpIdList: [{ required: true, message: '设备不能为空', trigger: ['blur'] }]
+  eqpIdList: [{ required: true, message: '设备不能为空', trigger: ['blur'] }],
+  timeList: [{ required: true, message: '保养时间不能为空', trigger: ['change'] }]
 })
 const formRef = ref() // 表单 Ref
 const typeList = ref<any[]>([])
@@ -128,7 +129,7 @@ const belongList = ref<any[]>([])
 /** 打开弹窗 */
 const open = async (type: string, data) => {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  dialogTitle.value = '批量' + t('action.' + type)
   formType.value = type
 
   typeList.value = await MaintenanceApi.gettMaintenanceType({})
@@ -136,7 +137,7 @@ const open = async (type: string, data) => {
 
   formData.value = {
     ...data,
-    timeList: [{ months: [], day: undefined }],
+    timeList: undefined,
     type: 'default',
     typeList: [
       '月度保养',
@@ -179,10 +180,8 @@ const submitForm = async () => {
     }
     if (formType.value === 'create') {
       await MaintenanceApi.batchCreateMaintenancePlan(data)
-      message.success(t('common.createSuccess'))
     } else {
       await MaintenanceApi.batchUpdateMaintenancePlan(data)
-      message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
     // 发送操作成功的事件
@@ -193,6 +192,7 @@ const submitForm = async () => {
 }
 
 const addTime = () => {
+  if (!formData.value.timeList) formData.value.timeList = []
   formData.value.timeList.push({
     months: [],
     day: undefined
