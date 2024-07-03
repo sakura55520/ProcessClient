@@ -8,15 +8,14 @@
       label-width="120px"
     >
       <el-form-item label="设备" prop="eqpId">
-        <!-- <device-tree-select
+        <device-tree-select
           :disabled="formData.id"
           ref="treeRef"
           v-model:modelValue="formData.eqpId"
-        /> -->
-        <device-tree-select ref="treeRef" v-model:modelValue="formData.eqpId" />
+        />
       </el-form-item>
       <el-form-item label="保养类型" prop="type">
-        <!-- <el-select
+        <el-select
           :disabled="formData.id && formData.status !== 0"
           class="select"
           v-model="formData.type"
@@ -24,13 +23,10 @@
           filterable
         >
           <el-option v-for="dict in typeList" :key="dict" :label="dict" :value="dict" />
-        </el-select> -->
-        <el-select class="select" v-model="formData.type" placeholder="请选择保养类型" filterable>
-          <el-option v-for="dict in typeList" :key="dict" :label="dict" :value="dict" />
         </el-select>
       </el-form-item>
       <el-form-item label="保养归属" prop="belong">
-        <!-- <el-select
+        <el-select
           :disabled="formData.id && formData.status !== 0"
           class="select"
           v-model="formData.belong"
@@ -38,20 +34,11 @@
           filterable
         >
           <el-option v-for="dict in belongList" :key="dict" :label="dict" :value="dict" />
-        </el-select> -->
-        <el-select class="select" v-model="formData.belong" placeholder="请选择保养归属" filterable>
-          <el-option v-for="dict in belongList" :key="dict" :label="dict" :value="dict" />
         </el-select>
       </el-form-item>
       <el-form-item label="计划时间" prop="planTime">
-        <!-- <el-date-picker
-          :disabled="formData.id && formData.status !== 0"
-          style="width: 100%"
-          v-model="formData.planTime"
-          type="month"
-          placeholder="请输入计划时间"
-        /> -->
         <el-date-picker
+          :disabled="formData.id && formData.status !== 0"
           style="width: 100%"
           v-model="formData.planTime"
           type="month"
@@ -59,14 +46,8 @@
         />
       </el-form-item>
       <el-form-item label="排期时间" prop="scheduleTime">
-        <!-- <el-date-picker
-          :disabled="formData.id && formData.status !== 0"
-          style="width: 100%"
-          v-model="formData.scheduleTime"
-          type="date"
-          placeholder="请输入排期时间"
-        /> -->
         <el-date-picker
+          :disabled="formData.id && formData.status !== 0"
           style="width: 100%"
           v-model="formData.scheduleTime"
           type="date"
