@@ -29,7 +29,7 @@
         </el-form-item>
       </div>
       <div class="btn">
-        <el-select v-model="type" style="width: 100px">
+        <el-select v-model="type" class="mr-5px" style="width: 100px">
           <el-option label="年" value="年" />
           <el-option label="月" value="月" />
         </el-select>
@@ -44,18 +44,18 @@
   <ContentWrap>
     <div v-if="type === '年'" v-loading="loading">
       <div class="maintenance-number-list">
-        <div
-          ><span class="number">{{ yearNumber.month }}</span
+        <div class="number-item"
+          ><div class="number month">{{ yearNumber.month }}</div
           >月度保养</div
         >
         <el-divider direction="vertical" />
-        <div
-          ><span class="number">{{ yearNumber.quarter }}</span
+        <div class="number-item"
+          ><div class="number quarter">{{ yearNumber.quarter }}</div
           >季度保养</div
         >
         <el-divider direction="vertical" />
-        <div
-          ><span class="number">{{ yearNumber.year }}</span
+        <div class="number-item"
+          ><div class="number year">{{ yearNumber.year }}</div
           >年度保养</div
         >
       </div>
@@ -476,7 +476,11 @@ watch(selectedDay, () => {
   justify-content: end;
   margin-bottom: 20px;
   .number {
-    margin-right: 10px;
+    color: white;
+    width: 100px;
+    text-align: center;
+    border-radius: 5px;
+    padding: 3px 0px;
   }
 }
 
@@ -485,24 +489,6 @@ watch(selectedDay, () => {
   gap: 10px;
   .month-left {
     flex: 4;
-    .number-list {
-      display: flex;
-      width: 100%;
-      justify-content: center;
-      gap: 20px;
-      .number-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        .number {
-          color: white;
-          width: 60px;
-          text-align: center;
-          border-radius: 5px;
-          padding: 3px 0px;
-        }
-      }
-    }
     .tags {
       position: absolute;
       display: flex;
@@ -565,7 +551,31 @@ watch(selectedDay, () => {
   background-color: white !important;
 }
 
+::v-deep .is-today {
+  color: black !important;
+}
+
 .btn {
-  width: 350px;
+  min-width: 380px;
+}
+
+.number-list {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  gap: 20px;
+}
+
+.number-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  .number {
+    color: white;
+    width: 60px;
+    text-align: center;
+    border-radius: 5px;
+    padding: 3px 0px;
+  }
 }
 </style>
