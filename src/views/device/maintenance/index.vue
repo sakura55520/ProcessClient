@@ -67,14 +67,14 @@
           <dict-tag :type="DICT_TYPE.MAINTENANCE_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column label="审批状态" align="center" prop="status" width="100">
+      <!-- <el-table-column label="审批状态" align="center" prop="status" width="100">
         <template #default="scope">
           <dict-tag
             :type="DICT_TYPE.MAINTENANCE_APPROVAL_STATUS"
             :value="scope.row.approvalStatus"
           />
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column label="保养归属" align="center" prop="belong" width="120" />
       <el-table-column
         label="计划时间"
