@@ -2,7 +2,7 @@
   <div class="process-container">
     <div class="left">
       <ContentWrap class="h-1/1">
-        <ProcessTree @node-click="handleSelected" />
+        <ProcessTree @node-click="handleSelected" :filterable="true" />
       </ContentWrap>
     </div>
     <div class="right">

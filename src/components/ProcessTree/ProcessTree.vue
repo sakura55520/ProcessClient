@@ -65,6 +65,10 @@ import ProcessForm from './ProcessForm.vue'
 
 defineOptions({ name: 'SystemUserDeptTree' })
 
+const props = defineProps({
+  filterable: Boolean
+})
+
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
@@ -73,7 +77,18 @@ const treeRef = ref<InstanceType<typeof ElTree>>()
 
 /** 获得部门树 */
 const getTree = async () => {
-  const res = await ProcessApi.getProcessTree()
+  let res = await ProcessApi.getProcessTree()
+  if (props.filterable) {
+    res = res.filter(
+      (item) =>
+        item.dictValue === '设备保养' ||
+        item.dictValue === '设备点检' ||
+        item.dictValue === '设备维修' ||
+        item.dictType === 'process_maintanence_type' ||
+        item.dictType === 'process_check_type' ||
+        item.dictType === 'process_repair_type'
+    )
+  }
   processTree.value = []
   processTree.value.push(...handleTree(res))
 }
