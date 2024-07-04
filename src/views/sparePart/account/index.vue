@@ -163,6 +163,15 @@
             </template>
           </el-table-column>
           <el-table-column
+            label="审核状态"
+            align="center"
+            prop=""
+            :show-overflow-tooltip="true"
+            min-width="100"
+          >
+            <template #default="scope"> <el-tag>已审核</el-tag> </template>
+          </el-table-column>
+          <el-table-column
             label="库存量"
             align="center"
             :show-overflow-tooltip="true"
