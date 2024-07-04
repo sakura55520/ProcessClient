@@ -581,7 +581,7 @@ watch(selectedDay, () => {
     flex-direction: column;
     gap: 3px;
     top: 0px;
-    right: 0px;
+    right: -5px;
     .tag {
       width: 10px;
       height: 10px;

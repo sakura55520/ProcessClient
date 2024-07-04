@@ -251,12 +251,35 @@ const open = async (type: string, row?) => {
       formLoading.value = false
     }
   }
-  // 获得流程表单的下拉框的数据
-  formList.value = await FormApi.getSimpleFormList()
   // 获取定时任务的下拉框的数据
-  jobList.value = await JobApi.getJobList()
+  JobApi.getJobList().then((res) => {
+    jobList.value = res
+  })
 
-  modelList.value = await getList(row.processTreeId)
+  getList(row.processTreeId).then((res) => {
+    modelList.value = res
+  })
+
+  // 获得角色列表
+  RoleApi.getSimpleRoleList().then((res) => {
+    roleOptions.value = res
+  })
+  // 获得部门列表
+  DeptApi.getSimpleDeptList().then((res) => {
+    deptOptions.value = res
+  })
+  // 获得岗位列表
+  PostApi.getSimplePostList().then((res) => {
+    postOptions.value = res
+  })
+  // 获得用户列表
+  UserApi.getSimpleUserList().then((res) => {
+    userOptions.value = res
+  })
+  // 获得用户组列表
+  UserGroupApi.getSimpleUserGroupList().then((res) => {
+    userGroupOptions.value = res
+  })
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
