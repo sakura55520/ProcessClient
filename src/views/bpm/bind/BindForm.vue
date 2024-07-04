@@ -270,9 +270,10 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
+    const key = formData.value.name
     const category = formData.value.processTreeId + ''
     const assigns = list.value
-    const data: any = { ...formData.value, category, assigns}
+    const data: any = { ...formData.value, category, assigns, key }
     if (formType.value === 'create') {
       await BindApi.createBind(data)
       // 提示，引导用户做后续的操作
