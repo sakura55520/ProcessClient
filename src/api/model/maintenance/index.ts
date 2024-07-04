@@ -79,3 +79,8 @@ export const getApprovalList = () => {
 export const startApproval = (data) => {
   return request.post({ url: '/bpm/maintanence-plan/approval', data })
 }
+
+// 保养计划审批记录
+export const getApprovalRecordList = (params) => {
+  return request.get({ url: '/bpm/approval/web-my-page', params })
+}

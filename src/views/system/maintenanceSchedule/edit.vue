@@ -41,7 +41,10 @@
       </div>
       <div class="btn">
         <el-button @click="handleRefresh"><Icon icon="ep:refresh" class="mr-5px" /> 刷新</el-button>
-        <el-button @click="handleApprove"><Icon icon="ep:user" class="mr-5px" /> 审批</el-button>
+        <el-button @click="handleApprove"
+          ><Icon icon="ep:user" class="mr-5px" /> 发起审批</el-button
+        >
+        <el-button @click="handleRecord"><Icon icon="ep:list" class="mr-5px" /> 审批记录</el-button>
         <el-button @click="handlePreview"><Icon icon="ep:view" class="mr-5px" /> 预览</el-button>
       </div>
     </el-form>
@@ -91,6 +94,7 @@
   <!-- 表单弹窗：添加/修改 -->
   <BatchForm ref="batchFormRef" @success="handleSuccess" />
   <ApproveForm ref="approveFormRef" />
+  <RecordForm ref="recordFormRef" />
   <EditForm ref="editFormRef" @success="handleSuccess" />
 </template>
 <script lang="ts" setup>
@@ -102,6 +106,7 @@ import * as MaintenanceApi from '@/api/model/maintenance'
 import * as DeviceApi from '@/api/model/device'
 import BatchForm from './BatchForm.vue'
 import ApproveForm from './ApproveForm.vue'
+import RecordForm from './RecordForm.vue'
 import EditForm from './EditForm.vue'
 import { exportMaintenancePlanTemplate } from '@/api/model/maintenance'
 import dayjs from 'dayjs'
@@ -219,6 +224,11 @@ const handleRefresh = () => {
 const approveFormRef = ref()
 const handleApprove = () => {
   approveFormRef.value.open()
+}
+
+const recordFormRef = ref()
+const handleRecord = () => {
+  recordFormRef.value.open()
 }
 
 const handlePreview = () => {

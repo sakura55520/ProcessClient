@@ -34,7 +34,10 @@
           <el-option label="月" value="月" />
         </el-select>
         <el-button @click="handleRefresh"><Icon icon="ep:refresh" class="mr-5px" /> 刷新</el-button>
-        <el-button @click="handleApprove"><Icon icon="ep:user" class="mr-5px" /> 审批</el-button>
+        <el-button @click="handleApprove"
+          ><Icon icon="ep:user" class="mr-5px" /> 发起审批</el-button
+        >
+        <el-button @click="handleRecord"><Icon icon="ep:list" class="mr-5px" /> 审批记录</el-button>
         <el-button @click="handleEdit"><Icon icon="ep:edit" class="mr-5px" /> 编辑</el-button>
       </div>
     </el-form>
@@ -184,6 +187,7 @@
       </el-table>
     </div>
   </ContentWrap>
+  <RecordForm ref="recordFormRef" />
   <ApproveForm ref="approveFormRef" />
 </template>
 <script lang="ts" setup>
@@ -194,6 +198,7 @@ import * as MaintenanceApi from '@/api/model/maintenance'
 import { exportMaintenancePlanTemplate } from '@/api/model/maintenance'
 import dayjs, { Dayjs } from 'dayjs'
 import ApproveForm from './ApproveForm.vue'
+import RecordForm from './RecordForm.vue'
 
 const router = useRouter() // 路由对象
 
@@ -274,6 +279,11 @@ const handleRefresh = () => {
 const approveFormRef = ref()
 const handleApprove = () => {
   approveFormRef.value.open()
+}
+
+const recordFormRef = ref()
+const handleRecord = () => {
+  recordFormRef.value.open()
 }
 
 const handleEdit = () => {
