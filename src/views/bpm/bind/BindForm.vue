@@ -33,7 +33,7 @@
       <el-form-item label="规则分类" prop="processTreeId">
         <process-tree-select v-model:modelValue="formData.processTreeId" />
       </el-form-item>
-      <el-form-item label="流程绑定" prop="processTreeId">
+      <el-form-item label="流程绑定" prop="modelId">
         <el-select v-model="formData.modelId" clearable placeholder="请选择">
           <el-option v-for="item in modelList" :key="item.id" :label="item.name" :value="item.id" />
         </el-select>
@@ -120,7 +120,8 @@ import TaskAssignRuleForm from '../taskAssignRule/TaskAssignRuleForm.vue'
 defineOptions({ name: 'BindForm' })
 
 const props = defineProps({
-  processTypeMap: Object
+  processTypeMap: Object,
+  processTreeId: Number
 })
 const showJob = ref(false)
 
@@ -131,7 +132,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref({
+const formData = ref<any>({
   id: undefined,
   key: '',
   formType: 10,
@@ -164,10 +165,10 @@ const formList = ref([]) // 流程表单的下拉框的数据
 const jobList = ref([]) // 定时任务的下拉框的数据
 const modelList = ref([])
 
-const getList = async (processTreeId) => {
+const getList = async () => {
   try {
     const data = await ModelApi.getModelSimplePage({
-      processTreeId: processTreeId,
+      processTreeId: formData.value.processTreeId,
       pageSize: 10000
     })
     return data.list
@@ -243,20 +244,18 @@ const open = async (type: string, row?) => {
     formLoading.value = true
     try {
       const data = await BindApi.getBind(row.id)
-      formData.value = {
-        ...data,
-        processTreeId: Number(data.model.category)
-      }
+      formData.value = data
     } finally {
       formLoading.value = false
     }
   }
+  formData.value.processTreeId = props.processTreeId
   // 获取定时任务的下拉框的数据
   JobApi.getJobList().then((res) => {
     jobList.value = res
   })
 
-  getList(row.processTreeId).then((res) => {
+  getList().then((res) => {
     modelList.value = res
   })
 

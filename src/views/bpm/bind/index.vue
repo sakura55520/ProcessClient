@@ -72,12 +72,12 @@
             >
               <Icon icon="ep:upload" class="mr-5px" /> 导入规则
             </el-button>
-<!--            <el-button type="success" plain @click="handleBatchUpdate">-->
-<!--              <Icon icon="ep:refresh" class="mr-5px" /> 批量更新-->
-<!--            </el-button>-->
-<!--            <el-button type="success" plain @click="handleBatchDeploy">-->
-<!--              <Icon icon="ep:promotion" class="mr-5px" /> 批量发布-->
-<!--            </el-button>-->
+            <!--            <el-button type="success" plain @click="handleBatchUpdate">-->
+            <!--              <Icon icon="ep:refresh" class="mr-5px" /> 批量更新-->
+            <!--            </el-button>-->
+            <!--            <el-button type="success" plain @click="handleBatchDeploy">-->
+            <!--              <Icon icon="ep:promotion" class="mr-5px" /> 批量发布-->
+            <!--            </el-button>-->
           </el-form-item>
         </el-form>
       </ContentWrap>
@@ -116,33 +116,33 @@
               <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
             </template>
           </el-table-column>
-<!--          <el-table-column-->
-<!--            label="表单信息"-->
-<!--            align="center"-->
-<!--            prop="formType"-->
-<!--            min-width="180"-->
-<!--            :show-overflow-tooltip="true"-->
-<!--          >-->
-<!--            <template #default="scope">-->
-<!--              <el-button-->
-<!--                v-if="scope.row.model.formType === 10"-->
-<!--                type="primary"-->
-<!--                link-->
-<!--                @click="handleFormDetail(scope.row.model)"-->
-<!--              >-->
-<!--                <span>{{ scope.row.model.formName }}</span>-->
-<!--              </el-button>-->
-<!--              <el-button-->
-<!--                v-else-if="scope.row.model.formType === 20"-->
-<!--                type="primary"-->
-<!--                link-->
-<!--                @click="handleFormDetail(scope.row.model)"-->
-<!--              >-->
-<!--                <span>{{ scope.row.formCustomCreatePath }}</span>-->
-<!--              </el-button>-->
-<!--              <label v-else>暂无表单</label>-->
-<!--            </template>-->
-<!--          </el-table-column>-->
+          <!--          <el-table-column-->
+          <!--            label="表单信息"-->
+          <!--            align="center"-->
+          <!--            prop="formType"-->
+          <!--            min-width="180"-->
+          <!--            :show-overflow-tooltip="true"-->
+          <!--          >-->
+          <!--            <template #default="scope">-->
+          <!--              <el-button-->
+          <!--                v-if="scope.row.model.formType === 10"-->
+          <!--                type="primary"-->
+          <!--                link-->
+          <!--                @click="handleFormDetail(scope.row.model)"-->
+          <!--              >-->
+          <!--                <span>{{ scope.row.model.formName }}</span>-->
+          <!--              </el-button>-->
+          <!--              <el-button-->
+          <!--                v-else-if="scope.row.model.formType === 20"-->
+          <!--                type="primary"-->
+          <!--                link-->
+          <!--                @click="handleFormDetail(scope.row.model)"-->
+          <!--              >-->
+          <!--                <span>{{ scope.row.formCustomCreatePath }}</span>-->
+          <!--              </el-button>-->
+          <!--              <label v-else>暂无表单</label>-->
+          <!--            </template>-->
+          <!--          </el-table-column>-->
           <el-table-column
             label="创建时间"
             align="center"
@@ -158,7 +158,7 @@
                 @click="openForm('update', scope.row)"
                 v-hasPermi="['bpm:model:update']"
               >
-                修改流程
+                修改规则
               </el-button>
               <el-button
                 link
@@ -197,7 +197,12 @@
     ></div>
   </div>
   <!-- 表单弹窗：添加/修改流程 -->
-  <BindForm ref="formRef" @success="getList" :processTypeMap="processTypeMap" />
+  <BindForm
+    ref="formRef"
+    @success="getList"
+    :processTypeMap="processTypeMap"
+    :processTreeId="queryParams.processTreeId"
+  />
 
   <!-- 表单弹窗：导入流程 -->
   <BindImportForm ref="importFormRef" @success="getList" :processTypeMap="processTypeMap" />
