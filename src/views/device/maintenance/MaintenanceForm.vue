@@ -16,11 +16,7 @@
       </el-form-item>
       <el-form-item label="保养类型" prop="type">
         <el-select
-<<<<<<< HEAD
           :disabled="disabled"
-=======
-          :disabled="formData.id && formData.status !== 0"
->>>>>>> 74502671e9eee5f74690760939cb13cf6d111738
           class="select"
           v-model="formData.type"
           placeholder="请选择保养类型"
@@ -31,11 +27,7 @@
       </el-form-item>
       <el-form-item label="保养归属" prop="belong">
         <el-select
-<<<<<<< HEAD
           :disabled="disabled"
-=======
-          :disabled="formData.id && formData.status !== 0"
->>>>>>> 74502671e9eee5f74690760939cb13cf6d111738
           class="select"
           v-model="formData.belong"
           placeholder="请选择保养归属"
@@ -46,11 +38,7 @@
       </el-form-item>
       <el-form-item label="计划时间" prop="planTime">
         <el-date-picker
-<<<<<<< HEAD
           :disabled="disabled"
-=======
-          :disabled="formData.id && formData.status !== 0"
->>>>>>> 74502671e9eee5f74690760939cb13cf6d111738
           style="width: 100%"
           v-model="formData.planTime"
           type="month"
@@ -59,11 +47,7 @@
       </el-form-item>
       <el-form-item label="排期时间" prop="scheduleTime">
         <el-date-picker
-<<<<<<< HEAD
           :disabled="disabled"
-=======
-          :disabled="formData.id && formData.status !== 0"
->>>>>>> 74502671e9eee5f74690760939cb13cf6d111738
           style="width: 100%"
           v-model="formData.scheduleTime"
           type="date"
