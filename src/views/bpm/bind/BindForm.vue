@@ -7,25 +7,8 @@
       :rules="formRules"
       label-width="110px"
     >
-      <el-form-item label="工单规则标识" prop="key">
-        <el-input
-          v-model="formData.name"
-          :disabled="!!formData.id"
-          placeholder="请输入工单规则标识"
-          style="width: 330px"
-        />
-        <el-tooltip
-          v-if="!formData.id"
-          class="item"
-          content="新建后，流程标识不可修改！"
-          effect="light"
-          placement="top"
-        >
-          <i class="el-icon-question" style="padding-left: 5px"></i>
-        </el-tooltip>
-        <el-tooltip v-else class="item" content="流程标识不可修改！" effect="light" placement="top">
-          <i class="el-icon-question" style="padding-left: 5px"></i>
-        </el-tooltip>
+      <el-form-item label="工单规则名称" prop="name">
+        <el-input v-model="formData.name" placeholder="请输入工单规则名称" style="width: 330px" />
       </el-form-item>
       <el-form-item label="规则分类" prop="processTreeId">
         <process-tree-select v-model:modelValue="formData.processTreeId" />
@@ -51,7 +34,7 @@
       <el-form-item label="流程描述" prop="description">
         <el-input v-model="formData.description" clearable type="textarea" />
       </el-form-item>
-      <el-form-item label="分配规则" prop="description">
+      <el-form-item label="分配规则">
         <el-table v-loading="loading" :data="list">
           <el-table-column label="任务名" align="center" prop="taskDefinitionName" />
           <el-table-column label="任务标识" align="center" prop="taskDefinitionKey" />
@@ -288,7 +271,8 @@ const submitForm = async () => {
   formLoading.value = true
   try {
     const category = formData.value.processTreeId + ''
-    const data: any = { ...formData.value, category }
+    const assigns = list.value
+    const data: any = { ...formData.value, category, assigns}
     if (formType.value === 'create') {
       await BindApi.createBind(data)
       // 提示，引导用户做后续的操作
