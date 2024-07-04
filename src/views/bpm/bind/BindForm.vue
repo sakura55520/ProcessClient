@@ -7,25 +7,12 @@
       :rules="formRules"
       label-width="110px"
     >
-      <el-form-item label="工单规则标识" prop="key">
+      <el-form-item label="工单规则名称" prop="name">
         <el-input
           v-model="formData.name"
-          :disabled="!!formData.id"
-          placeholder="请输入工单规则标识"
+          placeholder="请输入工单规则名称"
           style="width: 330px"
         />
-        <el-tooltip
-          v-if="!formData.id"
-          class="item"
-          content="新建后，流程标识不可修改！"
-          effect="light"
-          placement="top"
-        >
-          <i class="el-icon-question" style="padding-left: 5px"></i>
-        </el-tooltip>
-        <el-tooltip v-else class="item" content="流程标识不可修改！" effect="light" placement="top">
-          <i class="el-icon-question" style="padding-left: 5px"></i>
-        </el-tooltip>
       </el-form-item>
       <el-form-item label="规则分类" prop="processTreeId">
         <process-tree-select v-model:modelValue="formData.processTreeId" />
