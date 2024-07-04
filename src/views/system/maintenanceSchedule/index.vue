@@ -70,6 +70,11 @@
                 <p :class="{ highlight: dates.includes(data.day), normal: true }">
                   {{ dayjs(data.date).date() }}
                 </p>
+                <div class="tags">
+                  <div v-if="yearDates.month.includes(data.day)" class="month tag"></div>
+                  <div v-if="yearDates.quarter.includes(data.day)" class="quarter tag"></div>
+                  <div v-if="yearDates.year.includes(data.day)" class="year tag"></div>
+                </div>
               </div>
             </template>
           </el-calendar>
@@ -238,11 +243,23 @@ const months = computed(() =>
   })
 )
 
+const yearDates = ref<any>({
+  month: [],
+  quarter: [],
+  year: []
+})
+
 /** 查询保养计划列表 */
 const getList = async () => {
   loading.value = true
   try {
     const data = await MaintenanceApi.getMaintenancePlanList(queryParams)
+
+    let yearDatesTemp = {
+      month: new Set(),
+      quarter: new Set(),
+      year: new Set()
+    }
 
     let set = new Set()
     let number = {
@@ -254,16 +271,31 @@ const getList = async () => {
     data
       ?.filter((item) => item.scheduleTime)
       .forEach((item) => {
-        if (item.type === '月度保养') number.month += 1
-        if (item.type === '季度保养') number.quarter += 1
-        if (item.type === '年度保养') number.year += 1
-
         let date = dayjs(item.scheduleTime)
-        set.add(date.format('YYYY-MM-DD'))
+        let dateFormat = date.format('YYYY-MM-DD')
+        set.add(dateFormat)
+
+        if (item.type === '月度保养') {
+          number.month += 1
+          yearDatesTemp.month.add(dateFormat)
+        }
+        if (item.type === '季度保养') {
+          number.quarter += 1
+          yearDatesTemp.quarter.add(dateFormat)
+        }
+        if (item.type === '年度保养') {
+          number.year += 1
+          yearDatesTemp.year.add(dateFormat)
+        }
 
         totalNumber[date.month()] += 1
       })
     dates.value = Array.from(set)
+    yearDates.value = {
+      month: Array.from(yearDatesTemp.month),
+      quarter: Array.from(yearDatesTemp.quarter),
+      year: Array.from(yearDatesTemp.year)
+    }
     yearNumber.value = number
     monthTotalNumber.value = totalNumber
   } finally {
@@ -543,6 +575,19 @@ watch(selectedDay, () => {
   width: 100%;
   height: 100%;
   position: relative;
+  .tags {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    top: 0px;
+    right: 0px;
+    .tag {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+  }
 }
 
 .month {
