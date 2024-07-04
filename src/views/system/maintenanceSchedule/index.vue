@@ -58,6 +58,11 @@
         >
         <el-divider direction="vertical" />
         <div class="number-item"
+          ><div class="number halfYear">{{ yearNumber.halfYear }}</div
+          >半年度保养</div
+        >
+        <el-divider direction="vertical" />
+        <div class="number-item"
           ><div class="number year">{{ yearNumber.year }}</div
           >年度保养</div
         >
@@ -73,6 +78,7 @@
                 <div class="tags">
                   <div v-if="yearDates.month.includes(data.day)" class="month tag"></div>
                   <div v-if="yearDates.quarter.includes(data.day)" class="quarter tag"></div>
+                  <div v-if="yearDates.halfYear.includes(data.day)" class="halfYear tag"></div>
                   <div v-if="yearDates.year.includes(data.day)" class="year tag"></div>
                 </div>
               </div>
@@ -96,6 +102,7 @@
               <div class="tags">
                 <div v-if="detailDates.month.includes(data.day)" class="month tag"></div>
                 <div v-if="detailDates.quarter.includes(data.day)" class="quarter tag"></div>
+                <div v-if="detailDates.halfYear.includes(data.day)" class="halfYear tag"></div>
                 <div v-if="detailDates.year.includes(data.day)" class="year tag"></div>
               </div>
               <div
@@ -123,6 +130,10 @@
           <div class="number-item"
             ><div class="number quarter">{{ monthNumber.quarter }}</div
             >季度保养</div
+          >
+          <div class="number-item"
+            ><div class="number halfYear">{{ monthNumber.halfYear }}</div
+            >半年度保养</div
           >
           <el-divider direction="vertical" />
           <div class="number-item"
@@ -228,6 +239,7 @@ const exportLoading = ref(false) // 导出的加载中
 const yearNumber = ref({
   month: 0,
   quarter: 0,
+  halfYear: 0,
   year: 0
 })
 const monthTotalNumber = ref(Array.from({ length: 12 }).fill(0))
@@ -246,6 +258,7 @@ const months = computed(() =>
 const yearDates = ref<any>({
   month: [],
   quarter: [],
+  halfYear: [],
   year: []
 })
 
@@ -258,6 +271,7 @@ const getList = async () => {
     let yearDatesTemp = {
       month: new Set(),
       quarter: new Set(),
+      halfYear: new Set(),
       year: new Set()
     }
 
@@ -265,6 +279,7 @@ const getList = async () => {
     let number = {
       month: 0,
       quarter: 0,
+      halfYear: 0,
       year: 0
     }
     let totalNumber: number[] = Array.from<number>({ length: 12 }).fill(0)
@@ -283,6 +298,10 @@ const getList = async () => {
           number.quarter += 1
           yearDatesTemp.quarter.add(dateFormat)
         }
+        if (item.type === '半年度保养') {
+          number.halfYear += 1
+          yearDatesTemp.halfYear.add(dateFormat)
+        }
         if (item.type === '年度保养') {
           number.year += 1
           yearDatesTemp.year.add(dateFormat)
@@ -294,6 +313,7 @@ const getList = async () => {
     yearDates.value = {
       month: Array.from(yearDatesTemp.month),
       quarter: Array.from(yearDatesTemp.quarter),
+      halfYear: Array.from(yearDatesTemp.halfYear),
       year: Array.from(yearDatesTemp.year)
     }
     yearNumber.value = number
@@ -341,12 +361,14 @@ const originalMonthList = ref<any[]>([])
 const monthNumber = ref({
   month: 0,
   quarter: 0,
+  halfYear: 0,
   year: 0
 })
 
 const detailDates = ref<any>({
   month: [],
   quarter: [],
+  halfYear: [],
   year: []
 })
 
@@ -362,11 +384,13 @@ const getDetailList = async () => {
     let dates = {
       month: new Set(),
       quarter: new Set(),
+      halfYear: new Set(),
       year: new Set()
     }
     let number = {
       month: 0,
       quarter: 0,
+      halfYear: 0,
       year: 0
     }
 
@@ -380,6 +404,10 @@ const getDetailList = async () => {
         number.quarter += 1
         dates.quarter.add(date)
       }
+      if (item.type === '半年度保养') {
+        number.halfYear += 1
+        dates.halfYear.add(date)
+      }
       if (item.type === '年度保养') {
         number.year += 1
         dates.year.add(date)
@@ -389,6 +417,7 @@ const getDetailList = async () => {
     detailDates.value = {
       month: Array.from(dates.month),
       quarter: Array.from(dates.quarter),
+      halfYear: Array.from(dates.halfYear),
       year: Array.from(dates.year)
     }
     monthNumber.value = number
@@ -596,6 +625,10 @@ watch(selectedDay, () => {
 
 .quarter {
   background-color: rgb(245, 154, 35);
+}
+
+.halfYear {
+  background-color: rgb(0, 118, 192);
 }
 
 .year {
