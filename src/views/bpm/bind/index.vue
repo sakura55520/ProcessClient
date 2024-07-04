@@ -197,12 +197,7 @@
     ></div>
   </div>
   <!-- 表单弹窗：添加/修改流程 -->
-  <BindForm
-    ref="formRef"
-    @success="getList"
-    :processTypeMap="processTypeMap"
-    :processTreeId="queryParams.processTreeId"
-  />
+  <BindForm ref="formRef" @success="getList" :processTypeMap="processTypeMap" />
 
   <!-- 表单弹窗：导入流程 -->
   <BindImportForm ref="importFormRef" @success="getList" :processTypeMap="processTypeMap" />

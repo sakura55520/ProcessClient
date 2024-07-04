@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800">
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="90%">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -9,7 +9,7 @@
     >
       <el-form-item label="工单规则标识" prop="key">
         <el-input
-          v-model="formData.key"
+          v-model="formData.name"
           :disabled="!!formData.id"
           placeholder="请输入工单规则标识"
           style="width: 330px"
@@ -26,9 +26,6 @@
         <el-tooltip v-else class="item" content="流程标识不可修改！" effect="light" placement="top">
           <i class="el-icon-question" style="padding-left: 5px"></i>
         </el-tooltip>
-      </el-form-item>
-      <el-form-item label="规则名称" prop="name">
-        <el-input v-model="formData.name" clearable placeholder="请输入流程名称" />
       </el-form-item>
       <el-form-item label="规则分类" prop="processTreeId">
         <process-tree-select v-model:modelValue="formData.processTreeId" />
@@ -120,8 +117,7 @@ import TaskAssignRuleForm from '../taskAssignRule/TaskAssignRuleForm.vue'
 defineOptions({ name: 'BindForm' })
 
 const props = defineProps({
-  processTypeMap: Object,
-  processTreeId: Number
+  processTypeMap: Object
 })
 const showJob = ref(false)
 
@@ -244,12 +240,11 @@ const open = async (type: string, row?) => {
     formLoading.value = true
     try {
       const data = await BindApi.getBind(row.id)
-      formData.value = data
+      formData.value = { ...data, processTreeId: Number(data.model.category) }
     } finally {
       formLoading.value = false
     }
   }
-  formData.value.processTreeId = props.processTreeId
   // 获取定时任务的下拉框的数据
   JobApi.getJobList().then((res) => {
     jobList.value = res

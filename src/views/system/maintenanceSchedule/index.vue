@@ -131,6 +131,7 @@
             ><div class="number quarter">{{ monthNumber.quarter }}</div
             >季度保养</div
           >
+          <el-divider direction="vertical" />
           <div class="number-item"
             ><div class="number halfYear">{{ monthNumber.halfYear }}</div
             >半年度保养</div
