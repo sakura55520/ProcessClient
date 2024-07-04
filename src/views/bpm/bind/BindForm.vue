@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="600">
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -35,12 +35,7 @@
       </el-form-item>
       <el-form-item label="流程绑定" prop="processTreeId">
         <el-select v-model="formData.modelId" clearable placeholder="请选择">
-          <el-option
-            v-for="item in modelList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
+          <el-option v-for="item in modelList" :key="item.id" :label="item.name" :value="item.id" />
         </el-select>
       </el-form-item>
       <el-form-item label="设备" prop="eqpIds">
@@ -59,20 +54,68 @@
       <el-form-item label="流程描述" prop="description">
         <el-input v-model="formData.description" clearable type="textarea" />
       </el-form-item>
+      <el-form-item label="分配规则" prop="description">
+        <el-table v-loading="loading" :data="list">
+          <el-table-column label="任务名" align="center" prop="taskDefinitionName" />
+          <el-table-column label="任务标识" align="center" prop="taskDefinitionKey" />
+          <el-table-column label="规则类型" align="center" prop="type" min-width="100">
+            <template #default="scope">
+              <dict-tag :type="DICT_TYPE.BPM_TASK_ASSIGN_RULE_TYPE" :value="scope.row.type" />
+            </template>
+          </el-table-column>
+          <el-table-column label="规则范围" align="center" prop="options" min-width="100">
+            <template #default="scope">
+              <el-tag class="mr-5px" :key="option" v-for="option in scope.row.options">
+                {{ getAssignRuleOptionName(scope.row.type, option) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="通知方式" align="center" prop="notificationKey">
+            <template #default="scope">
+              <dict-tag
+                v-if="scope.row.notificationKey"
+                :type="DICT_TYPE.NOTIFICATION_KEYS"
+                :value="scope.row.notificationKey"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center" fixed="right">
+            <template #default="scope">
+              <el-button
+                link
+                type="primary"
+                @click="openForm(scope.row)"
+                v-hasPermi="['bpm:task-assign-rule:update']"
+              >
+                修改
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-form-item>
     </el-form>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
+  <TaskAssignRuleForm ref="taskAssignRuleFormRef" @success="getTaskAssignRuleList" />
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { ElMessageBox } from 'element-plus'
 import * as BindApi from '@/api/bpm/bind'
 import * as FormApi from '@/api/bpm/form'
 import * as JobApi from '@/api/infra/job'
-import {getModelPage, getModelSimplePage} from '@/api/bpm/model'
+import { getModelPage, getModelSimplePage } from '@/api/bpm/model'
 import * as ModelApi from '@/api/bpm/model'
+import * as TaskAssignRuleApi from '@/api/bpm/taskAssignRule'
+import * as RoleApi from '@/api/system/role'
+import * as DeptApi from '@/api/system/dept'
+import * as PostApi from '@/api/system/post'
+import * as UserApi from '@/api/system/user'
+import * as UserGroupApi from '@/api/bpm/userGroup'
+import TaskAssignRuleForm from '../taskAssignRule/TaskAssignRuleForm.vue'
 
 defineOptions({ name: 'BindForm' })
 
@@ -131,6 +174,61 @@ const getList = async (processTreeId) => {
   } catch (e) {
     return []
   }
+}
+
+const roleOptions = ref<RoleApi.RoleVO[]>([]) // 角色列表
+const deptOptions = ref<DeptApi.DeptVO[]>([]) // 部门列表
+const postOptions = ref<PostApi.PostVO[]>([]) // 岗位列表
+const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
+const userGroupOptions = ref<UserGroupApi.UserGroupVO[]>([]) // 用户组列表
+const taskAssignScriptDictDatas = getIntDictOptions(DICT_TYPE.BPM_TASK_ASSIGN_SCRIPT)
+
+const getAssignRuleOptionName = (type, option) => {
+  if (type === 10) {
+    for (const roleOption of roleOptions.value) {
+      if (roleOption.id === option) {
+        return roleOption.name
+      }
+    }
+  } else if (type === 20 || type === 21) {
+    for (const deptOption of deptOptions.value) {
+      if (deptOption.id === option) {
+        return deptOption.name
+      }
+    }
+  } else if (type === 22) {
+    for (const postOption of postOptions.value) {
+      if (postOption.id === option) {
+        return postOption.name
+      }
+    }
+  } else if (type === 30 || type === 31 || type === 32) {
+    for (const userOption of userOptions.value) {
+      if (userOption.id === option) {
+        return userOption.nickname
+      }
+    }
+  } else if (type === 40) {
+    for (const userGroupOption of userGroupOptions.value) {
+      if (userGroupOption.id === option) {
+        return userGroupOption.name
+      }
+    }
+  } else if (type === 50) {
+    option = option + '' // 转换成 string
+    for (const dictData of taskAssignScriptDictDatas) {
+      if (dictData.value === option) {
+        return dictData.label
+      }
+    }
+  }
+  return '未知(' + option + ')'
+}
+
+/** 添加/修改操作 */
+const taskAssignRuleFormRef = ref()
+const openForm = (row: TaskAssignRuleApi.TaskAssignVO) => {
+  taskAssignRuleFormRef.value.open(formData.value.modelId, row)
 }
 
 /** 打开弹窗 */
@@ -231,6 +329,23 @@ watch(
       showJob.value = false
       formData.value.quartzId = undefined
     }
+  },
+  {
+    immediate: true
+  }
+)
+
+const list = ref([])
+const loading = ref(false)
+
+const getTaskAssignRuleList = async () => {
+  list.value = await TaskAssignRuleApi.getTaskAssignRuleList({ modelId: formData.value.modelId })
+}
+
+watch(
+  () => formData.value.modelId,
+  () => {
+    getTaskAssignRuleList()
   },
   {
     immediate: true
