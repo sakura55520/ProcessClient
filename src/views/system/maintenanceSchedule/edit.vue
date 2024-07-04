@@ -74,7 +74,9 @@
               {{ item.type }}
             </div>
             <div>
-              <el-icon class="maintenance-btn" @click="handleEdit(item)"><Edit /></el-icon>
+              <el-icon v-if="!hideEdit(item)" class="maintenance-btn" @click="handleEdit(item)"
+                ><Edit
+              /></el-icon>
               <el-icon class="maintenance-btn" @click="handleDelete(item.id)"
                 ><CircleCloseFilled
               /></el-icon>
@@ -144,6 +146,10 @@ const multipleSelection = ref<any>([])
 
 const handleSelectionChange = (val) => {
   multipleSelection.value = val
+}
+
+const hideEdit = (row) => {
+  return row.status == 1 || row.status == 100 || row.status == 101 || row.approvalStatus == 1
 }
 
 /** 查询保养计划列表 */
