@@ -35,10 +35,10 @@
                     multiple
                   >
                     <el-option
-                      v-for="(item, index) in Array.from({ length: 12 })"
+                      v-for="(item, index) in months"
                       :key="index"
-                      :label="index + 1 + '月'"
-                      :value="index"
+                      :label="item.label"
+                      :value="item.value"
                     />
                   </el-select>
                 </el-form-item>
@@ -56,10 +56,10 @@
                     placeholder="请选择日期"
                   >
                     <el-option
-                      v-for="(item, index) in Array.from({ length: 31 })"
+                      v-for="(item, index) in days"
                       :key="index"
-                      :label="index + 1 + '号'"
-                      :value="index + 1"
+                      :label="item.label"
+                      :value="item.value"
                     />
                   </el-select>
                 </el-form-item>
@@ -126,6 +126,14 @@ const formRef = ref() // 表单 Ref
 const typeList = ref<any[]>([])
 const belongList = ref<any[]>([])
 
+const months = Array.from({ length: 13 }).map((v, i) =>
+  i === 0 ? { label: '全年', value: 'all' } : { label: i + '月', value: i - 1 }
+)
+
+const days = Array.from({ length: 32 }).map((v, i) =>
+  i === 0 ? { label: '最后一天', value: 'last' } : { label: i + '号', value: i }
+)
+
 /** 打开弹窗 */
 const open = async (type: string, data) => {
   dialogVisible.value = true
@@ -169,11 +177,25 @@ const submitForm = async () => {
   try {
     let scheduleTimeList: number[] = []
     let year = formData.value.belong.substring(0, 4)
-    formData.value.timeList.forEach((item) => {
-      item.months.forEach((ele) => {
-        scheduleTimeList.push(dayjs().year(year).month(ele).date(item.day).startOf('d').valueOf())
+
+    let setAllYear = formData.value.timeList.find((item) =>
+      item.months.some((ele) => ele === 'all')
+    )
+    if (setAllYear) {
+      Array.from({ length: 12 }).forEach((v, i) => {
+        let date = dayjs().year(year).month(i)
+        if (setAllYear.day === 'last')
+          scheduleTimeList.push(date.endOf('month').startOf('d').valueOf())
+        else scheduleTimeList.push(date.date(setAllYear.day).startOf('d').valueOf())
       })
-    })
+    } else
+      formData.value.timeList.forEach((item) => {
+        item.months.forEach((ele) => {
+          let date = dayjs().year(year).month(ele)
+          if (item.day === 'last') scheduleTimeList.push(date.endOf('month').startOf('d').valueOf())
+          else scheduleTimeList.push(date.date(item.day).startOf('d').valueOf())
+        })
+      })
     const data = {
       ...formData.value,
       scheduleTimeList
