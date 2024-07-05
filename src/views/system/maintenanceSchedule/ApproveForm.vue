@@ -1,14 +1,65 @@
 <template>
-  <Dialog v-model="dialogVisible" title="保养计划审批申请" width="1000">
+  <Dialog v-model="dialogVisible" title="保养计划审批申请" width="96%">
+    <ContentWrap>
+      <!-- 搜索工作栏 -->
+      <el-form
+        ref="queryFormRef"
+        class="-mb-15px"
+        :model="queryParams"
+        :inline="true"
+        label-width="68px"
+      >
+        <el-form-item label="设备" prop="eqpIds">
+          <device-tree-select-virtual
+            class="!w-320px"
+            v-model:modelValue="queryParams.eqpIds"
+            :selectKey="true"
+            :multiple="true"
+            :checkable="true"
+          />
+        </el-form-item>
+        <el-form-item label="保养类型" prop="type">
+          <el-select
+            class="!w-150px"
+            v-model="queryParams.type"
+            placeholder="请选择保养类型"
+            filterable
+            clearable
+          >
+            <el-option v-for="dict in typeList" :key="dict" :label="dict" :value="dict + ''" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="保养时间" prop="scheduleTime">
+          <el-date-picker
+            v-model="queryParams.scheduleTime"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            type="daterange"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+            class="!w-240px"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
+          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+          <!-- <el-button @click="handleSet"
+            ><Icon icon="ep:refresh" class="mr-5px" /> 批量设置申请原因</el-button
+          > -->
+        </el-form-item>
+      </el-form>
+    </ContentWrap>
+
     <ContentWrap>
       <el-table
-        height="500"
+        height="400"
         v-loading="loading"
         :data="list"
         border
         @selection-change="handleSelectionChange"
+        row-key="id"
       >
-        <el-table-column type="selection" width="40" fixed="left" />
+        <el-table-column type="selection" width="40" fixed="left" reserve-selection />
         <el-table-column label="设备" align="center" prop="eqpName" min-width="120" fixed="left" />
         <el-table-column label="保养类型" align="center" prop="type" min-width="120" fixed="left" />
         <el-table-column
@@ -31,6 +82,14 @@
           </template>
         </el-table-column>
         <el-table-column
+          label="操作时间"
+          align="center"
+          prop="createTime"
+          min-width="200"
+          fixed="left"
+          :formatter="dateFormatter"
+        />
+        <el-table-column
           label="申请原因"
           align="center"
           prop="approvalReason"
@@ -46,7 +105,7 @@
         :total="total"
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
-        @pagination="handlePaginationChange"
+        @pagination="getList"
       />
     </ContentWrap>
     <template #footer>
@@ -54,11 +113,14 @@
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
+  <BatchSetReasonForm ref="batchSetReasonFormRef" @success="handleBatchSetReason" />
 </template>
 <script lang="ts" setup>
 import * as MaintenanceApi from '@/api/model/maintenance'
 import dayjs from 'dayjs'
-import { dateFormatter2 } from '@/utils/formatTime'
+import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
+import { isEmpty } from 'lodash-es'
+import BatchSetReasonForm from './BatchSetReasonForm.vue'
 
 defineOptions({ name: 'ApproveForm' })
 
@@ -78,44 +140,105 @@ const loading = ref(true) // 列表的加载中
 const list = ref([])
 const total = ref(0)
 const allList = ref([])
+const typeList = ref<any[]>([])
 
 const multipleSelection = ref<any>([])
 
-const queryParams = reactive({
+const queryParams = ref({
+  eqpIds: [],
+  type: undefined,
+  scheduleTime: undefined,
   pageNo: 1,
   pageSize: 10
 })
+
+const queryFormRef = ref() // 搜索的表单
+
+const handleQuery = () => {
+  queryParams.value.pageNo = 1
+  getList()
+}
+
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+const batchSetReasonFormRef = ref()
+const handleSet = () => {
+  if (multipleSelection.value.length == 0) return message.warning('请选择保养计划审批项')
+  batchSetReasonFormRef.value.open()
+}
+
+const handleBatchSetReason = (reason) => {
+  multipleSelection.value = multipleSelection.value.map((item) => ({
+    ...item,
+    approvalReason: reason
+  }))
+}
 
 const handleSelectionChange = (val) => {
   multipleSelection.value = val
 }
 
-const getList = async () => {
+const getAllList = async () => {
   loading.value = true
   try {
     const data = await MaintenanceApi.getApprovalList()
     allList.value = data
-    list.value = data.slice(
-      (queryParams.pageNo - 1) * queryParams.pageSize,
-      queryParams.pageNo * queryParams.pageSize
-    )
     total.value = data.length
+    getList()
   } finally {
     loading.value = false
   }
 }
 
-const handlePaginationChange = () => {
-  list.value = allList.value.slice(
-    (queryParams.pageNo - 1) * queryParams.pageSize,
-    queryParams.pageNo * queryParams.pageSize
-  )
+const getList = () => {
+  list.value = allList.value
+    .filter((item) => {
+      let { eqpId, type, scheduleTime } = item
+
+      let eqpFulfill = true
+      let typeFulfill = true
+      let scheduleTimeFulfill = true
+
+      if (!isEmpty(queryParams.value.eqpIds) && queryParams.value.eqpIds.every((id) => id != eqpId))
+        eqpFulfill = false
+
+      if (queryParams.value.type && type != queryParams.value.type) typeFulfill = false
+
+      if (
+        queryParams.value.scheduleTime &&
+        (dayjs(scheduleTime) < dayjs(queryParams.value.scheduleTime[0]) ||
+          dayjs(scheduleTime) > dayjs(queryParams.value.scheduleTime[1]))
+      ) {
+        scheduleTimeFulfill = false
+      }
+
+      return eqpFulfill && typeFulfill && scheduleTimeFulfill
+    })
+    .slice(
+      (queryParams.value.pageNo - 1) * queryParams.value.pageSize,
+      queryParams.value.pageNo * queryParams.value.pageSize
+    )
+}
+
+const resetForm = () => {
+  queryParams.value = {
+    eqpIds: [],
+    type: undefined,
+    scheduleTime: undefined,
+    pageNo: 1,
+    pageSize: 10
+  }
 }
 
 /** 打开弹窗 */
 const open = async () => {
   dialogVisible.value = true
-  getList()
+  getAllList()
+  resetForm()
+  typeList.value = await MaintenanceApi.gettMaintenanceType({})
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
