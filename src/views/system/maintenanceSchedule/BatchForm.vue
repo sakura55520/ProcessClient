@@ -196,15 +196,32 @@ const submitForm = async () => {
           else scheduleTimeList.push(date.date(item.day).startOf('d').valueOf())
         })
       })
-    const data = {
+    const params = {
       ...formData.value,
       scheduleTimeList
     }
-    if (formType.value === 'create') {
-      await MaintenanceApi.batchCreateMaintenancePlan(data)
-    } else {
-      await MaintenanceApi.batchUpdateMaintenancePlan(data)
+
+    let fn =
+      formType.value === 'create'
+        ? MaintenanceApi.batchCreateMaintenancePlan
+        : MaintenanceApi.batchUpdateMaintenancePlan
+    let data = await fn(params)
+
+    // 拼接提示语
+    let text = ''
+    text += '<div>操作成功数量：' + data.success + '</div>'
+    text += '<div>操作失败数量：' + data.fail + '</div>'
+    for (const fail of data.failList) {
+      text +=
+        `<div style="margin-left:20px;">${fail.eqpName}-${fail.type}-${fail.month}` +
+        ': ' +
+        fail.failReason +
+        '</div>'
     }
+    ElMessageBox.alert(text, '批量操作结果', {
+      dangerouslyUseHTMLString: true
+    })
+
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

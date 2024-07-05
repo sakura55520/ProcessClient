@@ -73,7 +73,7 @@
             <div style="width: 90px">
               {{ item.type }}
             </div>
-            <div>
+            <div style="width: 50px; text-align: right">
               <el-icon v-if="!hideEdit(item)" class="maintenance-btn" @click="handleEdit(item)"
                 ><Edit
               /></el-icon>
@@ -94,7 +94,7 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <BatchForm ref="batchFormRef" @success="handleSuccess" />
+  <BatchForm ref="batchFormRef" @success="handleBatchSuccess" />
   <ApproveForm ref="approveFormRef" />
   <RecordForm ref="recordFormRef" />
   <EditForm ref="editFormRef" @success="handleSuccess" />
@@ -211,6 +211,10 @@ const handleDelete = async (id: number) => {
     await MaintenanceApi.deleteMaintenancePlan({ id })
     handleSuccess()
   } catch {}
+}
+
+const handleBatchSuccess = () => {
+  getMaintenanceList()
 }
 
 const handleSuccess = () => {
