@@ -12,19 +12,19 @@ export type TaskAssignVO = {
 }
 
 export const getTaskAssignRuleList = async (params) => {
-  return await request.get({ url: '/bpm/bind-task-assign-rule/list', params })
+  return await request.get({ url: '/bpm/task-assign-rule/list', params })
 }
 
 export const createTaskAssignRule = async (data: TaskAssignVO) => {
   return await request.post({
-    url: '/bpm/bind-task-assign-rule/create',
+    url: '/bpm/task-assign-rule/create',
     data: data
   })
 }
 
 export const updateTaskAssignRule = async (data: TaskAssignVO) => {
   return await request.put({
-    url: '/bpm/bind-task-assign-rule/update',
+    url: '/bpm/task-assign-rule/update',
     data: data
   })
 }

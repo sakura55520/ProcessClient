@@ -135,15 +135,15 @@ const handleSelect = async (row) => {
 /** 提交按钮 */
 const submitForm = async () => {
   console.log(proxy.$refs.render, 'render')
-  // proxy.$refs.render.getFormData().then(async (formData) => {
-  //   await ProcessInstanceApi.createProcessInstance({
-  //     processDefinitionId: selectProcessInstance.value.id,
-  //     variables: formData || {}
-  //   })
-    提示
-    // message.success('发起流程成功')
-    // router.go(-1)
-  // })
+  proxy.$refs.render.getFormData().then(async (formData) => {
+    await ProcessInstanceApi.createProcessInstance({
+      processDefinitionId: selectProcessInstance.value.id,
+      variables: formData || {}
+    })
+    // 提示
+    message.success('发起流程成功')
+    router.go(-1)
+  })
 }
 
 const processTypeMap = ref({})

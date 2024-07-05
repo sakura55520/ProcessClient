@@ -106,6 +106,18 @@
             </template>
           </el-table-column>
           <el-table-column
+            label="设备"
+            align="center"
+            prop="eqps"
+            min-width="250"
+            :show-overflow-tooltip="true"
+          >
+            <template #default="scope">
+              <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
+            </template>
+          </el-table-column>
+
+          <el-table-column
             label="表单信息"
             align="center"
             prop="formType"
@@ -195,6 +207,15 @@
               >
                 设计流程
               </el-button>
+              <el-button
+                link
+                type="primary"
+                @click="handleAssignRule(scope.row)"
+                v-hasPermi="['bpm:task-assign-rule:query']"
+              >
+                分配规则
+              </el-button>
+
               <el-button
                 link
                 type="primary"
