@@ -64,7 +64,7 @@
               <el-button
                 link
                 type="primary"
-                @click="openForm(scope.row)"
+                @click="openForm(scope.row, scope.$index)"
                 v-hasPermi="['bpm:task-assign-rule:update']"
               >
                 修改
@@ -79,7 +79,7 @@
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
-  <TaskAssignRuleForm ref="taskAssignRuleFormRef" @success="getTaskAssignRuleList" />
+  <TaskAssignRuleForm ref="taskAssignRuleFormRef" @success="handleCallback" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
@@ -95,7 +95,7 @@ import * as DeptApi from '@/api/system/dept'
 import * as PostApi from '@/api/system/post'
 import * as UserApi from '@/api/system/user'
 import * as UserGroupApi from '@/api/bpm/userGroup'
-import TaskAssignRuleForm from '../taskAssignRule/TaskAssignRuleForm.vue'
+import TaskAssignRuleForm from './TaskAssignRuleForm.vue'
 
 defineOptions({ name: 'BindForm' })
 
@@ -205,10 +205,17 @@ const getAssignRuleOptionName = (type, option) => {
   return '未知(' + option + ')'
 }
 
+const selectedRuleIndex = ref()
+
 /** 添加/修改操作 */
 const taskAssignRuleFormRef = ref()
-const openForm = (row: TaskAssignRuleApi.TaskAssignVO) => {
+const openForm = (row: TaskAssignRuleApi.TaskAssignVO, index: number) => {
+  selectedRuleIndex.value = index
   taskAssignRuleFormRef.value.open(formData.value.modelId, row)
+}
+
+const handleCallback = (data) => {
+  list.value[selectedRuleIndex.value] = data
 }
 
 /** 打开弹窗 */
@@ -337,7 +344,7 @@ watch(
   }
 )
 
-const list = ref([])
+const list = ref<any>([])
 const loading = ref(false)
 
 const getTaskAssignRuleList = async () => {
