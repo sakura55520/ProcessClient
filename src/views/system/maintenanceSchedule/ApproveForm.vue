@@ -1,46 +1,54 @@
 <template>
   <Dialog v-model="dialogVisible" title="保养计划审批申请" width="1000">
-    <el-table
-      height="500"
-      v-loading="loading"
-      :data="list"
-      border
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column type="selection" width="40" fixed="left" />
-      <el-table-column label="设备" align="center" prop="eqpName" min-width="120" fixed="left" />
-      <el-table-column label="保养类型" align="center" prop="type" min-width="120" fixed="left" />
-      <el-table-column
-        label="保养时间"
-        align="center"
-        prop="scheduleTime"
-        min-width="200"
-        fixed="left"
-        :formatter="dateFormatter2"
+    <ContentWrap>
+      <el-table
+        height="500"
+        v-loading="loading"
+        :data="list"
+        border
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column type="selection" width="40" fixed="left" />
+        <el-table-column label="设备" align="center" prop="eqpName" min-width="120" fixed="left" />
+        <el-table-column label="保养类型" align="center" prop="type" min-width="120" fixed="left" />
+        <el-table-column
+          label="保养时间"
+          align="center"
+          prop="scheduleTime"
+          min-width="200"
+          fixed="left"
+          :formatter="dateFormatter2"
+        />
+        <el-table-column
+          label="本次操作"
+          align="center"
+          prop="operateFlag"
+          min-width="120"
+          fixed="left"
+        >
+          <template #default="scope">
+            <el-tag> {{ operateFlagMap[scope.row.operateFlag] }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="申请原因"
+          align="center"
+          prop="approvalReason"
+          width="250"
+          fixed="left"
+        >
+          <template #default="scope">
+            <el-input v-model="scope.row.approvalReason" />
+          </template>
+        </el-table-column>
+      </el-table>
+      <Pagination
+        :total="total"
+        v-model:page="queryParams.pageNo"
+        v-model:limit="queryParams.pageSize"
+        @pagination="handlePaginationChange"
       />
-      <el-table-column
-        label="本次操作"
-        align="center"
-        prop="operateFlag"
-        min-width="120"
-        fixed="left"
-      >
-        <template #default="scope">
-          <el-tag> {{ operateFlagMap[scope.row.operateFlag] }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="申请原因"
-        align="center"
-        prop="approvalReason"
-        width="250"
-        fixed="left"
-      >
-        <template #default="scope">
-          <el-input v-model="scope.row.approvalReason" />
-        </template>
-      </el-table-column>
-    </el-table>
+    </ContentWrap>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
@@ -48,7 +56,6 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import template from './../../../template/index.vue'
 import * as MaintenanceApi from '@/api/model/maintenance'
 import dayjs from 'dayjs'
 import { dateFormatter2 } from '@/utils/formatTime'
@@ -69,8 +76,15 @@ const formLoading = ref(false) // 表单的加载中：1）修改时的数据加
 
 const loading = ref(true) // 列表的加载中
 const list = ref([])
+const total = ref(0)
+const allList = ref([])
 
 const multipleSelection = ref<any>([])
+
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10
+})
 
 const handleSelectionChange = (val) => {
   multipleSelection.value = val
@@ -80,10 +94,22 @@ const getList = async () => {
   loading.value = true
   try {
     const data = await MaintenanceApi.getApprovalList()
-    list.value = data
+    allList.value = data
+    list.value = data.slice(
+      (queryParams.pageNo - 1) * queryParams.pageSize,
+      queryParams.pageNo * queryParams.pageSize
+    )
+    total.value = data.length
   } finally {
     loading.value = false
   }
+}
+
+const handlePaginationChange = () => {
+  list.value = allList.value.slice(
+    (queryParams.pageNo - 1) * queryParams.pageSize,
+    queryParams.pageNo * queryParams.pageSize
+  )
 }
 
 /** 打开弹窗 */
