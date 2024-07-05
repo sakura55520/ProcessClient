@@ -84,7 +84,7 @@
         <el-table-column
           label="操作时间"
           align="center"
-          prop="createTime"
+          prop="updateTime"
           min-width="200"
           fixed="left"
           :formatter="dateFormatter"
