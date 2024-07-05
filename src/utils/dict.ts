@@ -231,6 +231,7 @@ export enum DICT_TYPE {
   MAINTENANCE_MONTH = 'maintanence_month',
   MAINTENANCE_STATUS = 'maintanence_plan_status',
   MAINTENANCE_APPROVAL_STATUS = 'maintanence_approval_status',
+  MAINTENANCE_CUSTOM = 'maintanence_custom',
 
   // 消息通知
   NOTIFICATION_KEYS = 'notification_keys',

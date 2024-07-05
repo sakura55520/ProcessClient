@@ -77,6 +77,12 @@
         <el-select v-model="formData.type" @change="handleTypeChange">
           <el-option label="默认模式" value="default" />
           <el-option label="自定义" value="custom" />
+          <el-option
+            v-for="(item, index) in getIntDictOptions(DICT_TYPE.MAINTENANCE_CUSTOM)"
+            :key="index"
+            :label="item.label"
+            :value="item.value"
+          />
         </el-select>
         <div v-if="formData.type === 'default'" class="typeList-container">
           <div v-for="(item, index) in formData.typeList" :key="index" class="typeList-item">
@@ -102,6 +108,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as MaintenanceApi from '@/api/model/maintenance'
 import dayjs from 'dayjs'
 
@@ -258,6 +265,10 @@ const handleTypeChange = (val) => {
       '月度保养',
       '年度保养'
     ]
+
+  if (val !== 'default' && val !== 'custom') {
+    formData.value.typeList = val?.split(',') || []
+  }
 }
 </script>
 <style lang="scss" scoped>
