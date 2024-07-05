@@ -14,7 +14,7 @@
         <process-tree-select v-model:modelValue="formData.processTreeId" />
       </el-form-item>
       <el-form-item label="流程绑定" prop="modelId">
-        <el-select v-model="formData.modelId" clearable placeholder="请选择">
+        <el-select v-model="formData.modelId" clearable placeholder="请先选择规则分类">
           <el-option v-for="item in modelList" :key="item.id" :label="item.name" :value="item.id" />
         </el-select>
       </el-form-item>
@@ -142,18 +142,18 @@ const formRules = reactive({
 const formRef = ref() // 表单 Ref
 const formList = ref([]) // 流程表单的下拉框的数据
 const jobList = ref([]) // 定时任务的下拉框的数据
-const modelList = ref([])
+const modelList = ref<any>([])
 
-const getList = async () => {
-  try {
+const getModelList = async () => {
+  if (formData.value.processTreeId) {
     const data = await ModelApi.getModelSimplePage({
       processTreeId: formData.value.processTreeId,
       pageSize: 10000
     })
-    return data.list
-  } catch (e) {
-    return []
-  }
+    modelList.value = data.list
+    if (modelList.value.every((item) => item.id != formData.value.modelId))
+      formData.value.modelId = undefined
+  } else modelList.value = []
 }
 
 const roleOptions = ref<RoleApi.RoleVO[]>([]) // 角色列表
@@ -238,10 +238,6 @@ const open = async (type: string, row?) => {
   // 获取定时任务的下拉框的数据
   JobApi.getJobList().then((res) => {
     jobList.value = res
-  })
-
-  getList().then((res) => {
-    modelList.value = res
   })
 
   // 获得角色列表
@@ -355,6 +351,16 @@ watch(
   () => formData.value.modelId,
   () => {
     getTaskAssignRuleList()
+  },
+  {
+    immediate: true
+  }
+)
+
+watch(
+  () => formData.value.processTreeId,
+  () => {
+    getModelList()
   },
   {
     immediate: true
