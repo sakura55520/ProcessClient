@@ -24,9 +24,9 @@ export const getMyProcessInstancePage = async (params) => {
   return await request.get({ url: '/bpm/process-instance/my-page', params })
 }
 
-export const createProcessInstance = async (data) => {
-  return await request.post({ url: '/bpm/process-instance/create', data: data })
-}
+// export const createProcessInstance = async (data) => {
+//   return await request.post({ url: '/bpm/process-instance/create', data: data })
+// }
 
 export const cancelProcessInstance = async (id: number, reason: string) => {
   const data = {
