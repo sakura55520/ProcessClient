@@ -29,7 +29,7 @@
         </el-form-item>
       </div>
       <div class="btn">
-        <el-select v-model="type" class="mr-5px" style="width: 100px">
+        <el-select v-model="type" class="mr-5px" style="min-width: 100px">
           <el-option label="年" value="年" />
           <el-option label="月" value="月" />
         </el-select>
@@ -39,6 +39,9 @@
         >
         <el-button @click="handleRecord"><Icon icon="ep:list" class="mr-5px" /> 审批记录</el-button>
         <el-button @click="handleEdit"><Icon icon="ep:edit" class="mr-5px" /> 编辑</el-button>
+        <el-button type="primary" plain @click="handleView">
+          <Icon icon="ep:list" class="mr-5px" /> 列表视图
+        </el-button>
       </div>
     </el-form>
   </ContentWrap>
@@ -341,7 +344,13 @@ const handleRecord = () => {
 
 const handleEdit = () => {
   router.push({
-    path: '/system/maintenance-edit'
+    path: '/device/maintenance-edit'
+  })
+}
+
+const handleView = () => {
+  router.push({
+    path: '/device/maintenance'
   })
 }
 
