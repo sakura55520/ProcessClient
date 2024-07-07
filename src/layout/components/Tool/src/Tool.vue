@@ -46,12 +46,16 @@ const push = (key: string) => {
             系统配置
           </div>
           <div>
-            <div class="tool-value" @click="push('/model/process')">过程管理建模</div>
-            <div class="tool-value" @click="push('/system/job')">定时任务</div>
             <div class="tool-value" @click="push('/model/factory')">工厂建模</div>
             <div class="tool-value" @click="push('/model/device')">设备建模</div>
             <div class="tool-value" @click="push('/model/spare-part')">备件建模</div>
             <div class="tool-value" @click="push('/model/warehouse')">仓库建模</div>
+            <div class="tool-value" @click="push('/system/dept')">部门管理</div>
+            <div class="tool-value" @click="push('/system/post')">岗位管理</div>
+            <div class="tool-value" @click="push('/model/process')">过程建模</div>
+            <div class="tool-value" @click="push('/system/job')">定时任务</div>
+            <div class="tool-value" @click="push('/system/menu')">菜单配置</div>
+            <div class="tool-value" @click="push('/system/dict')">字典管理</div>
           </div>
         </div>
         <div class="tool-item">
