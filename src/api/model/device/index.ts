@@ -79,3 +79,18 @@ export const batchSaveSop = (data) => {
 export const getLifePage = (params) => {
   return request.get({ url: '/bpm/device-repair/life', params })
 }
+
+// 关键备件分页
+export const getRepairLifePage = (params) => {
+  return request.get({ url: '/system/repair-life/page', params })
+}
+
+// 关键备件新增
+export const createRepairLife = (data) => {
+  return request.post({ url: '/system/repair-life/create', data })
+}
+
+// 关键备件修改
+export const updateRepairLife = (data) => {
+  return request.put({ url: '/system/repair-life/update', data })
+}

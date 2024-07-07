@@ -1,29 +1,19 @@
 <template>
+  <div class="btn">
+    <el-button type="primary" @click="openForm('create')">+ 新增</el-button>
+  </div>
   <ContentWrap>
     <el-table ref="table" v-loading="loading" :data="tableDatas">
-      <el-table-column
-        label="备件名称"
-        align="center"
-        prop="repairName"
-        min-width="200"
-        fixed="left"
-      />
+      <el-table-column label="组件" align="center" prop="component" min-width="200" fixed="left" />
+      <el-table-column label="备件" align="center" prop="keyRepair" min-width="200" />
+      <el-table-column label="备件名称" align="center" prop="repairName" min-width="200" />
+      <el-table-column label="备件编码" align="center" prop="repairNumber" min-width="200" />
       <el-table-column label="剩余寿命(天)" align="center" prop="life" min-width="120" />
-      <el-table-column label="工单名称" align="center" prop="reason" min-width="200" />
-      <el-table-column
-        label="工单编号"
-        align="center"
-        prop="processInstanceId"
-        :show-overflow-tooltip="true"
-        min-width="200"
-      />
-      <el-table-column
-        label="工单生成时间"
-        align="center"
-        prop="createTime"
-        :formatter="dateFormatter"
-        min-width="180"
-      />
+      <el-table-column label="操作" align="center" fixed="right">
+        <template #default="scope">
+          <el-button link type="primary" @click="openForm('update', scope.row)"> 编辑 </el-button>
+        </template>
+      </el-table-column>
     </el-table>
     <Pagination
       :total="total"
@@ -32,11 +22,11 @@
       @pagination="getList"
     />
   </ContentWrap>
+  <EditForm :eqpId="eqpId" ref="editFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
 import * as DeviceApi from '@/api/model/device'
-import dayjs from 'dayjs'
+import EditForm from './EditForm.vue'
 
 defineOptions({ name: 'Life' })
 const props = defineProps({
@@ -53,11 +43,16 @@ const queryParams = reactive<any>({
   eqpId: undefined
 })
 
+const editFormRef = ref()
+const openForm = (type, row) => {
+  editFormRef.value.open(type, row)
+}
+
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DeviceApi.getLifePage(queryParams)
+    const data = await DeviceApi.getRepairLifePage(queryParams)
     tableDatas.value = data.list || []
     total.value = data.total
   } finally {
@@ -79,3 +74,9 @@ watch(
   }
 )
 </script>
+<style lang="scss" scoped>
+.btn {
+  width: 100%;
+  text-align: right;
+}
+</style>

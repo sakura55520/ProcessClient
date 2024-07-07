@@ -130,7 +130,7 @@
               @handleSelected="handleRecordSelected"
             />
           </el-tab-pane>
-          <el-tab-pane label="备件寿命" name="life">
+          <el-tab-pane label="关键备件" name="life">
             <Life ref="life" :eqpId="eqpId" />
           </el-tab-pane>
         </el-tabs>
