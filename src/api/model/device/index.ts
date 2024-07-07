@@ -94,3 +94,8 @@ export const createRepairLife = (data) => {
 export const updateRepairLife = (data) => {
   return request.put({ url: '/system/repair-life/update', data })
 }
+
+// 获取关键备件列表
+export const getKeySpare = (params) => {
+  return request.get({ url: '/system/eqp/getKeySpare', params })
+}
