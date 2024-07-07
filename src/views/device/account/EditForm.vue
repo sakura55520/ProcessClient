@@ -46,6 +46,10 @@ defineOptions({ name: 'EditForm' })
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
+const props = defineProps({
+  eqpId: Number
+})
+
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
@@ -54,7 +58,6 @@ const formData = ref<any>({
   id: undefined,
   component: undefined,
   keyRepair: undefined,
-  eqpId: undefined,
   repairId: undefined,
   repairName: undefined,
   repairNumber: undefined,
@@ -93,11 +96,15 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
+    let data = {
+      ...formData.value,
+      eqpId: props.eqpId
+    }
     if (formType.value === 'create') {
-      await DeviceApi.createRepairLife(formData.value)
+      await DeviceApi.createRepairLife(data)
       message.success(t('common.createSuccess'))
     } else {
-      await DeviceApi.updateRepairLife(formData.value)
+      await DeviceApi.updateRepairLife(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -120,7 +127,6 @@ const resetForm = () => {
     id: undefined,
     component: undefined,
     keyRepair: undefined,
-    eqpId: undefined,
     repairId: undefined,
     repairName: undefined,
     repairNumber: undefined,
