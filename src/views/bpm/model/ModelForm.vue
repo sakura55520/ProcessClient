@@ -33,7 +33,7 @@
       <el-form-item label="流程分类" prop="processTreeId">
         <process-tree-select v-model:modelValue="formData.processTreeId" />
       </el-form-item>
-      <el-form-item label="设备" prop="eqpIds">
+      <el-form-item v-if="showDevice" label="设备" prop="eqpIds">
         <device-tree-select-virtual
           v-model:modelValue="formData.eqpIds"
           :selectKey="true"
