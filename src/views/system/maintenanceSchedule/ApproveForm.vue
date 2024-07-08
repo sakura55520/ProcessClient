@@ -109,11 +109,12 @@
       />
     </ContentWrap>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="handleSetRemark">确 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
   <BatchSetReasonForm ref="batchSetReasonFormRef" @success="handleBatchSetReason" />
+  <RemarkForm ref="remarkFormRef" @success="handleConfirm" />
 </template>
 <script lang="ts" setup>
 import * as MaintenanceApi from '@/api/model/maintenance'
@@ -121,6 +122,7 @@ import dayjs from 'dayjs'
 import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
 import { isEmpty } from 'lodash-es'
 import BatchSetReasonForm from './BatchSetReasonForm.vue'
+import RemarkForm from './RemarkForm.vue'
 
 defineOptions({ name: 'ApproveForm' })
 
@@ -175,6 +177,20 @@ const handleBatchSetReason = (reason) => {
     ...item,
     approvalReason: reason
   }))
+}
+
+const handleConfirm = async (remark) => {
+  formLoading.value = true
+  try {
+    const data = {
+      list: multipleSelection.value.map((item) => ({ ...item, remark }))
+    }
+    await MaintenanceApi.startApproval(data)
+    message.success('提交成功')
+    dialogVisible.value = false
+  } finally {
+    formLoading.value = false
+  }
 }
 
 const handleSelectionChange = (val) => {
@@ -242,19 +258,10 @@ const open = async () => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const submitForm = async () => {
+const remarkFormRef = ref()
+const handleSetRemark = async () => {
   if (multipleSelection.value.length === 0) return message.warning('请选择保养计划审批项')
-  formLoading.value = true
-  try {
-    const data = {
-      list: multipleSelection.value
-    }
-    await MaintenanceApi.startApproval(data)
-    message.success('提交成功')
-    dialogVisible.value = false
-  } finally {
-    formLoading.value = false
-  }
+  remarkFormRef.value.open()
 }
 </script>
 <style lang="scss" scoped>
