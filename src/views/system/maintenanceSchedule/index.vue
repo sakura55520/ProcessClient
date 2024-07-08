@@ -146,65 +146,82 @@
           >
         </div>
       </div>
-      <el-table class="month-right" :data="detailList" height="600">
-        <el-table-column label="设备编号" align="center" prop="eqpName" width="120" />
-        <el-table-column label="设备类型" align="center" prop="category" width="150" />
-        <!-- <el-table-column label="规格型号" align="center" prop="code" /> -->
-        <el-table-column label="保养类型" align="center" prop="type" width="120" />
-        <el-table-column label="保养状态" align="center" prop="status" width="100">
-          <template #default="scope">
-            <dict-tag :type="DICT_TYPE.MAINTENANCE_STATUS" :value="scope.row.status" />
-          </template>
-        </el-table-column>
-        <el-table-column label="审批状态" align="center" prop="status" width="100">
-          <template #default="scope">
-            <dict-tag
-              :type="DICT_TYPE.MAINTENANCE_APPROVAL_STATUS"
-              :value="scope.row.approvalStatus"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="保养归属" align="center" prop="belong" width="120" />
-        <el-table-column
-          label="计划时间"
-          align="center"
-          prop="planTime"
-          width="180"
-          :formatter="dateFormatter3"
-        />
-        <el-table-column
-          label="排期时间"
-          align="center"
-          prop="scheduleTime"
-          width="180"
-          :formatter="dateFormatter2"
-        />
-        <el-table-column
-          label="实际完成时间"
-          align="center"
-          prop="actualCompleteTime"
-          width="180"
-          :formatter="dateFormatter"
-        />
-        <el-table-column label="保养单号" align="center" prop="processInstances" width="330">
-          <template #default="scope">
-            <el-button
-              v-if="scope.row.status === 0 && scope.row.scheduleTime"
-              type="primary"
-              link
-              @click="handleStartMaintenance(scope.row.id)"
-              >开始保养</el-button
-            >
-            <Tags
-              v-else
-              :values="scope.row.processInstances?.map((item) => item.processInstanceId)"
-              :maxCount="1"
-              @handleClick="handleTaskOrderNavigate"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="备注" align="center" prop="comment" />
-      </el-table>
+      <ContentWrap class="month-right">
+        <el-table :data="currentList" height="550">
+          <el-table-column
+            label="设备编号"
+            align="center"
+            prop="eqpName"
+            width="120"
+            fixed="left"
+          />
+          <el-table-column label="设备类型" align="center" prop="category" width="150" />
+          <el-table-column label="保养类型" align="center" prop="type" width="120" />
+          <el-table-column label="保养状态" align="center" prop="status" width="100">
+            <template #default="scope">
+              <dict-tag :type="DICT_TYPE.MAINTENANCE_STATUS" :value="scope.row.status" />
+            </template>
+          </el-table-column>
+          <el-table-column label="审批状态" align="center" prop="status" width="100">
+            <template #default="scope">
+              <dict-tag
+                :type="DICT_TYPE.MAINTENANCE_APPROVAL_STATUS"
+                :value="scope.row.approvalStatus"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="保养归属" align="center" prop="belong" width="120" />
+          <el-table-column
+            label="计划时间"
+            align="center"
+            prop="planTime"
+            width="180"
+            :formatter="dateFormatter3"
+          />
+          <el-table-column
+            label="排期时间"
+            align="center"
+            prop="scheduleTime"
+            width="180"
+            :formatter="dateFormatter2"
+          />
+          <el-table-column
+            label="实际完成时间"
+            align="center"
+            prop="actualCompleteTime"
+            width="180"
+            :formatter="dateFormatter"
+          />
+          <el-table-column label="保养单号" align="center" prop="processInstances" width="330">
+            <template #default="scope">
+              <el-button
+                v-if="scope.row.status === 0 && scope.row.scheduleTime"
+                type="primary"
+                link
+                @click="handleStartMaintenance(scope.row.id)"
+                >开始保养</el-button
+              >
+              <Tags
+                v-else
+                :values="scope.row.processInstances?.map((item) => item.processInstanceId)"
+                :maxCount="1"
+                @handleClick="handleTaskOrderNavigate"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="备注" align="center" prop="comment" />
+        </el-table>
+        <div class="pagination">
+          <el-pagination
+            layout="total, sizes, prev, pager, next"
+            :total="total"
+            v-model:current-page="pageParams.pageNo"
+            v-model:page-size="pageParams.pageSize"
+            :page-sizes="[15, 30, 50, 100]"
+            @change="handlePageChange"
+          />
+        </div>
+      </ContentWrap>
     </div>
   </ContentWrap>
   <RecordForm ref="recordFormRef" />
@@ -366,6 +383,7 @@ const handleDeviceTreeClear = () => {
 
 const detailLoading = ref(true)
 const detailList = ref<any[]>([])
+const currentList = ref<any[]>([])
 const originalMonthList = ref<any[]>([])
 
 const monthNumber = ref({
@@ -383,6 +401,18 @@ const detailDates = ref<any>({
 })
 
 const currentMonth = computed(() => dayjs(selectedMonth.value).format('YYYY-MM'))
+
+const total = ref(100) // 列表的总页数
+const pageParams = reactive({
+  pageNo: 1,
+  pageSize: 15
+})
+const handlePageChange = () => {
+  currentList.value = detailList.value.slice(
+    (pageParams.pageNo - 1) * pageParams.pageSize,
+    pageParams.pageNo * pageParams.pageSize
+  )
+}
 
 const getDetailList = async () => {
   detailLoading.value = true
@@ -433,6 +463,10 @@ const getDetailList = async () => {
     monthNumber.value = number
     detailList.value = monthList
     originalMonthList.value = monthList
+
+    total.value = detailList.value.length
+    pageParams.pageNo = 1
+    handlePageChange()
   } finally {
     detailLoading.value = false
   }
@@ -444,6 +478,9 @@ const getDayList = () => {
         (item) => dayjs(item.scheduleTime).format('YYYY-MM-DD') === selectedDay.value
       )
     : originalMonthList.value
+  total.value = detailList.value.length
+  pageParams.pageNo = 1
+  handlePageChange()
 }
 
 const handleStartMaintenance = async (id) => {
@@ -569,7 +606,7 @@ watch(selectedDay, () => {
   display: flex;
   gap: 10px;
   .month-left {
-    flex: 4;
+    width: 40%;
     .tags {
       position: absolute;
       display: flex;
@@ -606,7 +643,13 @@ watch(selectedDay, () => {
     }
   }
   .month-right {
-    flex: 6;
+    width: calc(60% - 10px);
+    .pagination {
+      width: 100%;
+      display: flex;
+      justify-content: end;
+      margin-top: 10px;
+    }
   }
 }
 
@@ -661,7 +704,6 @@ watch(selectedDay, () => {
   display: flex;
   width: 100%;
   justify-content: center;
-  gap: 20px;
 }
 
 .number-item {
@@ -670,7 +712,7 @@ watch(selectedDay, () => {
   gap: 10px;
   .number {
     color: white;
-    width: 60px;
+    width: 50px;
     text-align: center;
     border-radius: 5px;
     padding: 3px 0px;
