@@ -23,8 +23,9 @@
           style="width: 100%"
           v-model="formData.repairId"
           filterable
-          :options="repairList"
+          :options="currentRepairList"
           clearable
+          placeholder="请先选择组件-备件"
         />
       </el-form-item>
       <el-form-item label="备件编码" prop="repairNumber">
@@ -77,8 +78,9 @@ const formRules = reactive({
   life: [{ required: true, message: '剩余寿命不能为空', trigger: ['blur', 'change'] }]
 })
 const formRef = ref() // 表单 Ref
-const componentList = ref()
-const repairList = ref()
+const componentList = ref<any[]>([])
+const repairList = ref<any[]>([])
+const currentRepairList = ref<any[]>([])
 
 /** 打开弹窗 */
 const open = async (type: string, row) => {
@@ -88,10 +90,12 @@ const open = async (type: string, row) => {
   resetForm()
   // 修改时，设置数据
   if (row) {
+    let component_keyRepair = `${row.component}-${row.keyRepair}`
     formData.value = {
       ...row,
-      component_keyRepair: `${row.component}-${row.keyRepair}`
+      component_keyRepair
     }
+    handleComponentKeyRepairChange(component_keyRepair)
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
@@ -128,8 +132,23 @@ const submitForm = async () => {
 
 const handleComponentKeyRepairChange = (val) => {
   let component_keyRepair = componentList.value.find((item) => item.value == val)
-  formData.value.component = component_keyRepair.moduleName
-  formData.value.keyRepair = component_keyRepair.keyRepair
+  if (!component_keyRepair) {
+    formData.value.component = undefined
+    formData.value.keyRepair = undefined
+  } else {
+    formData.value.component = component_keyRepair.moduleName
+    formData.value.keyRepair = component_keyRepair.keyRepair
+  }
+  let repairIds = component_keyRepair?.repairIds || []
+  currentRepairList.value = repairList.value.filter((item) => repairIds.includes(item.value))
+  if (!repairIds.includes(formData.value.repairId)) {
+    formData.value = {
+      ...formData.value,
+      repairId: undefined,
+      repairName: undefined,
+      repairNumber: undefined
+    }
+  }
 }
 
 const handleRepairChange = (val) => {
@@ -154,7 +173,7 @@ const resetForm = () => {
 }
 
 const getComponents = async () => {
-  const data = await DeviceApi.getKeySpare({ eqpId: props.eqpId })
+  const data = await DeviceApi.getKeySpareAndRepairId({ eqpId: props.eqpId })
   componentList.value = data.map((item) => {
     let component_keyRepair = `${item.moduleName}-${item.keyRepair}`
     return {
