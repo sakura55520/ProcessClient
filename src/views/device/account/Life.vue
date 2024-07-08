@@ -4,8 +4,16 @@
   </div>
   <ContentWrap>
     <el-table ref="table" v-loading="loading" :data="tableDatas">
-      <el-table-column label="组件" align="center" prop="component" min-width="200" fixed="left" />
-      <el-table-column label="备件" align="center" prop="keyRepair" min-width="200" />
+      <el-table-column label="组件" align="center" prop="component" min-width="200" fixed="left">
+        <template #default="scope">
+          {{ scope.row.component || '未知' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="备件" align="center" prop="keyRepair" min-width="200">
+        <template #default="scope">
+          {{ scope.row.keyRepair || '未知' }}
+        </template>
+      </el-table-column>
       <el-table-column label="备件名称" align="center" prop="repairName" min-width="200" />
       <el-table-column label="备件编码" align="center" prop="repairNumber" min-width="200" />
       <el-table-column label="剩余寿命(天)" align="center" prop="life" min-width="120" />
