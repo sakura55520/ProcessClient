@@ -35,6 +35,14 @@
         <el-input v-model="formData.life"></el-input>
       </el-form-item>
     </el-form>
+    <el-button
+      style="margin-left: 10px"
+      :disabled="!formData.repairId"
+      @click="handleCountLife"
+      text
+      type="primary"
+      >计算剩余寿命</el-button
+    >
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
@@ -170,6 +178,12 @@ const resetForm = () => {
     life: undefined
   }
   formRef.value?.resetFields()
+}
+
+const handleCountLife = async () => {
+  const data = await DeviceApi.countLife({ eqpId: props.eqpId, repairId: formData.value.repairId })
+  if (data) formData.value.life = data
+  else message.warning('未计算出备件的剩余寿命')
 }
 
 const getComponents = async () => {

@@ -104,3 +104,8 @@ export const getKeySpare = (params) => {
 export const getKeySpareAndRepairId = (params) => {
   return request.get({ url: '/system/eqp/getKeySpareAndRepairId', params })
 }
+
+// 计算备件寿命
+export const countLife = (params) => {
+  return request.get({ url: '/system/repair-life/countLife', params })
+}
