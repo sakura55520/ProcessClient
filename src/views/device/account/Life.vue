@@ -17,9 +17,10 @@
       <el-table-column label="备件名称" align="center" prop="repairName" min-width="200" />
       <el-table-column label="备件编码" align="center" prop="repairNumber" min-width="200" />
       <el-table-column label="剩余寿命(天)" align="center" prop="life" min-width="120" />
-      <el-table-column label="操作" align="center" fixed="right">
+      <el-table-column label="操作" align="center" fixed="right" width="120">
         <template #default="scope">
           <el-button link type="primary" @click="openForm('update', scope.row)"> 编辑 </el-button>
+          <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -37,6 +38,10 @@ import * as DeviceApi from '@/api/model/device'
 import EditForm from './EditForm.vue'
 
 defineOptions({ name: 'Life' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+
 const props = defineProps({
   eqpId: Number
 })
@@ -54,6 +59,19 @@ const queryParams = reactive<any>({
 const editFormRef = ref()
 const openForm = (type, row) => {
   editFormRef.value.open(type, row)
+}
+
+/** 删除按钮操作 */
+const handleDelete = async (id: number) => {
+  try {
+    // 删除的二次确认
+    await message.delConfirm()
+    // 发起删除
+    await DeviceApi.deleteRepairLife({ id })
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
 }
 
 /** 查询列表 */

@@ -95,6 +95,11 @@ export const updateRepairLife = (data) => {
   return request.put({ url: '/system/repair-life/update', data })
 }
 
+// 关键备件删除
+export const deleteRepairLife = (params) => {
+  return request.delete({ url: '/system/repair-life/delete', params })
+}
+
 // 获取关键备件列表
 export const getKeySpare = (params) => {
   return request.get({ url: '/system/eqp/getKeySpare', params })
