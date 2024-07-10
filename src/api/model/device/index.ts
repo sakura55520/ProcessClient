@@ -114,3 +114,18 @@ export const getKeySpareAndRepairId = (params) => {
 export const countLife = (params) => {
   return request.get({ url: '/system/repair-life/countLife', params })
 }
+
+// 修改工单展示
+export const updateTaskDisplay = (data) => {
+  return request.post({ url: `/bpm/device-${data.processTypeKey}/display`, data })
+}
+
+// 获取工单各节点耗时
+export const getTaskTime = (params) => {
+  return request.get({ url: `/bpm/device-${params.processTypeKey}/getTaskTime`, params })
+}
+
+// 获取工单各节点耗时
+export const updateTaskTime = (data) => {
+  return request.post({ url: `/bpm/device-${data.processTypeKey}/updateTime`, data })
+}

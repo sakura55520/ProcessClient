@@ -96,7 +96,7 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="40" fixed="left" />
-      <el-table-column label="工单名称" align="center" prop="reason" min-width="170px" />
+      <el-table-column label="工单名称" align="center" prop="reason" min-width="200px" />
       <el-table-column
         label="设备编号"
         align="center"
@@ -113,13 +113,6 @@
           <el-tag v-if="scope.row.acceptUser?.nickname">{{
             scope.row.acceptUser?.nickname
           }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="当前审批任务" align="center" prop="tasks" min-width="150px">
-        <template #default="scope">
-          <el-button type="primary" v-for="task in scope.row.tasks" :key="task.id" link>
-            <span>{{ task.name }}</span>
-          </el-button>
         </template>
       </el-table-column>
       <el-table-column label="任务状态" prop="result" min-width="100px">
