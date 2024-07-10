@@ -1,6 +1,8 @@
 <template>
   <div class="btn">
-    <el-button type="primary" @click="openForm('create')">+ 新增</el-button>
+    <el-button v-hasPermi="['bpm:eqp-life:create']" type="primary" @click="openForm('create')"
+      >+ 新增</el-button
+    >
   </div>
   <ContentWrap>
     <el-table ref="table" v-loading="loading" :data="tableDatas">
@@ -19,8 +21,22 @@
       <el-table-column label="剩余寿命(天)" align="center" prop="life" min-width="120" />
       <el-table-column label="操作" align="center" fixed="right" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('update', scope.row)"> 编辑 </el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
+          <el-button
+            v-hasPermi="['bpm:eqp-life:update']"
+            link
+            type="primary"
+            @click="openForm('update', scope.row)"
+          >
+            编辑
+          </el-button>
+          <el-button
+            v-hasPermi="['bpm:eqp-life:delete']"
+            link
+            type="danger"
+            @click="handleDelete(scope.row.id)"
+          >
+            删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
