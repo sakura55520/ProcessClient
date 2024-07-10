@@ -59,7 +59,8 @@ const tableFields = ref([])
 const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 10,
-  eqpId: undefined
+  eqpId: undefined,
+  displayFlag: true
 })
 
 /** 查询列表 */

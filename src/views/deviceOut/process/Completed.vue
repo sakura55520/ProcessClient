@@ -228,7 +228,8 @@ const queryParams = reactive({
   factoryTreeId: undefined,
   factoryTreeIds: undefined,
   director: null,
-  checkAbnormal: undefined
+  checkAbnormal: undefined,
+  displayFlag: true
 })
 const queryFormRef = ref() // 搜索的表单
 const treeSelect = ref()
