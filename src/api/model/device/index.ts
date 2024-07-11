@@ -127,5 +127,5 @@ export const getTaskTime = (params) => {
 
 // 获取工单各节点耗时
 export const updateTaskTime = (data) => {
-  return request.post({ url: `/bpm/device-${data.processTypeKey}/updateTime`, data })
+  return request.post({ url: `/bpm/device-${data.processTypeKey}/updateTime`, data:data.list })
 }

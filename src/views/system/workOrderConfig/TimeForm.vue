@@ -98,7 +98,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = { ...formData.value, processTypeKey: props.processTypeKey }
+    const data = { list: formData.value.list, processTypeKey: props.processTypeKey }
     await DeviceApi.updateTaskTime(data)
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false
