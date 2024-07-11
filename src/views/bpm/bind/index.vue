@@ -341,7 +341,7 @@ const handleDelete = async (id: number) => {
 
 const handleBatchUpdate = async () => {
   if (isEmpty(multipleSelection.value)) {
-    message.success('请选择流程')
+    message.warning('请选择流程')
     return
   }
   let modelUpdateList = multipleSelection.value.map((item) => {
@@ -388,7 +388,7 @@ const handleBatchUpdate = async () => {
 
 const handleBatchDeploy = async () => {
   if (isEmpty(multipleSelection.value)) {
-    message.success('请选择流程')
+    message.warning('请选择流程')
     return
   }
   let params = {

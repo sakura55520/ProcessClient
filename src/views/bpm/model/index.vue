@@ -72,10 +72,20 @@
             >
               <Icon icon="ep:upload" class="mr-5px" /> 导入流程
             </el-button>
-            <el-button type="success" plain @click="handleBatchUpdate">
+            <el-button
+              type="success"
+              plain
+              @click="handleBatchUpdate"
+              v-hasPermi="['bpm:model:update']"
+            >
               <Icon icon="ep:refresh" class="mr-5px" /> 批量更新
             </el-button>
-            <el-button type="success" plain @click="handleBatchDeploy">
+            <el-button
+              type="success"
+              plain
+              @click="handleBatchDeploy"
+              v-hasPermi="['bpm:model:update']"
+            >
               <Icon icon="ep:promotion" class="mr-5px" /> 批量发布
             </el-button>
           </el-form-item>
@@ -397,7 +407,7 @@ const handleDelete = async (id: number) => {
 
 const handleBatchUpdate = async () => {
   if (isEmpty(multipleSelection.value)) {
-    message.success('请选择流程')
+    message.warning('请选择流程')
     return
   }
   let modelUpdateList = multipleSelection.value.map((item) => {
@@ -444,7 +454,7 @@ const handleBatchUpdate = async () => {
 
 const handleBatchDeploy = async () => {
   if (isEmpty(multipleSelection.value)) {
-    message.success('请选择流程')
+    message.warning('请选择流程')
     return
   }
   let params = {
