@@ -3,6 +3,9 @@ import { useLocaleStore } from '@/store/modules/locale'
 import { useLocale } from '@/hooks/web/useLocale'
 import { propTypes } from '@/utils/propTypes'
 import { useDesign } from '@/hooks/web/useDesign'
+import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
+import { isEmpty } from 'lodash-es'
+const { wsCache } = useCache()
 
 defineProps({
   color: propTypes.string.def('')
@@ -18,6 +21,28 @@ const currentLang = computed(() => localeStore.getCurrentLocale)
 const push = (key: string) => {
   router.push(key)
 }
+
+const checkMenu = (name) => {
+  return menus.value.includes(name)
+}
+
+const menus = ref<any[]>([])
+
+const handleTree = (treeData, list) => {
+  treeData.forEach((item) => {
+    if (item.name) list.push(item.name)
+    if (!isEmpty(item.children)) {
+      handleTree(item.children, list)
+    }
+  })
+}
+
+onMounted(async () => {
+  let menuTree = wsCache.get(CACHE_KEY.ROLE_ROUTERS)
+  let list = []
+  handleTree(menuTree, list)
+  menus.value = list
+})
 </script>
 
 <template>
@@ -47,16 +72,42 @@ const push = (key: string) => {
               系统配置
             </div>
             <div>
-              <div class="tool-value" @click="push('/model/factory')">工厂建模</div>
-              <div class="tool-value" @click="push('/model/device')">设备建模</div>
-              <div class="tool-value" @click="push('/model/spare-part')">备件建模</div>
-              <div class="tool-value" @click="push('/model/warehouse')">仓库建模</div>
-              <div class="tool-value" @click="push('/system/dept')">部门管理</div>
-              <div class="tool-value" @click="push('/system/post')">岗位管理</div>
-              <div class="tool-value" @click="push('/model/process')">过程建模</div>
-              <div class="tool-value" @click="push('/system/job')">定时任务</div>
-              <div class="tool-value" @click="push('/system/menu')">菜单配置</div>
-              <div class="tool-value" @click="push('/system/dict')">字典管理</div>
+              <div v-if="checkMenu('工厂建模')" class="tool-value" @click="push('/model/factory')"
+                >工厂建模</div
+              >
+              <div v-if="checkMenu('设备建模')" class="tool-value" @click="push('/model/device')"
+                >设备建模</div
+              >
+              <div
+                v-if="checkMenu('备件管理')"
+                class="tool-value"
+                @click="push('/model/spare-part')"
+                >备件建模</div
+              >
+              <div v-if="checkMenu('仓库管理')" class="tool-value" @click="push('/model/warehouse')"
+                >仓库建模</div
+              >
+              <div v-if="checkMenu('部门管理')" class="tool-value" @click="push('/system/dept')"
+                >部门管理</div
+              >
+              <div v-if="checkMenu('岗位管理')" class="tool-value" @click="push('/system/post')"
+                >岗位管理</div
+              >
+              <div
+                v-if="checkMenu('过程管理建模')"
+                class="tool-value"
+                @click="push('/model/process')"
+                >过程建模</div
+              >
+              <div v-if="checkMenu('定时任务')" class="tool-value" @click="push('/system/job')"
+                >定时任务</div
+              >
+              <div v-if="checkMenu('菜单管理')" class="tool-value" @click="push('/system/menu')"
+                >菜单配置</div
+              >
+              <div v-if="checkMenu('字典管理')" class="tool-value" @click="push('/system/dict')"
+                >字典管理</div
+              >
             </div>
           </div>
         </div>
@@ -67,8 +118,12 @@ const push = (key: string) => {
               用户&角色
             </div>
             <div>
-              <div class="tool-value" @click="push('/system/user')">用户管理</div>
-              <div class="tool-value" @click="push('/system/role')">角色管理</div>
+              <div v-if="checkMenu('用户管理')" class="tool-value" @click="push('/system/user')"
+                >用户管理</div
+              >
+              <div v-if="checkMenu('角色管理')" class="tool-value" @click="push('/system/role')"
+                >角色管理</div
+              >
             </div>
           </div>
           <div>
@@ -77,7 +132,12 @@ const push = (key: string) => {
               展示配置
             </div>
             <div>
-              <div class="tool-value" @click="push('/system/work-order-config')">工单记录配置</div>
+              <div
+                v-if="checkMenu('工单记录配置')"
+                class="tool-value"
+                @click="push('/system/work-order-config')"
+                >工单记录配置</div
+              >
             </div>
           </div>
         </div>
