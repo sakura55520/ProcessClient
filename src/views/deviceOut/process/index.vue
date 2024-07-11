@@ -58,7 +58,11 @@ const handleSelected = async (row) => {
 
 const getProcessCount = throttle(
   ({ bpmProcessTreeId, processTypeKey }) => {
-    DeviceApi.getProcessCount({ processTreeId: bpmProcessTreeId, processTypeKey }).then((data) => {
+    DeviceApi.getProcessCount({
+      processTreeId: bpmProcessTreeId,
+      processTypeKey,
+      displayFlag: true
+    }).then((data) => {
       data?.forEach((item) => {
         countMap.value[item.id] = item.count
       })
