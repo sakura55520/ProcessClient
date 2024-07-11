@@ -27,16 +27,31 @@
           <el-form-item>
             <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
             <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
-            <el-button type="primary" plain @click="openForm('create')">
+            <el-button
+              v-hasPermi="['system:eqp:create']"
+              type="primary"
+              plain
+              @click="openForm('create')"
+            >
               <Icon icon="ep:plus" /> 新增
             </el-button>
-            <el-button type="warning" plain @click="handleImport">
+            <el-button
+              v-hasPermi="['system:eqp:create']"
+              type="warning"
+              plain
+              @click="handleImport"
+            >
               <Icon icon="ep:upload" /> 导入
             </el-button>
             <el-button type="success" plain @click="handleExport" :loading="exportLoading">
               <Icon icon="ep:download" />导出
             </el-button>
-            <el-button type="warning" plain @click="handleSopBatchImport">
+            <el-button
+              v-hasPermi="['system:eqp:update']"
+              type="warning"
+              plain
+              @click="handleSopBatchImport"
+            >
               <Icon icon="ep:upload" /> 设备文档批量导入
             </el-button>
           </el-form-item>
@@ -197,10 +212,20 @@
           <el-table-column label="操作" align="center" width="140" fixed="right">
             <template #default="scope">
               <div class="flex items-center justify-center">
-                <el-button type="primary" link @click="openForm('update', scope.row)">
+                <el-button
+                  v-hasPermi="['system:eqp:update']"
+                  type="primary"
+                  link
+                  @click="openForm('update', scope.row)"
+                >
                   <Icon icon="ep:edit" />修改
                 </el-button>
-                <el-button type="danger" link @click="handleDelete(scope.row.id)">
+                <el-button
+                  v-hasPermi="['system:eqp:delete']"
+                  type="danger"
+                  link
+                  @click="handleDelete(scope.row.id)"
+                >
                   <Icon icon="ep:delete" />删除
                 </el-button>
               </div>
