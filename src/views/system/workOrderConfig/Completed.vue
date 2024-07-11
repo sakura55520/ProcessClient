@@ -101,7 +101,12 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="40" fixed="left" />
-      <el-table-column label="工单名称" align="center" prop="reason" min-width="200px" />
+      <el-table-column label="工单名称" align="center" prop="reason" min-width="200px">
+        <template #default="scope">
+          {{ scope.row.reason }}
+          <span style="color: red" v-if="scope.row.updateTimeFlag">*</span>
+        </template>
+      </el-table-column>
       <el-table-column
         label="设备编号"
         align="center"
@@ -191,7 +196,13 @@
           />
         </template>
       </el-table-column>
-      <el-table-column label="修改系统时间" align="center" width="120" fixed="right">
+      <el-table-column
+        label="修改系统时间"
+        align="center"
+        width="120"
+        fixed="right"
+        v-if="queryParams.processTypeKey !== 'repair'"
+      >
         <template #default="scope">
           <el-button link type="primary" @click="openTimeForm(scope.row)"> 编辑时间 </el-button>
         </template>
