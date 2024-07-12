@@ -129,6 +129,17 @@ onMounted(async () => {
           <div>
             <div class="tool-title">
               <el-icon><Open /></el-icon>
+              资料库
+            </div>
+            <div>
+              <div v-if="checkMenu('知识库')" class="tool-value" @click="push('/system/repository')"
+                >维保知识库</div
+              >
+            </div>
+          </div>
+          <div>
+            <div class="tool-title">
+              <el-icon><Open /></el-icon>
               展示配置
             </div>
             <div>

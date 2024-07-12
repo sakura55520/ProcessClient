@@ -236,5 +236,8 @@ export enum DICT_TYPE {
   // 消息通知
   NOTIFICATION_KEYS = 'notification_keys',
   NOTIFICATION_CHANNELS = 'notification_channels',
-  NOTIFICATION_EVENTS = 'notification_events'
+  NOTIFICATION_EVENTS = 'notification_events',
+
+  // 知识库
+  KNOWLEDGE_WAREHOUSE_STATUS = 'knowledge_warehouse_status'
 }
