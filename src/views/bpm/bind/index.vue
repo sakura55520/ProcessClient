@@ -64,14 +64,14 @@
             >
               <Icon icon="ep:plus" class="mr-5px" /> 新建规则
             </el-button>
-            <el-button
+            <!-- <el-button
               type="success"
               plain
               @click="openImportForm"
               v-hasPermi="['bpm:model:import']"
             >
               <Icon icon="ep:upload" class="mr-5px" /> 导入规则
-            </el-button>
+            </el-button> -->
             <!--            <el-button type="success" plain @click="handleBatchUpdate">-->
             <!--              <Icon icon="ep:refresh" class="mr-5px" /> 批量更新-->
             <!--            </el-button>-->
@@ -160,14 +160,14 @@
               >
                 修改规则
               </el-button>
-              <el-button
+              <!-- <el-button
                 link
                 type="primary"
                 @click="handleAssignRule(scope.row)"
                 v-hasPermi="['bpm:task-assign-rule:query']"
               >
                 分配规则
-              </el-button>
+              </el-button> -->
               <!-- <el-button
                 link
                 type="primary"
@@ -341,7 +341,7 @@ const handleDelete = async (id: number) => {
 
 const handleBatchUpdate = async () => {
   if (isEmpty(multipleSelection.value)) {
-    message.success('请选择流程')
+    message.warning('请选择流程')
     return
   }
   let modelUpdateList = multipleSelection.value.map((item) => {
@@ -388,7 +388,7 @@ const handleBatchUpdate = async () => {
 
 const handleBatchDeploy = async () => {
   if (isEmpty(multipleSelection.value)) {
-    message.success('请选择流程')
+    message.warning('请选择流程')
     return
   }
   let params = {

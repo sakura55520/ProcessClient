@@ -37,10 +37,15 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
-        <el-button type="primary" plain @click="openForm('create')">
+        <el-button
+          v-hasPermi="['system:repair:create']"
+          type="primary"
+          plain
+          @click="openForm('create')"
+        >
           <Icon icon="ep:plus" /> 新增
         </el-button>
-        <el-button type="warning" plain @click="handleImport">
+        <el-button v-hasPermi="['system:repair:create']" type="warning" plain @click="handleImport">
           <Icon icon="ep:upload" /> 导入
         </el-button>
         <el-button type="success" plain @click="handleExport" :loading="exportLoading">
@@ -159,10 +164,20 @@
       <el-table-column label="操作" align="center" width="140" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
-            <el-button type="primary" link @click="openForm('update', scope.row)">
+            <el-button
+              v-hasPermi="['system:repair:update']"
+              type="primary"
+              link
+              @click="openForm('update', scope.row)"
+            >
               <Icon icon="ep:edit" />修改
             </el-button>
-            <el-button type="danger" link @click="handleDelete(scope.row.id)">
+            <el-button
+              v-hasPermi="['system:repair:delete']"
+              type="danger"
+              link
+              @click="handleDelete(scope.row.id)"
+            >
               <Icon icon="ep:delete" />删除
             </el-button>
           </div>

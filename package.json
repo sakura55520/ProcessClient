@@ -29,6 +29,7 @@
     "@chenfengyuan/vue-qrcode": "2",
     "@element-plus/icons-vue": "^2.1.0",
     "@iconify/iconify": "^3.1.1",
+    "@tinymce/tinymce-vue": "^6.0.1",
     "@videojs-player/vue": "^1.0.0",
     "@vueuse/core": "^10.6.1",
     "@wangeditor/editor": "^5.1.23",

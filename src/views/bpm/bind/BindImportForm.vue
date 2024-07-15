@@ -38,7 +38,7 @@
               <el-form-item label="流程分类" prop="processTreeId">
                 <process-tree-select v-model:modelValue="formData.processTreeId" />
               </el-form-item>
-              <el-form-item label="设备" prop="eqpIds">
+              <el-form-item v-if="showDevice" label="设备" prop="eqpIds">
                 <device-tree-select-virtual
                   v-model:modelValue="formData.eqpIds"
                   :selectKey="true"
@@ -143,6 +143,8 @@ defineOptions({ name: 'BindImportForm' })
 const props = defineProps({
   processTypeMap: Object
 })
+
+const showDevice = ref(false)
 const showJob = ref(false)
 
 const message = useMessage() // 消息弹窗
@@ -320,11 +322,18 @@ const handleExceed = (): void => {
 watch(
   () => formData.value.processTreeId,
   (val) => {
-    if (props.processTypeMap?.[val]?.dictType === 'process_check_type') {
+    const dictType = props.processTypeMap?.[val]?.dictType
+    if (dictType === 'process_check_type') {
       showJob.value = true
     } else {
       showJob.value = false
       formData.value.quartzId = ''
+    }
+    if (dictType === 'maintanence_plan_approval') {
+      showDevice.value = false
+      formData.value.eqpIds = []
+    } else {
+      showDevice.value = true
     }
   },
   {

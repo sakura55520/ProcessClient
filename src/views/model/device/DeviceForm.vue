@@ -272,7 +272,7 @@
               v-model="formData.planInspectionTime"
               type="datetime"
               placeholder="请输入计划验收时间"
-              value-format="YYYY-MM-DD HH:mm:ss"
+              value-format="x"
             />
           </el-form-item>
         </el-col>
@@ -283,7 +283,7 @@
               v-model="formData.actualInspectionTime"
               type="datetime"
               placeholder="请输入实际验收时间"
-              value-format="YYYY-MM-DD HH:mm:ss"
+              value-format="x"
             />
           </el-form-item>
         </el-col>
@@ -301,7 +301,7 @@
               v-model="formData.manufactureDate"
               type="datetime"
               placeholder="请输入入厂时间"
-              value-format="YYYY-MM-DD HH:mm:ss"
+              value-format="x"
             />
           </el-form-item>
         </el-col>
@@ -653,13 +653,6 @@ const open = async (type: string, row?) => {
     try {
       formData.value = {
         ...row,
-        manufactureDate: dayjs(row.manufactureDate).format('YYYY-MM-DD HH:mm:ss'),
-        planInspectionTime: row.planInspectionTime
-          ? dayjs(row.planInspectionTime).format('YYYY-MM-DD HH:mm:ss')
-          : '',
-        actualInspectionTime: row.actualInspectionTime
-          ? dayjs(row.actualInspectionTime).format('YYYY-MM-DD HH:mm:ss')
-          : '',
         inspectionStatus: row.inspectionStatus + '',
         department: row.dept?.name,
         persons: isEmpty(row.persons) ? [] : row.persons,
