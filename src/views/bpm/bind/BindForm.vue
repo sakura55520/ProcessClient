@@ -350,7 +350,7 @@ const getTaskAssignRuleList = async () => {
 watch(
   () => formData.value.modelId,
   () => {
-    getTaskAssignRuleList()
+    list.value = formData.value.assigns
   },
   {
     immediate: true
