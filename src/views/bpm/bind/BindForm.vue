@@ -14,7 +14,12 @@
         <process-tree-select v-model:modelValue="formData.processTreeId" />
       </el-form-item>
       <el-form-item label="流程绑定" prop="modelId">
-        <el-select v-model="formData.modelId" clearable placeholder="请先选择规则分类">
+        <el-select
+          v-model="formData.modelId"
+          clearable
+          placeholder="请先选择规则分类"
+          @change="handleModelIdChange"
+        >
           <el-option v-for="item in modelList" :key="item.id" :label="item.name" :value="item.id" />
         </el-select>
       </el-form-item>
@@ -35,7 +40,7 @@
         <el-input v-model="formData.description" clearable type="textarea" />
       </el-form-item>
       <el-form-item label="分配规则">
-        <el-table v-loading="loading" :data="list">
+        <el-table v-loading="loading" :data="formData.assigns">
           <el-table-column label="任务名" align="center" prop="taskDefinitionName" />
           <el-table-column label="任务标识" align="center" prop="taskDefinitionKey" />
           <el-table-column label="规则类型" align="center" prop="type" min-width="100">
@@ -119,6 +124,7 @@ const formData = ref<any>({
   modelId: undefined,
   category: undefined,
   description: '',
+  assigns: [],
   formId: '',
   formCustomCreatePath: '',
   formCustomViewPath: '',
@@ -151,8 +157,10 @@ const getModelList = async () => {
       pageSize: 10000
     })
     modelList.value = data.list
-    if (modelList.value.every((item) => item.id != formData.value.modelId))
+    if (modelList.value.every((item) => item.id != formData.value.modelId)) {
       formData.value.modelId = undefined
+      formData.value.assigns = []
+    }
   } else modelList.value = []
 }
 
@@ -215,7 +223,7 @@ const openForm = (row: TaskAssignRuleApi.TaskAssignVO, index: number) => {
 }
 
 const handleCallback = (data) => {
-  list.value[selectedRuleIndex.value] = data
+  formData.value.assigns[selectedRuleIndex.value] = data
 }
 
 /** 打开弹窗 */
@@ -275,8 +283,7 @@ const submitForm = async () => {
   try {
     const key = formData.value.name
     const category = formData.value.processTreeId + ''
-    const assigns = list.value
-    const data: any = { ...formData.value, category, assigns, key }
+    const data: any = { ...formData.value, category, key }
     if (formType.value === 'create') {
       await BindApi.createBind(data)
       // 提示，引导用户做后续的操作
@@ -314,6 +321,7 @@ const resetForm = () => {
     name: '',
     category: undefined,
     description: '',
+    assigns: [],
     formId: '',
     modelId: undefined,
     formCustomCreatePath: '',
@@ -340,22 +348,17 @@ watch(
   }
 )
 
-const list = ref<any>([])
 const loading = ref(false)
 
 const getTaskAssignRuleList = async () => {
-  list.value = await TaskAssignRuleApi.getTaskAssignRuleList({ modelId: formData.value.modelId })
+  formData.value.assigns = await TaskAssignRuleApi.getTaskAssignRuleList({
+    modelId: formData.value.modelId
+  })
 }
 
-watch(
-  () => formData.value.modelId,
-  () => {
-    list.value = formData.value.assigns
-  },
-  {
-    immediate: true
-  }
-)
+const handleModelIdChange = () => {
+  getTaskAssignRuleList()
+}
 
 watch(
   () => formData.value.processTreeId,
