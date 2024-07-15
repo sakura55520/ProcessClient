@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="600">
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="90%">
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -21,7 +21,21 @@
         <el-input v-model="formData.keyWord" clearable placeholder="请输入关键词" />
       </el-form-item>
       <el-form-item label="知识内容" prop="content">
-        <el-input v-model="formData.content" clearable type="textarea" />
+        <Editor
+          api-key="zcmn3jhw3gj6x1n0og69jux5ls2mhdkf6o62uigchm2jt7m8"
+          v-model="formData.content"
+          :init="{
+            language: 'zh_CN',
+            language_url: '/tinymce/langs/zh_CN.js',
+            toolbar_mode: 'sliding',
+            menubar: true,
+            plugins:
+              'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount checklist mediaembed casechange export formatpainter pageembed linkchecker a11ychecker tinymcespellchecker permanentpen powerpaste advtable advcode editimage advtemplate mentions tableofcontents footnotes mergetags autocorrect typography inlinecss markdown',
+            toolbar:
+              'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
+            branding: false
+          }"
+        />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -33,6 +47,7 @@
 <script lang="ts" setup>
 import { dayjs } from 'element-plus'
 import * as RepositoryApi from '@/api/system/repository'
+import Editor from '@tinymce/tinymce-vue'
 
 defineOptions({ name: 'KnowLedgeForm' })
 
@@ -92,7 +107,7 @@ const submitForm = async () => {
       warehouseId: props.warehouseId,
       eqpRelationList: formData.value.eqpRelationList.map((item) => ({
         eqpId: item.eqpId,
-        eqpName: item.name
+        eqpName: item.eqpName || item.name
       }))
     }
     if (formType.value === 'create') {
