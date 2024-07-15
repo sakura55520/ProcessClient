@@ -1,11 +1,19 @@
 <template>
   <div class="device-container">
     <div class="left">
-      <ContentWrap class="h-1/1">
-        <factory-tree ref="tree" @handleSelected="handleDeviceTreeSelected" />
+      <ContentWrap class="h-1/1 tree-container">
+        <factory-tree v-if="isExpand" ref="tree" @handleSelected="handleDeviceTreeSelected" />
+        <div class="expand">
+          <el-icon v-if="isExpand" @click="isExpand = false"><Fold /></el-icon>
+          <el-icon v-else @click="isExpand = true"><Expand /></el-icon>
+        </div>
       </ContentWrap>
     </div>
-    <div class="right" v-if="!eqpId">
+    <div
+      class="right"
+      :style="{ width: isExpand ? 'calc(100% - 320px)' : 'calc(100% - 100px)' }"
+      v-if="!eqpId"
+    >
       <ContentWrap>
         <el-form
           class="-mb-15px"
@@ -92,7 +100,11 @@
         />
       </ContentWrap>
     </div>
-    <div class="right" v-else>
+    <div
+      class="right"
+      :style="{ width: isExpand ? 'calc(100% - 320px)' : 'calc(100% - 100px)' }"
+      v-else
+    >
       <ContentWrap>
         <div class="btn">
           <el-button class="refresh" @click="handleRefresh">
@@ -130,7 +142,7 @@
               @handleSelected="handleRecordSelected"
             />
           </el-tab-pane>
-          <el-tab-pane label="备件寿命" name="life">
+          <el-tab-pane label="关键备件" name="life">
             <Life ref="life" :eqpId="eqpId" />
           </el-tab-pane>
         </el-tabs>
@@ -168,6 +180,7 @@ const message = useMessage() // 消息弹窗
 
 const records = ref(['check', 'maintanence', 'repair'])
 
+const isExpand = ref(true)
 const basic = ref()
 const check = ref()
 const maintanence = ref()
@@ -315,7 +328,6 @@ onMounted(async () => {
   display: flex;
   gap: 20px;
   .right {
-    width: calc(100% - 320px);
     position: relative;
   }
 }
@@ -370,5 +382,16 @@ onMounted(async () => {
   right: 20px;
   top: 30px;
   z-index: 999;
+}
+
+.tree-container {
+  position: relative;
+  padding-top: 10px;
+  .expand {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+  }
 }
 </style>

@@ -51,6 +51,9 @@
         <el-button type="success" plain @click="handleExportTemplate" :loading="exportLoading">
           <Icon icon="ep:download" class="mr-5px" /> 下载模版
         </el-button>
+        <el-button type="primary" plain @click="handleView">
+          <Icon icon="ep:calendar" class="mr-5px" /> 日历视图
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -247,6 +250,12 @@ const handleExportTemplate = async () => {
   } finally {
     exportLoading.value = false
   }
+}
+
+const handleView = () => {
+  router.push({
+    path: '/device/maintenance-schedule'
+  })
 }
 
 const handleStartMaintenance = async (id) => {

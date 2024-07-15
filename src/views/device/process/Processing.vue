@@ -96,7 +96,7 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="40" fixed="left" />
-      <el-table-column label="工单名称" align="center" prop="reason" min-width="170px" />
+      <el-table-column label="工单名称" align="center" prop="reason" min-width="200px" />
       <el-table-column
         label="设备编号"
         align="center"

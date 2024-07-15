@@ -58,4 +58,8 @@ body {
 .#{$prefix-cls}-grey-mode {
   filter: grayscale(100%);
 }
+
+.tox-tinymce-aux {
+  z-index: 9999 !important;
+}
 </style>

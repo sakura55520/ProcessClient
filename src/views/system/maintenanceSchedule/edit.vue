@@ -46,6 +46,9 @@
         >
         <el-button @click="handleRecord"><Icon icon="ep:list" class="mr-5px" /> 审批记录</el-button>
         <el-button @click="handlePreview"><Icon icon="ep:view" class="mr-5px" /> 预览</el-button>
+        <el-button type="primary" plain @click="handleView">
+          <Icon icon="ep:list" class="mr-5px" /> 列表视图
+        </el-button>
       </div>
     </el-form>
   </ContentWrap>
@@ -243,7 +246,13 @@ const handleRecord = () => {
 
 const handlePreview = () => {
   router.push({
-    path: '/system/maintenance-schedule'
+    path: '/device/maintenance-schedule'
+  })
+}
+
+const handleView = () => {
+  router.push({
+    path: '/device/maintenance'
   })
 }
 

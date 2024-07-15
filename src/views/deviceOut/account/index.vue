@@ -1,0 +1,397 @@
+<template>
+  <div class="device-container">
+    <div class="left">
+      <ContentWrap class="h-1/1 tree-container">
+        <factory-tree v-if="isExpand" ref="tree" @handleSelected="handleDeviceTreeSelected" />
+        <div class="expand">
+          <el-icon v-if="isExpand" @click="isExpand = false"><Fold /></el-icon>
+          <el-icon v-else @click="isExpand = true"><Expand /></el-icon>
+        </div>
+      </ContentWrap>
+    </div>
+    <div
+      class="right"
+      :style="{ width: isExpand ? 'calc(100% - 320px)' : 'calc(100% - 100px)' }"
+      v-if="!eqpId"
+    >
+      <ContentWrap>
+        <el-form
+          class="-mb-15px"
+          :model="queryParams"
+          ref="queryFormRef"
+          :inline="true"
+          label-width="68px"
+          @submit.native.prevent
+        >
+          <el-form-item label="设备编号" prop="eqpNumber">
+            <el-input
+              v-model="queryParams.eqpNumber"
+              placeholder="请输入设备编号"
+              clearable
+              @keyup.enter="handleQuery"
+              class="!w-240px"
+            />
+          </el-form-item>
+          <el-form-item>
+            <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
+            <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
+          </el-form-item>
+        </el-form>
+      </ContentWrap>
+      <ContentWrap>
+        <div class="devices" v-loading="loading">
+          <div
+            class="device"
+            v-for="(item, index) in list"
+            :key="index"
+            @click="handleDeviceSelect(item.id)"
+          >
+            <div class="device-title">
+              <span
+                :style="{
+                  color: getDictObj(DICT_TYPE.REPORT_EQP_STATUS, item.reportEqpStatus)?.cssClass
+                }"
+                >{{ item.eqpNumber }}</span
+              >
+              <span
+                class="tag"
+                :style="{
+                  backgroundColor: getDictObj(DICT_TYPE.REPORT_EQP_STATUS, item.reportEqpStatus)
+                    ?.cssClass,
+                  color: 'white',
+                  fontSize: '14px'
+                }"
+                >{{ item.reportEqpStatus }}</span
+              >
+            </div>
+            <el-divider class="divider" />
+            <div class="device-item"
+              ><span class="device-label">工序</span
+              ><span class="device-value">{{
+                getDictLabel(DICT_TYPE.SYSTEM_EQP_PROCESS, item.process)
+              }}</span></div
+            >
+            <div class="device-item"
+              ><span class="device-label">类别</span
+              ><span class="device-value">{{
+                getDictLabel(DICT_TYPE.SYSTEM_EQP_CATEGORY, item.category)
+              }}</span></div
+            >
+            <div class="device-item"
+              ><span class="device-label">规格型号</span
+              ><span class="device-value">
+                {{ getDictLabel(DICT_TYPE.SYSTEM_EQP_MODEL, item.eqpModel) }}
+              </span></div
+            >
+            <div class="device-item"
+              ><span class="device-label">使用部门</span
+              ><span class="device-value">{{
+                getDictLabel(DICT_TYPE.SYSTEM_EQP_DEPARTMENT, item.dept?.name)
+              }}</span></div
+            >
+          </div>
+        </div>
+        <Pagination
+          :total="total"
+          :page-sizes="[15, 30, 50, 100]"
+          v-model:page="queryParams.pageNo"
+          v-model:limit="queryParams.pageSize"
+          @pagination="getList"
+        />
+      </ContentWrap>
+    </div>
+    <div
+      class="right"
+      :style="{ width: isExpand ? 'calc(100% - 320px)' : 'calc(100% - 100px)' }"
+      v-else
+    >
+      <ContentWrap>
+        <div class="btn">
+          <el-button class="refresh" @click="handleRefresh">
+            <el-icon size="18"><RefreshRight /></el-icon>
+            <span>刷新</span> </el-button
+          ><el-button @click="handleBack"
+            ><el-icon size="18"><Back /></el-icon> <span>返回</span></el-button
+          ></div
+        >
+        <el-tabs v-model="activeName" @tab-change="tabChange">
+          <el-tab-pane label="基本信息" name="basic">
+            <Basic ref="basic" :eqpId="eqpId" />
+          </el-tab-pane>
+          <el-tab-pane label="点检记录" name="check">
+            <Check
+              ref="check"
+              :eqpId="eqpId"
+              @openFormDetail="openFormDetail"
+              @handleSelected="handleRecordSelected"
+            />
+          </el-tab-pane>
+          <el-tab-pane label="保养记录" name="maintanence">
+            <Maintanence
+              ref="maintanence"
+              :eqpId="eqpId"
+              @openFormDetail="openFormDetail"
+              @handleSelected="handleRecordSelected"
+            />
+          </el-tab-pane>
+          <el-tab-pane label="维修记录" name="repair">
+            <Repair
+              ref="repair"
+              :eqpId="eqpId"
+              @openFormDetail="openFormDetail"
+              @handleSelected="handleRecordSelected"
+            />
+          </el-tab-pane>
+          <el-tab-pane label="关键备件" name="life">
+            <Life ref="life" :eqpId="eqpId" />
+          </el-tab-pane>
+        </el-tabs>
+      </ContentWrap>
+      <ProcessInstanceTasks
+        v-if="records.includes(activeName)"
+        :loading="tasksLoad"
+        :tasks="tasks"
+      />
+    </div>
+  </div>
+  <FormDetail ref="FormDetailRef" />
+</template>
+
+<script lang="ts" setup>
+import { DICT_TYPE, getDictLabel, getDictObj } from '@/utils/dict'
+import { ref, reactive } from 'vue'
+import { ElMessage } from 'element-plus'
+import Basic from './Basic.vue'
+import Repair from './Repair.vue'
+import Check from './Check.vue'
+import Maintanence from './Maintanence.vue'
+import Life from './Life.vue'
+import FormDetail from './FormDetail.vue'
+import * as DeviceApi from '@/api/model/device'
+import * as TaskApi from '@/api/bpm/task'
+import * as FactoryApi from '@/api/model/factory'
+import dayjs from 'dayjs'
+import ProcessInstanceTasks from '@/components/ProcessInstanceTasks/ProcessInstanceTasks.vue'
+import { isEmpty } from 'lodash-es'
+
+defineOptions({ name: 'DeviceAccount' })
+
+const message = useMessage() // 消息弹窗
+
+const records = ref(['check', 'maintanence', 'repair'])
+
+const isExpand = ref(true)
+const basic = ref()
+const check = ref()
+const maintanence = ref()
+const repair = ref()
+const life = ref()
+
+const activeName = ref('basic')
+const eqpId = ref()
+
+const loading = ref(true) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref([]) // 列表的数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 15,
+  eqpNumber: '',
+  treeIds: ''
+})
+const queryFormRef = ref() // 搜索的表单
+const tree = ref()
+
+const FormDetailRef = ref()
+const openFormDetail = (id) => {
+  FormDetailRef.value.dialogVisible = true
+  FormDetailRef.value.orderId = id
+}
+
+const tasksLoad = ref(false) // 任务的加载中
+const tasks = ref<any[]>([]) // 任务列表
+
+/** 加载任务列表 */
+const getTaskList = async (id) => {
+  try {
+    // 获得未取消的任务
+    tasksLoad.value = true
+    const data = await TaskApi.getTaskListByProcessInstanceId(id)
+    tasks.value = []
+
+    data.forEach((task) => {
+      if (task.result !== 4) {
+        tasks.value.push(task)
+      }
+    })
+
+    tasks.value.sort((a, b) => {
+      if (a.endTime && b.endTime) {
+        return a.endTime - b.endTime
+      } else if (a.endTime) {
+        return -1
+      } else if (b.endTime) {
+        return 1
+      } else {
+        return a.createTime - b.createTime
+      }
+    })
+  } finally {
+    tasksLoad.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 查询列表 */
+const getList = async () => {
+  loading.value = true
+  try {
+    const data = await DeviceApi.getDevicePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 处理设备树被点击 */
+const handleDeviceTreeSelected = async (row) => {
+  const ids = await tree.value.getIdsById(row)
+  queryParams.treeIds = ids.join(',')
+  queryParams.pageNo = 1
+  await getList()
+}
+
+const handleRecordSelected = (row) => {
+  if (!row) return
+  getTaskList(row.processInstanceId)
+}
+
+const handleRefresh = () => {
+  if (!eqpId.value) return
+  basic.value.getEqpDetail()
+  check.value.getList()
+  maintanence.value.getList()
+  repair.value.getList()
+  life.value.getList()
+  message.success('刷新成功')
+}
+
+const handleBack = () => {
+  eqpId.value = null
+}
+
+const tabChange = () => {
+  tasks.value = []
+  check.value.setCurrentRow()
+  maintanence.value.setCurrentRow()
+  repair.value.setCurrentRow()
+}
+
+const handleDeviceSelect = (id) => {
+  eqpId.value = id
+}
+
+onMounted(async () => {
+  const ids = await tree.value.getIdsById()
+  queryParams.treeIds = ids.join(',')
+  await getList()
+})
+</script>
+<style lang="scss" scoped>
+.device-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .device {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    .tree {
+      width: 200px;
+    }
+  }
+}
+.device-container {
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  .right {
+    position: relative;
+  }
+}
+
+.devices {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  overflow: auto;
+  padding: 5px;
+  .device {
+    min-width: 200px;
+    cursor: pointer;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow: 0 0 5px 1px #d6d6d6;
+    .device-title {
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      .tag {
+        color: white;
+        padding: 3px 8px;
+        border-radius: 8px;
+      }
+    }
+    .device-item {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      .device-label {
+        flex: 1;
+      }
+      .device-value {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+.divider {
+  margin: 8px 0px;
+}
+
+.btn {
+  position: absolute;
+  right: 20px;
+  top: 30px;
+  z-index: 999;
+}
+
+.tree-container {
+  position: relative;
+  padding-top: 10px;
+  .expand {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+  }
+}
+</style>
