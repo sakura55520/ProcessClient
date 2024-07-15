@@ -122,6 +122,7 @@ const formData = ref<any>({
   formType: 10,
   name: '',
   modelId: undefined,
+  model: undefined,
   category: undefined,
   description: '',
   assigns: [],
@@ -159,6 +160,7 @@ const getModelList = async () => {
     modelList.value = data.list
     if (modelList.value.every((item) => item.id != formData.value.modelId)) {
       formData.value.modelId = undefined
+      formData.value.model = undefined
       formData.value.assigns = []
     }
   } else modelList.value = []
@@ -324,6 +326,7 @@ const resetForm = () => {
     assigns: [],
     formId: '',
     modelId: undefined,
+    model: undefined,
     formCustomCreatePath: '',
     formCustomViewPath: '',
     processTreeId: undefined,
@@ -357,6 +360,7 @@ const getTaskAssignRuleList = async () => {
 }
 
 const handleModelIdChange = () => {
+  formData.value.model = modelList.value.find((item) => item.id === formData.value.modelId)
   getTaskAssignRuleList()
 }
 
