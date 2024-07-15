@@ -33,19 +33,6 @@
       <el-form-item label="流程分类" prop="processTreeId">
         <process-tree-select v-model:modelValue="formData.processTreeId" />
       </el-form-item>
-      <el-form-item v-if="showDevice" label="设备" prop="eqpIds">
-        <device-tree-select-virtual
-          v-model:modelValue="formData.eqpIds"
-          :selectKey="true"
-          :multiple="true"
-          :checkable="true"
-        />
-      </el-form-item>
-      <el-form-item v-if="showJob" label="定时任务" prop="quartzId">
-        <el-select v-model="formData.quartzId" clearable style="width: 100%">
-          <el-option v-for="job in jobList" :key="job.id" :label="job.name" :value="job.id" />
-        </el-select>
-      </el-form-item>
       <el-form-item label="流程描述" prop="description">
         <el-input v-model="formData.description" clearable type="textarea" />
       </el-form-item>
