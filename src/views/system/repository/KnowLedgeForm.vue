@@ -21,7 +21,7 @@
         <el-input v-model="formData.keyWord" clearable placeholder="请输入关键词" />
       </el-form-item>
       <el-form-item label="知识内容" prop="content">
-        <Editor
+        <!-- <Editor
           api-key="zcmn3jhw3gj6x1n0og69jux5ls2mhdkf6o62uigchm2jt7m8"
           v-model="formData.content"
           :init="{
@@ -35,7 +35,8 @@
               'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
             branding: false
           }"
-        />
+        /> -->
+        <Editor v-model="formData.content" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -47,7 +48,7 @@
 <script lang="ts" setup>
 import { dayjs } from 'element-plus'
 import * as RepositoryApi from '@/api/system/repository'
-import Editor from '@tinymce/tinymce-vue'
+// import Editor from '@tinymce/tinymce-vue'
 
 defineOptions({ name: 'KnowLedgeForm' })
 
