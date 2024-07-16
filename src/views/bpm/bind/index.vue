@@ -160,6 +160,14 @@
               >
                 修改规则
               </el-button>
+              <el-button
+                link
+                type="primary"
+                @click="handleDeploy(scope.row)"
+                v-hasPermi="['bpm:model:deploy']"
+              >
+                发布流程
+              </el-button>
               <!-- <el-button
                 link
                 type="primary"
@@ -234,6 +242,7 @@ import { MyProcessViewer } from '@/components/bpmnProcessDesigner/package'
 import * as BindApi from '@/api/bpm/bind'
 import * as FormApi from '@/api/bpm/form'
 import * as ProcessApi from '@/api/model/process'
+import * as ModelApi from '@/api/bpm/model'
 import BindForm from './BindForm.vue'
 import BindImportForm from '@/views/bpm/bind/BindImportForm.vue'
 import ProcessTree from '@/components/ProcessTree/ProcessTree.vue'
@@ -451,7 +460,7 @@ const handleDeploy = async (row) => {
     // 删除的二次确认
     await message.confirm('是否部署该流程！！')
     // 发起部署
-    await BindApi.deployBind(row.id)
+    await ModelApi.deployModel(row.modelId)
     message.success(t('部署成功'))
     // 刷新列表
     await getList()
