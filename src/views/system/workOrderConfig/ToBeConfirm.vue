@@ -161,6 +161,13 @@
           >
         </template>
       </el-table-column>
+      <el-table-column
+        label="拒绝/撤回理由"
+        align="center"
+        prop="withdrawReason"
+        width="250px"
+        :show-overflow-tooltip="true"
+      />
       <!-- <el-table-column
         label="结束时间"
         align="center"
