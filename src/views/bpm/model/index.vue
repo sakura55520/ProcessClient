@@ -248,7 +248,7 @@
   <ModelImportForm ref="importFormRef" @success="getList" :processTypeMap="processTypeMap" />
 
   <!-- 弹窗：表单详情 -->
-  <Dialog title="表单详情" v-model="formDetailVisible" width="800">
+  <Dialog title="表单详情" v-model="formDetailVisible" width="90%">
     <m-form-render
       v-loading="isLoading"
       :element-loading-text="loadingText"
