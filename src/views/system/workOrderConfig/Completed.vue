@@ -199,7 +199,7 @@
             inline-prompt
             active-text="是"
             inactive-text="否"
-            @change="handleSetDisplay(!scope.row.displayFlag, scope.row.id)"
+            @change="(val) => handleSetDisplay(val, scope.row.id)"
           />
         </template>
       </el-table-column>
