@@ -36,7 +36,7 @@
               type="primary"
               plain
               @click="openForm('create')"
-              v-hasPermi="['bpm:model:create']"
+              v-hasPermi="['system:knowledge:create']"
             >
               <Icon icon="ep:plus" class="mr-5px" /> 新建知识库
             </el-button>
@@ -86,7 +86,7 @@
                 link
                 type="primary"
                 @click="openForm('update', scope.row)"
-                v-hasPermi="['bpm:model:update']"
+                v-hasPermi="['system:knowledge:update']"
               >
                 编辑
               </el-button>
@@ -95,7 +95,7 @@
                 link
                 type="primary"
                 @click="handleOnlineOrOffline(scope.row.id, 1)"
-                v-hasPermi="['bpm:model:update']"
+                v-hasPermi="['system:knowledge:update']"
               >
                 发布
               </el-button>
@@ -104,7 +104,7 @@
                 link
                 type="primary"
                 @click="handleOnlineOrOffline(scope.row.id, 0)"
-                v-hasPermi="['bpm:model:update']"
+                v-hasPermi="['system:knowledge:update']"
               >
                 下线
               </el-button>
@@ -112,7 +112,7 @@
                 link
                 type="primary"
                 @click="openKnowLedgeList(scope.row)"
-                v-hasPermi="['bpm:model:delete']"
+                v-hasPermi="['system:knowledge:update']"
               >
                 知识
               </el-button>
@@ -120,7 +120,7 @@
                 link
                 type="danger"
                 @click="handleDelete(scope.row.id)"
-                v-hasPermi="['bpm:model:delete']"
+                v-hasPermi="['system:knowledge:delete']"
               >
                 删除
               </el-button>
