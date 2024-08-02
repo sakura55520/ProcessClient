@@ -129,3 +129,31 @@ export const getTaskTime = (params) => {
 export const updateTaskTime = (data) => {
   return request.post({ url: `/bpm/device-${data.processTypeKey}/updateTime`, data:data.list })
 }
+
+export const getStatusModelPage = (params) => {
+  return request.get({ url: `/system/eqp-status-model/page`, params })
+}
+
+export const getStatusModel = (params) => {
+  return request.get({ url: `/system/eqp-status-model/get`, params })
+}
+
+export const createStatusModel = (data) => {
+  return request.post({ url: `/system/eqp-status-model/create`, data })
+}
+
+export const updateStatusModel = (data) => {
+  return request.put({ url: `/system/eqp-status-model/update`, data })
+}
+
+export const deleteStatusModel = (params) => {
+  return request.delete({ url: `/system/eqp-status-model/delete`, params })
+}
+
+export const getDefinition = (params) => {
+  return request.get({ url: `/system/eqp-status-model/getDefinition`, params })
+}
+
+export const updateStatus = (data) => {
+  return request.put({ url: `/system/eqp-status-model/change`, data })
+}
