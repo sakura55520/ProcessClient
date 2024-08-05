@@ -1,5 +1,18 @@
 <template>
   <ContentWrap v-loading="loading">
+    <div class="status">
+      <span
+        class="tag"
+        :style="{
+          backgroundColor: eqp.color,
+          color: 'white',
+          fontSize: '14px'
+        }"
+      >
+        {{ eqp.reportEqpStatus }}
+      </span>
+      <el-button type="text" :icon="Edit" @click="openForm(eqp)" />
+    </div>
     <div class="device">
       <div class="info">
         <div class="label">设备编号</div>
@@ -127,6 +140,7 @@
         </div>
       </div>
     </div>
+    <StatusForm ref="statusFormRef" @success="handleSuccess" />
   </ContentWrap>
 </template>
 <script lang="ts" setup>
@@ -137,6 +151,8 @@ import dayjs from 'dayjs'
 import { isEmpty } from 'lodash-es'
 import * as FactoryApi from '@/api/model/factory'
 import { downloadByUrl } from '@/utils/filt'
+import { Edit } from '@element-plus/icons-vue'
+import StatusForm from './StatusForm.vue'
 
 defineOptions({ name: 'Basic' })
 const props = defineProps({
@@ -202,6 +218,15 @@ const handleDownload = (uploadFile) => {
 defineExpose({ getEqpDetail })
 
 const treeMap = ref({})
+
+const statusFormRef = ref()
+const openForm = (row) => {
+  statusFormRef.value.open(row)
+}
+
+const handleSuccess = () => {
+  getEqpDetail()
+}
 
 const handleTree = (treeData) => {
   treeData.forEach((item) => {
@@ -295,5 +320,16 @@ watch(
   align-items: center;
   min-height: 360px;
   color: #8f8f8f;
+}
+
+.status {
+  width: 100%;
+  text-align: right;
+  .tag {
+    color: white;
+    padding: 3px 8px;
+    border-radius: 8px;
+    margin-right: 10px;
+  }
 }
 </style>

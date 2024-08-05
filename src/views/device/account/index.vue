@@ -49,15 +49,14 @@
             <div class="device-title">
               <span
                 :style="{
-                  color: getDictObj(DICT_TYPE.REPORT_EQP_STATUS, item.reportEqpStatus)?.cssClass
+                  color: item.color
                 }"
                 >{{ item.eqpNumber }}</span
               >
               <span
                 class="tag"
                 :style="{
-                  backgroundColor: getDictObj(DICT_TYPE.REPORT_EQP_STATUS, item.reportEqpStatus)
-                    ?.cssClass,
+                  backgroundColor: item.color,
                   color: 'white',
                   fontSize: '14px'
                 }"
@@ -290,6 +289,7 @@ const handleRefresh = () => {
 
 const handleBack = () => {
   eqpId.value = null
+  getList()
 }
 
 const tabChange = () => {

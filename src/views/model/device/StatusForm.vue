@@ -191,7 +191,6 @@ const addStatusDefinition = () => {
 
 const deleteStatusDefinition = (index) => {
   formData.value.definitionList.splice(index, 1)
-  console.log(formData.value.definitionList)
   mutexTableList.value.splice(index, 1)
   mutexTableList.value.forEach((item) => {
     item.splice(index, 1)
