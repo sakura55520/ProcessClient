@@ -46,7 +46,7 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 
-const statusList = ref([])
+const statusList = ref<any[]>([])
 
 /** 打开弹窗 */
 const open = async (row) => {
@@ -70,6 +70,9 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
+    formData.value.logic = statusList.value.find(
+      (item) => item.statusName == formData.value.status
+    )?.logic
     await DeviceApi.updateStatus(formData.value)
     message.success(t('common.updateSuccess'))
 
