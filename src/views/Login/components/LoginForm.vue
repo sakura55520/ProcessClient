@@ -154,7 +154,6 @@ import * as authUtil from '@/utils/auth'
 import { usePermissionStore } from '@/store/modules/permission'
 import * as LoginApi from '@/api/login'
 import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
-import { required } from '@/utils/formRules'
 
 defineOptions({ name: 'LoginForm' })
 
@@ -176,9 +175,24 @@ const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.LOGIN)
 
 const LoginRules = {
-  tenantName: [required],
-  username: [required],
-  password: [required]
+  tenantName: [
+    {
+      required: true,
+      message: '租户不能为空'
+    }
+  ],
+  username: [
+    {
+      required: true,
+      message: '用户名不能为空'
+    }
+  ],
+  password: [
+    {
+      required: true,
+      message: '密码不能为空'
+    }
+  ]
 }
 const loginData = reactive({
   isShowPassword: false,
