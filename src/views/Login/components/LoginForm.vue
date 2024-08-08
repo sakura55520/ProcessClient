@@ -154,6 +154,7 @@ import * as authUtil from '@/utils/auth'
 import { usePermissionStore } from '@/store/modules/permission'
 import * as LoginApi from '@/api/login'
 import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
+import { required } from '@/utils/formRules'
 
 defineOptions({ name: 'LoginForm' })
 
