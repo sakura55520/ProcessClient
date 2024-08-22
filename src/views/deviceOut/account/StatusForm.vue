@@ -15,8 +15,8 @@
           :value="item.statusName"
         >
           <div class="status-item">
-            <div> {{ item.statusName }}</div>
             <div class="tag" :style="{ backgroundColor: item.color }"></div>
+            <div> {{ item.statusName }}</div>
           </div>
         </el-radio>
       </el-radio-group>
@@ -98,7 +98,7 @@ const resetForm = () => {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding-left: 70px;
+  padding-left: 30px;
   .status-item {
     display: flex;
     align-items: center;

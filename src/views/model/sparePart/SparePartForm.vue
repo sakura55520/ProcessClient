@@ -50,7 +50,12 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="规格型号" prop="repairModel">
-            <el-select class="select" v-model="formData.repairModel" placeholder="请选择规格型号">
+            <el-select
+              class="select"
+              v-model="formData.repairModel"
+              placeholder="请选择规格型号"
+              filterable
+            >
               <el-option
                 v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_REPAIR_MODEL)"
                 :key="dict.value"
