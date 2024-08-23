@@ -32,6 +32,19 @@
               class="!w-240px"
             />
           </el-form-item>
+          <el-form-item label="状态" prop="status">
+            <el-select
+              v-model="queryParams.status"
+              placeholder="请选择状态"
+              clearable
+              class="!w-280px"
+              multiple
+              collapse-tags
+              max-collapse-tags="2"
+            >
+              <el-option v-for="item in statusList" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
           <el-form-item>
             <el-button @click="handleQuery"><Icon icon="ep:search" />搜索</el-button>
             <el-button @click="resetQuery"><Icon icon="ep:refresh" />重置</el-button>
@@ -196,7 +209,8 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 15,
   eqpNumber: '',
-  treeIds: ''
+  treeIds: '',
+  status: ['生产']
 })
 const queryFormRef = ref() // 搜索的表单
 const tree = ref()
@@ -256,7 +270,11 @@ const resetQuery = () => {
 const getList = async () => {
   loading.value = true
   try {
-    const data = await DeviceApi.getDevicePage(queryParams)
+    let params = {
+      ...queryParams,
+      status: queryParams.status.join(',')
+    }
+    const data = await DeviceApi.getDevicePage(params)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -303,10 +321,18 @@ const handleDeviceSelect = (id) => {
   eqpId.value = id
 }
 
+const statusList = ref([])
+const getStatusList = () => {
+  DeviceApi.getStatusList({}).then((res) => {
+    statusList.value = res
+  })
+}
+
 onMounted(async () => {
   const ids = await tree.value.getIdsById()
   queryParams.treeIds = ids.join(',')
   await getList()
+  getStatusList()
 })
 </script>
 <style lang="scss" scoped>

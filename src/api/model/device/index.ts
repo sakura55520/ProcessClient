@@ -157,3 +157,7 @@ export const getDefinition = (params) => {
 export const updateStatus = (params) => {
   return request.put({ url: `/system/eqp-status-model/change`, params })
 }
+
+export const getStatusList = (params) => {
+  return request.get({ url: `/system/eqp/getAllStatus`, params })
+}
