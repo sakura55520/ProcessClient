@@ -333,7 +333,7 @@ const handleBatchSetDisplay = async (displayFlag, ids) => {
     message.warning('请选择工单')
     return
   }
-  await message.delConfirm()
+  await message.delConfirm('是否禁用所选中数据?')
   const params = {
     ids,
     displayFlag,
