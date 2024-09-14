@@ -47,19 +47,11 @@
                 </el-tooltip>
               </div>
             </template>
-            <el-select
+            <dict-select
               class="select"
               v-model="formData.process"
-              placeholder="请选择工序"
-              filterable
-            >
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_PROCESS)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
+              :type="DICT_TYPE.SYSTEM_EQP_PROCESS"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -85,19 +77,11 @@
                 </el-tooltip>
               </div>
             </template>
-            <el-select
+            <dict-select
               class="select"
               v-model="formData.category"
-              placeholder="请选择类别"
-              filterable
-            >
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_CATEGORY)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
+              :type="DICT_TYPE.SYSTEM_EQP_CATEGORY"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -127,19 +111,11 @@
                 </el-tooltip>
               </div>
             </template>
-            <el-select
+            <dict-select
               class="select"
               v-model="formData.eqpModel"
-              placeholder="请选择规格型号"
-              filterable
-            >
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_MODEL)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
+              :type="DICT_TYPE.SYSTEM_EQP_MODEL"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -169,19 +145,11 @@
                 </el-tooltip>
               </div>
             </template>
-            <el-select
+            <dict-select
               class="select"
               v-model="formData.eqpType"
-              placeholder="请选择设备类型"
-              filterable
-            >
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_TYPE)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
+              :type="DICT_TYPE.SYSTEM_EQP_TYPE"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -248,19 +216,11 @@
                 </el-tooltip>
               </div>
             </template>
-            <el-select
+            <dict-select
               class="select"
               v-model="formData.eqpStatus"
-              placeholder="请选择设备状态"
-              filterable
-            >
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_EQPSTATUS)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
+              :type="DICT_TYPE.SYSTEM_EQP_EQPSTATUS"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -352,19 +312,11 @@
                 </el-tooltip>
               </div>
             </template>
-            <el-select
+            <dict-select
               class="select"
               v-model="formData.department"
-              placeholder="请选择部门"
-              filterable
-            >
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_EQP_DEPARTMENT)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value + ''"
-              />
-            </el-select>
+              :type="DICT_TYPE.SYSTEM_EQP_DEPARTMENT"
+            />
           </el-form-item>
         </el-col>
       </el-row>
