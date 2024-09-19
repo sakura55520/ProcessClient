@@ -62,4 +62,8 @@ body {
 .tox-tinymce-aux {
   z-index: 9999 !important;
 }
+
+.red {
+  color: red;
+}
 </style>
