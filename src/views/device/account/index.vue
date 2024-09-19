@@ -210,7 +210,7 @@ const queryParams = reactive({
   pageSize: 15,
   eqpNumber: '',
   treeIds: '',
-  status: ['生产']
+  status: []
 })
 const queryFormRef = ref() // 搜索的表单
 const tree = ref()
