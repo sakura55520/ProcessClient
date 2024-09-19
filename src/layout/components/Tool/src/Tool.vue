@@ -128,7 +128,7 @@ onMounted(async () => {
           </div>
           <div>
             <div class="tool-title">
-              <el-icon><Open /></el-icon>
+              <el-icon><Document /></el-icon>
               资料库
             </div>
             <div>
@@ -149,6 +149,12 @@ onMounted(async () => {
                 @click="push('/system/work-order-config')"
                 >工单记录配置</div
               >
+              <!-- <div
+                v-if="checkMenu('设备卡片信息')"
+                class="tool-value"
+                @click="push('/system/device-card-config')"
+                >设备卡片信息</div
+              > -->
             </div>
           </div>
         </div>
