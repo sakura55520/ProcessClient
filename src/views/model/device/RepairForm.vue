@@ -103,7 +103,7 @@ const submitForm = async () => {
 const getRepairs = async () => {
   const data = await SparePartApi.getSparePartAll()
   repairList.value = data.map((item) => ({
-    label: item.repairName,
+    label: `${item.repairName}(${item.repairNumber})`,
     value: item.id
   }))
 }
