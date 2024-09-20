@@ -1,7 +1,21 @@
 <template>
   <div class="process-container">
     <div class="left">
-      <ContentWrap class="h-1/1"> 123 </ContentWrap>
+      <ContentWrap class="h-1/1">
+        <el-tree
+          style="max-width: 600px"
+          :allow-drop="allowDrop"
+          :allow-drag="allowDrag"
+          :data="data"
+          draggable
+          default-expand-all
+          node-key="id"
+          @node-drop="handleDrop"
+          :props="{
+            label: 'fieldName'
+          }"
+        />
+      </ContentWrap>
     </div>
     <div class="right">
       <ContentWrap> 123 </ContentWrap>
@@ -11,45 +25,28 @@
 <script lang="ts" setup>
 import * as DeviceApi from '@/api/model/device'
 import { throttle } from 'lodash-es'
+import type { AllowDropType, NodeDropType } from 'element-plus/es/components/tree/src/tree.type'
+
+const noDragList = ['eqpNumber', 'eqpName', 'eqpStatus']
 
 defineOptions({ name: 'DeviceCardConfig' })
-const activeName = ref('tobeConfirm')
-const processType = ref({
-  bpmProcessTreeId: undefined,
-  processTypeKey: ''
-})
 
-const countMap = ref({
-  0: 0,
-  1: 0,
-  10: 0
-})
+const data = ref([])
 
-const handleSelected = async (row) => {
-  let processTypeKey = ''
-  if (row.dictValue === '设备保养' || row.dictType === 'process_maintanence_type')
-    processTypeKey = 'maintanence'
-  if (row.dictValue === '设备点检' || row.dictType === 'process_check_type')
-    processTypeKey = 'check'
-  if (row.dictValue === '设备维修' || row.dictType === 'process_repair_type')
-    processTypeKey = 'repair'
-  processType.value = {
-    bpmProcessTreeId: row.id,
-    processTypeKey
-  }
+const allowDrop = (draggingNode: Node, dropNode: Node, type: AllowDropType) => {
+  return type !== 'inner' && !noDragList.includes(dropNode.data.field)
+}
+const allowDrag = (draggingNode: Node) => {
+  return !noDragList.includes(draggingNode.data.field)
 }
 
-const getProcessCount = throttle(
-  ({ bpmProcessTreeId, processTypeKey }) => {
-    DeviceApi.getProcessCount({ processTreeId: bpmProcessTreeId, processTypeKey }).then((data) => {
-      data?.forEach((item) => {
-        countMap.value[item.id] = item.count
-      })
-    })
-  },
-  100,
-  { trailing: false }
-)
+const getCardConfig = async () => {
+  data.value = await DeviceApi.getCardConfig({})
+}
+
+onMounted(() => {
+  getCardConfig()
+})
 </script>
 <style lang="scss" scoped>
 .process-container {

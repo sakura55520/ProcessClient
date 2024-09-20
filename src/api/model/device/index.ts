@@ -161,3 +161,11 @@ export const updateStatus = (params) => {
 export const getStatusList = (params) => {
   return request.get({ url: `/system/eqp/getAllStatus`, params })
 }
+
+export const getCardConfig = (params) => {
+  return request.get({ url: `/system/eqp/getCardConfig`, params })
+}
+
+export const updateCardConfig = (data) => {
+  return request.post({ url: `/system/eqp/updateCardConfig`, data })
+}
