@@ -149,12 +149,20 @@ onMounted(async () => {
                 @click="push('/system/work-order-config')"
                 >工单记录配置</div
               >
-              <!-- <div
+            </div>
+          </div>
+          <div>
+            <div class="tool-title">
+              <el-icon><Star /></el-icon>
+              个性化配置
+            </div>
+            <div>
+              <div
                 v-if="checkMenu('设备卡片信息')"
                 class="tool-value"
                 @click="push('/system/device-card-config')"
                 >设备卡片信息</div
-              > -->
+              >
             </div>
           </div>
         </div>

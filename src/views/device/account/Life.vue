@@ -95,7 +95,14 @@ const getList = async () => {
   loading.value = true
   try {
     const data = await DeviceApi.getRepairLifePage(queryParams)
-    tableDatas.value = data.list || []
+    let list = data.list || []
+    let expiredList = []
+    let normalList = []
+    list.forEach((item) => {
+      if (Number(item.life) <= 0) expiredList.push(item)
+      else normalList.push(item)
+    })
+    tableDatas.value = [...expiredList, ...normalList]
     total.value = data.total
   } finally {
     loading.value = false

@@ -5,7 +5,7 @@
     >
   </div>
   <ContentWrap>
-    <el-table ref="table" v-loading="loading" :data="tableDatas">
+    <el-table ref="table" v-loading="loading" :data="tableDatas" :row-class-name="fnRowClass">
       <el-table-column label="组件" align="center" prop="component" min-width="200" fixed="left">
         <template #default="scope">
           {{ scope.row.component || '未知' }}
@@ -95,7 +95,14 @@ const getList = async () => {
   loading.value = true
   try {
     const data = await DeviceApi.getRepairLifePage(queryParams)
-    tableDatas.value = data.list || []
+    let list = data.list || []
+    let expiredList = []
+    let normalList = []
+    list.forEach((item) => {
+      if (Number(item.life) <= 0) expiredList.push(item)
+      else normalList.push(item)
+    })
+    tableDatas.value = [...expiredList, ...normalList]
     total.value = data.total
   } finally {
     loading.value = false
@@ -103,6 +110,10 @@ const getList = async () => {
 }
 
 defineExpose({ getList })
+
+const fnRowClass = ({ row }) => {
+  return Number(row.life) <= 0 ? 'red' : ''
+}
 
 watch(
   () => props.eqpId,
