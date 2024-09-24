@@ -96,7 +96,9 @@ const handleChange = throttle(
 
 const getCardConfig = async () => {
   const list = await DeviceApi.getCardConfig({})
-  data.value = list.map((item) => ({ ...item, value: item.fieldName }))
+  data.value = list
+    .map((item) => ({ ...item, value: item.fieldName }))
+    .sort((a, b) => a.sort - b.sort)
 }
 
 const dragList = computed(() => {
