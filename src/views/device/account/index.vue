@@ -28,6 +28,13 @@
           label-width="68px"
           @submit.native.prevent
         >
+          <el-form-item label="层级" prop="treeId">
+            <factory-tree-select
+              v-model:modelValue="queryParams.treeId"
+              @handleSelected="handleDeviceTreeSelected"
+              class="!w-240px"
+            />
+          </el-form-item>
           <el-form-item label="设备编号" prop="eqpNumber">
             <el-input
               v-model="queryParams.eqpNumber"
@@ -202,6 +209,7 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10000,
   eqpNumber: '',
+  treeId: null,
   treeIds: '',
   status: []
 })
@@ -300,8 +308,8 @@ const handleScrollToNode = async (row) => {
 }
 
 /** 处理设备树被点击 */
-const handleDeviceTreeSelected = async (row) => {
-  const ids = await tree.value.getIdsById(row)
+const handleDeviceTreeSelected = async () => {
+  const ids = await tree.value.getIdsById(queryParams.treeId)
   queryParams.treeIds = ids.join(',')
   queryParams.pageNo = 1
   await getList()
