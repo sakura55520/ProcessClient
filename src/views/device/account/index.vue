@@ -355,11 +355,11 @@ const getStatusList = () => {
 
 const handleTree = (treeData, areas, paths) => {
   treeData.forEach((item) => {
-    paths += (paths ? ' > ' : '') + item.name
-    areas.push({ paths, devices: deviceMap.value[item.id] })
+    const currentPaths = paths + (paths ? ' > ' : '') + item.name
+    areas.push({ paths: currentPaths, devices: deviceMap.value[item.id] })
 
     if (!isEmpty(item.childrenTrees)) {
-      handleTree(item.childrenTrees, areas, paths)
+      handleTree(item.childrenTrees, areas, currentPaths)
     }
   })
 }

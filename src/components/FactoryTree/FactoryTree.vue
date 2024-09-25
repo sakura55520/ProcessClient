@@ -134,12 +134,12 @@ const handleTree = (treeData, newTree, levels, leafs, paths) => {
     if (item.levelName && !levels.includes(item.levelName)) levels.push(item.levelName)
     if (item.eqpId) leafs.push(item)
 
-    paths += (paths ? ' > ' : '') + item.name
-    item.paths = paths
+    const currentPaths = paths + (paths ? ' > ' : '') + item.name
+    item.paths = currentPaths
 
     let node = { ...item, children: [] }
     if (!isEmpty(item.childrenTrees))
-      handleTree(item.childrenTrees, node.children, levels, leafs, paths)
+      handleTree(item.childrenTrees, node.children, levels, leafs, currentPaths)
 
     newTree.push(node)
   })
