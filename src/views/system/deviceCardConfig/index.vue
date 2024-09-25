@@ -42,10 +42,10 @@
         <div class="right-title">设备卡片预览</div>
         <div class="device">
           <div class="device-title">
-            <span v-if="eqpName.enabled">{{ eqpName.value }}</span>
+            <span v-if="eqpNumber.enabled">{{ eqpNumber.value }}</span>
             <span v-if="eqpStatus.enabled" class="tag">{{ eqpStatus.value }}</span>
           </div>
-          <span v-if="eqpNumber.enabled">{{ eqpNumber.value }}</span>
+          <span v-if="eqpName.enabled">{{ eqpName.value }}</span>
           <el-divider class="divider" />
           <div v-for="(item, index) in dragList" :key="index">
             <div class="device-item" v-if="item.enabled">
@@ -178,7 +178,6 @@ onMounted(() => {
         align-items: center;
         gap: 4px;
         justify-content: space-between;
-        margin-bottom: 5px;
         .tag {
           padding: 3px 8px;
           border-radius: 8px;

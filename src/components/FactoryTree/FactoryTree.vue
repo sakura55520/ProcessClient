@@ -38,6 +38,7 @@
           :expand-on-click-node="false"
           :filter-node-method="filterNode"
           :default-expanded-keys="[0]"
+          :default-expand-all="defaultExpandAll"
           @check-change="handleCheckChange"
           @current-change="handleCurrentChange"
           node-key="id"
@@ -57,7 +58,8 @@ import { isEmpty, throttle, cloneDeep } from 'lodash-es'
 
 defineProps({
   checkable: Boolean,
-  editable: Boolean
+  editable: Boolean,
+  defaultExpandAll: Boolean
 })
 
 const emits = defineEmits(['handleSelected', 'handleChecked'])

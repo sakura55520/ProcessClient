@@ -1,8 +1,13 @@
 <template>
   <div class="device-container">
     <div class="left">
-      <ContentWrap class="h-1/1 tree-container">
-        <factory-tree v-if="isExpand" ref="tree" @handleSelected="handleScrollToNode" />
+      <ContentWrap class="h-1/1 tree-scroll tree-container">
+        <factory-tree
+          v-if="isExpand"
+          ref="tree"
+          @handleSelected="handleScrollToNode"
+          :default-expand-all="true"
+        />
         <div class="expand">
           <el-icon v-if="isExpand" @click="isExpand = false"><Fold /></el-icon>
           <el-icon v-else @click="isExpand = true"><Expand /></el-icon>
@@ -69,12 +74,14 @@
                 >
                   <div class="device-title">
                     <span
+                      v-if="eqpNumber.enabled"
                       :style="{
                         color: item.color
                       }"
                       >{{ item.eqpNumber }}</span
                     >
                     <span
+                      v-if="eqpStatus.enabled"
                       class="tag"
                       :style="{
                         backgroundColor: item.color,
@@ -84,31 +91,14 @@
                       >{{ item.reportEqpStatus }}</span
                     >
                   </div>
+                  <span v-if="eqpName.enabled">{{ item.eqpName }}</span>
                   <el-divider class="divider" />
-                  <div class="device-item"
-                    ><span class="device-label">工序</span
-                    ><span class="device-value">{{
-                      getDictLabel(DICT_TYPE.SYSTEM_EQP_PROCESS, item.process)
-                    }}</span></div
-                  >
-                  <div class="device-item"
-                    ><span class="device-label">类别</span
-                    ><span class="device-value">{{
-                      getDictLabel(DICT_TYPE.SYSTEM_EQP_CATEGORY, item.category)
-                    }}</span></div
-                  >
-                  <div class="device-item"
-                    ><span class="device-label">规格型号</span
-                    ><span class="device-value">
-                      {{ getDictLabel(DICT_TYPE.SYSTEM_EQP_MODEL, item.eqpModel) }}
-                    </span></div
-                  >
-                  <div class="device-item"
-                    ><span class="device-label">使用部门</span
-                    ><span class="device-value">{{
-                      getDictLabel(DICT_TYPE.SYSTEM_EQP_DEPARTMENT, item.dept?.name)
-                    }}</span></div
-                  >
+                  <div v-for="(config, index) in dragList" :key="index">
+                    <div class="device-item" v-if="config.enabled">
+                      <span class="device-label">{{ config.fieldName }}</span>
+                      <span class="device-value">{{ getValue(config.field, item) }} </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </el-collapse-item>
@@ -366,7 +356,75 @@ const handleTree = (treeData, areas, paths) => {
   })
 }
 
+const deviceCardList = ref([])
+const getCardConfig = async () => {
+  const list = await DeviceApi.getCardConfig({})
+  deviceCardList.value = list.sort((a, b) => a.sort - b.sort)
+}
+
+const noDragList = ['eqpNumber', 'eqpName', 'eqpStatus']
+
+const dragList = computed(() => {
+  return deviceCardList.value.filter((item) => !noDragList.includes(item.field))
+})
+
+const eqpName = computed(() => {
+  return deviceCardList.value.find((item) => item.field === 'eqpName') || {}
+})
+
+const eqpNumber = computed(() => {
+  return deviceCardList.value.find((item) => item.field === 'eqpNumber') || {}
+})
+
+const eqpStatus = computed(() => {
+  return deviceCardList.value.find((item) => item.field === 'eqpStatus') || {}
+})
+
+const getValue = (field, eqp) => {
+  switch (field) {
+    case 'factoryNumber':
+      return eqp.factoryNumber
+    case 'process':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_PROCESS, eqp.process)
+    case 'category':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_CATEGORY, eqp.category)
+    case 'eqpModel':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_MODEL, eqp.eqpModel)
+    case 'assetNumber':
+      return eqp.assetNumber
+    case 'eqpType':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_TYPE, eqp.eqpType)
+    case 'installLocation':
+      return eqp.installLocation
+    case 'inspectionStatus':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_INSPECTIONSTATUS, eqp.inspectionStatus)
+    case 'eqpStatus':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, eqp.eqpStatus)
+    case 'planInspectionTime':
+      return eqp.planInspectionTime
+        ? dayjs(eqp.planInspectionTime).format('YYYY-MM-DD HH:mm:ss')
+        : ''
+    case 'actualInspectionTime':
+      return eqp.actualInspectionTime
+        ? dayjs(eqp.actualInspectionTime).format('YYYY-MM-DD HH:mm:ss')
+        : ''
+    case 'manufacturer':
+      return eqp.manufacturer
+    case 'manufactureDate':
+      return eqp.manufactureDate ? dayjs(eqp.manufactureDate).format('YYYY-MM-DD HH:mm:ss') : ''
+    case 'expiryPeriod':
+      return eqp.expiryPeriod
+    case 'expiryPeriodUnit':
+      return eqp.expiryPeriodUnit
+    case 'dept':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_DEPARTMENT, eqp.dept?.name)
+    case 'remark':
+      return eqp.remark
+  }
+}
+
 onMounted(async () => {
+  getCardConfig()
   treeData.value = await FactoryApi.getFactory()
   const ids = await tree.value.getIdsById()
   queryParams.treeIds = ids.join(',')
@@ -397,7 +455,14 @@ onMounted(async () => {
   }
 }
 
+.tree-scroll {
+  height: calc(100vh - 140px);
+  overflow: auto;
+}
+
 .areas {
+  height: calc(100vh - 300px);
+  overflow: auto;
   .paths {
     font-size: 18px;
   }
@@ -421,6 +486,7 @@ onMounted(async () => {
       display: flex;
       align-items: center;
       gap: 4px;
+      justify-content: space-between;
       .tag {
         color: white;
         padding: 3px 8px;
