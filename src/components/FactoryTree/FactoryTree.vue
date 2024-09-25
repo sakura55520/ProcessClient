@@ -53,7 +53,7 @@ import tree_icon from '@/assets/svgs/tree.svg'
 import grow_icon from '@/assets/svgs/grow.svg'
 import shrink_icon from '@/assets/svgs/shrink.svg'
 import * as FactoryApi from '@/api/model/factory'
-import { isEmpty, throttle } from 'lodash-es'
+import { isEmpty, throttle, cloneDeep } from 'lodash-es'
 
 defineProps({
   checkable: Boolean,
@@ -125,15 +125,19 @@ defineExpose({
   getIdsById
 })
 
-const handleTree = (treeData, newTree, levels, leafs) => {
+const handleTree = (treeData, newTree, levels, leafs, paths) => {
   treeData.forEach((item) => {
     if (item.hide) return
 
     if (item.levelName && !levels.includes(item.levelName)) levels.push(item.levelName)
     if (item.eqpId) leafs.push(item)
 
+    paths += (paths ? ' > ' : '') + item.name
+    item.paths = paths
+
     let node = { ...item, children: [] }
-    if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees, node.children, levels, leafs)
+    if (!isEmpty(item.childrenTrees))
+      handleTree(item.childrenTrees, node.children, levels, leafs, paths)
 
     newTree.push(node)
   })
@@ -144,7 +148,7 @@ const getTree = async () => {
   const newTree = []
   const levelList = []
   const leafList = []
-  handleTree(data, newTree, levelList, leafList)
+  handleTree(data, newTree, levelList, leafList, '')
   treeData.value = newTree
   levels.value = levelList
   leafs.value = leafList
