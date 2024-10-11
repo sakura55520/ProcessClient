@@ -154,6 +154,7 @@
         :show-overflow-tooltip="true"
       />
       <el-table-column
+        v-if="queryParams.processTypeKey !== 'other'"
         label="关联工单"
         align="center"
         prop="relation.processInstanceId"
