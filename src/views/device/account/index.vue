@@ -1,8 +1,13 @@
 <template>
   <div class="device-container">
     <div class="left">
-      <ContentWrap class="h-1/1 tree-container">
-        <factory-tree v-if="isExpand" ref="tree" @handleSelected="handleDeviceTreeSelected" />
+      <ContentWrap class="h-1/1 tree-scroll tree-container">
+        <factory-tree
+          v-if="isExpand"
+          ref="tree"
+          @handleSelected="handleScrollToNode"
+          :default-expand-all="true"
+        />
         <div class="expand">
           <el-icon v-if="isExpand" @click="isExpand = false"><Fold /></el-icon>
           <el-icon v-else @click="isExpand = true"><Expand /></el-icon>
@@ -23,6 +28,13 @@
           label-width="68px"
           @submit.native.prevent
         >
+          <el-form-item label="层级" prop="treeId">
+            <factory-tree-select
+              v-model:modelValue="queryParams.treeId"
+              @handleSelected="handleDeviceTreeSelected"
+              class="!w-240px"
+            />
+          </el-form-item>
           <el-form-item label="设备编号" prop="eqpNumber">
             <el-input
               v-model="queryParams.eqpNumber"
@@ -52,64 +64,53 @@
         </el-form>
       </ContentWrap>
       <ContentWrap>
-        <div class="devices" v-loading="loading">
-          <div
-            class="device"
-            v-for="(item, index) in list"
-            :key="index"
-            @click="handleDeviceSelect(item.id)"
-          >
-            <div class="device-title">
-              <span
-                :style="{
-                  color: item.color
-                }"
-                >{{ item.eqpNumber }}</span
-              >
-              <span
-                class="tag"
-                :style="{
-                  backgroundColor: item.color,
-                  color: 'white',
-                  fontSize: '14px'
-                }"
-                >{{ item.reportEqpStatus }}</span
-              >
-            </div>
-            <el-divider class="divider" />
-            <div class="device-item"
-              ><span class="device-label">工序</span
-              ><span class="device-value">{{
-                getDictLabel(DICT_TYPE.SYSTEM_EQP_PROCESS, item.process)
-              }}</span></div
-            >
-            <div class="device-item"
-              ><span class="device-label">类别</span
-              ><span class="device-value">{{
-                getDictLabel(DICT_TYPE.SYSTEM_EQP_CATEGORY, item.category)
-              }}</span></div
-            >
-            <div class="device-item"
-              ><span class="device-label">规格型号</span
-              ><span class="device-value">
-                {{ getDictLabel(DICT_TYPE.SYSTEM_EQP_MODEL, item.eqpModel) }}
-              </span></div
-            >
-            <div class="device-item"
-              ><span class="device-label">使用部门</span
-              ><span class="device-value">{{
-                getDictLabel(DICT_TYPE.SYSTEM_EQP_DEPARTMENT, item.dept?.name)
-              }}</span></div
-            >
+        <el-collapse v-model="activeArea" class="areas" v-loading="loading">
+          <div v-for="(area, areaIndex) in areas" :key="areaIndex">
+            <el-collapse-item v-if="!isEmpty(area.devices)" :id="area.paths" :name="area.paths">
+              <template #title>
+                <div class="paths">
+                  {{ area.paths }}
+                </div>
+              </template>
+              <div class="devices">
+                <div
+                  class="device"
+                  v-for="(item, deviceIndex) in area.devices"
+                  :key="deviceIndex"
+                  @click="handleDeviceSelect(item.id)"
+                >
+                  <div class="device-title">
+                    <span
+                      v-if="eqpNumber.enabled"
+                      :style="{
+                        color: item.color
+                      }"
+                      >{{ item.eqpNumber }}</span
+                    >
+                    <span
+                      v-if="eqpStatus.enabled"
+                      class="tag"
+                      :style="{
+                        backgroundColor: item.color,
+                        color: 'white',
+                        fontSize: '14px'
+                      }"
+                      >{{ item.reportEqpStatus }}</span
+                    >
+                  </div>
+                  <span v-if="eqpName.enabled">{{ item.eqpName }}</span>
+                  <el-divider class="divider" />
+                  <div v-for="(config, index) in dragList" :key="index">
+                    <div class="device-item" v-if="config.enabled">
+                      <span class="device-label">{{ config.fieldName }}</span>
+                      <span class="device-value">{{ getValue(config.field, item) }} </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </el-collapse-item>
           </div>
-        </div>
-        <Pagination
-          :total="total"
-          :page-sizes="[15, 30, 50, 100]"
-          v-model:page="queryParams.pageNo"
-          v-model:limit="queryParams.pageSize"
-          @pagination="getList"
-        />
+        </el-collapse>
       </ContentWrap>
     </div>
     <div
@@ -184,7 +185,7 @@ import * as TaskApi from '@/api/bpm/task'
 import * as FactoryApi from '@/api/model/factory'
 import dayjs from 'dayjs'
 import ProcessInstanceTasks from '@/components/ProcessInstanceTasks/ProcessInstanceTasks.vue'
-import { isEmpty } from 'lodash-es'
+import { cloneDeep, isEmpty } from 'lodash-es'
 
 defineOptions({ name: 'DeviceAccount' })
 
@@ -203,17 +204,20 @@ const activeName = ref('basic')
 const eqpId = ref()
 
 const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数
+const deviceMap = ref({})
 const queryParams = reactive({
   pageNo: 1,
-  pageSize: 15,
+  pageSize: 10000,
   eqpNumber: '',
+  treeId: null,
   treeIds: '',
   status: []
 })
 const queryFormRef = ref() // 搜索的表单
 const tree = ref()
+const treeData = ref([])
+const areas = ref([])
+const activeArea = ref()
 
 const FormDetailRef = ref()
 const openFormDetail = (id) => {
@@ -275,16 +279,37 @@ const getList = async () => {
       status: queryParams.status.join(',')
     }
     const data = await DeviceApi.getDevicePage(params)
-    list.value = data.list
-    total.value = data.total
+    const map = {}
+    data.list.forEach((item) => {
+      const treeId = item.treeId
+      if (!map[treeId]) map[treeId] = []
+      map[treeId].push(item)
+    })
+    deviceMap.value = map
+    const areasTemp = []
+    handleTree(treeData.value, areasTemp, '')
+    areas.value = areasTemp
+    activeArea.value = areas.value.map((area) => area.paths)
   } finally {
     loading.value = false
   }
 }
 
 /** 处理设备树被点击 */
-const handleDeviceTreeSelected = async (row) => {
-  const ids = await tree.value.getIdsById(row)
+const handleScrollToNode = async (row) => {
+  const selectPathName = row.paths
+  const node = areas.value.find(
+    (area) => area.paths.indexOf(selectPathName) > -1 && !isEmpty(area.devices)
+  )
+  if (node) {
+    const nodeName = node.paths
+    document.getElementById(nodeName)?.scrollIntoView(true)
+  }
+}
+
+/** 处理设备树被点击 */
+const handleDeviceTreeSelected = async () => {
+  const ids = await tree.value.getIdsById(queryParams.treeId)
   queryParams.treeIds = ids.join(',')
   queryParams.pageNo = 1
   await getList()
@@ -328,7 +353,87 @@ const getStatusList = () => {
   })
 }
 
+const handleTree = (treeData, areas, paths) => {
+  treeData.forEach((item) => {
+    const currentPaths = paths + (paths ? ' > ' : '') + item.name
+    areas.push({ paths: currentPaths, devices: deviceMap.value[item.id] })
+
+    if (!isEmpty(item.childrenTrees)) {
+      handleTree(item.childrenTrees, areas, currentPaths)
+    }
+  })
+}
+
+const deviceCardList = ref([])
+const getCardConfig = async () => {
+  const list = await DeviceApi.getCardConfig({})
+  deviceCardList.value = list.sort((a, b) => a.sort - b.sort)
+}
+
+const noDragList = ['eqpNumber', 'eqpName', 'eqpStatus']
+
+const dragList = computed(() => {
+  return deviceCardList.value.filter((item) => !noDragList.includes(item.field))
+})
+
+const eqpName = computed(() => {
+  return deviceCardList.value.find((item) => item.field === 'eqpName') || {}
+})
+
+const eqpNumber = computed(() => {
+  return deviceCardList.value.find((item) => item.field === 'eqpNumber') || {}
+})
+
+const eqpStatus = computed(() => {
+  return deviceCardList.value.find((item) => item.field === 'eqpStatus') || {}
+})
+
+const getValue = (field, eqp) => {
+  switch (field) {
+    case 'factoryNumber':
+      return eqp.factoryNumber
+    case 'process':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_PROCESS, eqp.process)
+    case 'category':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_CATEGORY, eqp.category)
+    case 'eqpModel':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_MODEL, eqp.eqpModel)
+    case 'assetNumber':
+      return eqp.assetNumber
+    case 'eqpType':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_TYPE, eqp.eqpType)
+    case 'installLocation':
+      return eqp.installLocation
+    case 'inspectionStatus':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_INSPECTIONSTATUS, eqp.inspectionStatus)
+    case 'eqpStatus':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_EQPSTATUS, eqp.eqpStatus)
+    case 'planInspectionTime':
+      return eqp.planInspectionTime
+        ? dayjs(eqp.planInspectionTime).format('YYYY-MM-DD HH:mm:ss')
+        : ''
+    case 'actualInspectionTime':
+      return eqp.actualInspectionTime
+        ? dayjs(eqp.actualInspectionTime).format('YYYY-MM-DD HH:mm:ss')
+        : ''
+    case 'manufacturer':
+      return eqp.manufacturer
+    case 'manufactureDate':
+      return eqp.manufactureDate ? dayjs(eqp.manufactureDate).format('YYYY-MM-DD HH:mm:ss') : ''
+    case 'expiryPeriod':
+      return eqp.expiryPeriod
+    case 'expiryPeriodUnit':
+      return eqp.expiryPeriodUnit
+    case 'dept':
+      return getDictLabel(DICT_TYPE.SYSTEM_EQP_DEPARTMENT, eqp.dept?.name)
+    case 'remark':
+      return eqp.remark
+  }
+}
+
 onMounted(async () => {
+  getCardConfig()
+  treeData.value = await FactoryApi.getFactory()
   const ids = await tree.value.getIdsById()
   queryParams.treeIds = ids.join(',')
   await getList()
@@ -358,6 +463,19 @@ onMounted(async () => {
   }
 }
 
+.tree-scroll {
+  height: calc(100vh - 140px);
+  overflow: auto;
+}
+
+.areas {
+  height: calc(100vh - 300px);
+  overflow: auto;
+  .paths {
+    font-size: 18px;
+  }
+}
+
 .devices {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -376,6 +494,7 @@ onMounted(async () => {
       display: flex;
       align-items: center;
       gap: 4px;
+      justify-content: space-between;
       .tag {
         color: white;
         padding: 3px 8px;

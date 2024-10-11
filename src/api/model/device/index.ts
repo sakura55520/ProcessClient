@@ -52,12 +52,12 @@ export const getMaintanencePage = (params) => {
 
 // 过程管理分页
 export const getProcessPage = (params) => {
-  return request.get({ url: `/bpm/device-${params.processTypeKey}/web-my-page`, params })
+  return request.get({ url: params.processTypeKey !== 'other' ? `/bpm/device-${params.processTypeKey}/web-my-page` : `/bpm/other-process/page`, params })
 }
 
 // 过程管理分页
 export const getProcessCount = (params) => {
-  return request.get({ url: `/bpm/device-${params.processTypeKey}/web-my-list-count`, params })
+  return request.get({ url: params.processTypeKey !== 'other' ? `/bpm/device-${params.processTypeKey}/web-my-list-count` : `/bpm/other-process/count`, params })
 }
 
 // 过程管理导出
@@ -67,7 +67,7 @@ export const exportProcess = (params) => {
 
 // 删除工单
 export const deleteProcess = (data) => {
-  return request.delete({ url: `/bpm/device-${data.processTypeKey}/delete`, data })
+  return request.delete({ url: data.processTypeKey !== 'other' ? `/bpm/device-${data.processTypeKey}/delete` : `/bpm/other-process/delete`, data })
 }
 
 // 批量保存sop文档
@@ -117,17 +117,17 @@ export const countLife = (params) => {
 
 // 修改工单展示
 export const updateTaskDisplay = (data) => {
-  return request.post({ url: `/bpm/device-${data.processTypeKey}/display`, data })
+  return request.post({ url: data.processTypeKey !== 'other' ? `/bpm/device-${data.processTypeKey}/display` : `/bpm/other-process/display`, data })
 }
 
 // 获取工单各节点耗时
 export const getTaskTime = (params) => {
-  return request.get({ url: `/bpm/device-${params.processTypeKey}/getTaskTime`, params })
+  return request.post({ url: params.processTypeKey !== 'other' ? `/bpm/device-${params.processTypeKey}/getTaskTime` : `/bpm/other-process/getTaskTime`, params })
 }
 
 // 获取工单各节点耗时
 export const updateTaskTime = (data) => {
-  return request.post({ url: `/bpm/device-${data.processTypeKey}/updateTime`, data:data.list })
+  return request.post({ url: data.processTypeKey !== 'other' ? `/bpm/device-${data.processTypeKey}/updateTime` : `/bpm/other-process/updateTime`, data })
 }
 
 export const getStatusModelPage = (params) => {
@@ -160,4 +160,12 @@ export const updateStatus = (params) => {
 
 export const getStatusList = (params) => {
   return request.get({ url: `/system/eqp/getAllStatus`, params })
+}
+
+export const getCardConfig = (params) => {
+  return request.get({ url: `/system/eqp/getCardConfig`, params })
+}
+
+export const updateCardConfig = (data) => {
+  return request.post({ url: `/system/eqp/updateCardConfig`, data })
 }

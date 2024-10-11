@@ -38,6 +38,7 @@
           :expand-on-click-node="false"
           :filter-node-method="filterNode"
           :default-expanded-keys="[0]"
+          :default-expand-all="defaultExpandAll"
           @check-change="handleCheckChange"
           @current-change="handleCurrentChange"
           node-key="id"
@@ -53,11 +54,12 @@ import tree_icon from '@/assets/svgs/tree.svg'
 import grow_icon from '@/assets/svgs/grow.svg'
 import shrink_icon from '@/assets/svgs/shrink.svg'
 import * as FactoryApi from '@/api/model/factory'
-import { isEmpty, throttle } from 'lodash-es'
+import { isEmpty, throttle, cloneDeep } from 'lodash-es'
 
 defineProps({
   checkable: Boolean,
-  editable: Boolean
+  editable: Boolean,
+  defaultExpandAll: Boolean
 })
 
 const emits = defineEmits(['handleSelected', 'handleChecked'])
@@ -125,15 +127,19 @@ defineExpose({
   getIdsById
 })
 
-const handleTree = (treeData, newTree, levels, leafs) => {
+const handleTree = (treeData, newTree, levels, leafs, paths) => {
   treeData.forEach((item) => {
     if (item.hide) return
 
     if (item.levelName && !levels.includes(item.levelName)) levels.push(item.levelName)
     if (item.eqpId) leafs.push(item)
 
+    const currentPaths = paths + (paths ? ' > ' : '') + item.name
+    item.paths = currentPaths
+
     let node = { ...item, children: [] }
-    if (!isEmpty(item.childrenTrees)) handleTree(item.childrenTrees, node.children, levels, leafs)
+    if (!isEmpty(item.childrenTrees))
+      handleTree(item.childrenTrees, node.children, levels, leafs, currentPaths)
 
     newTree.push(node)
   })
@@ -144,7 +150,7 @@ const getTree = async () => {
   const newTree = []
   const levelList = []
   const leafList = []
-  handleTree(data, newTree, levelList, leafList)
+  handleTree(data, newTree, levelList, leafList, '')
   treeData.value = newTree
   levels.value = levelList
   leafs.value = leafList

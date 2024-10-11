@@ -84,9 +84,11 @@ const getTree = async () => {
         item.dictValue === '设备保养' ||
         item.dictValue === '设备点检' ||
         item.dictValue === '设备维修' ||
+        item.dictValue === '其他流程' ||
         item.dictType === 'process_maintanence_type' ||
         item.dictType === 'process_check_type' ||
-        item.dictType === 'process_repair_type'
+        item.dictType === 'process_repair_type' ||
+        item.dictType === 'other_process'
     )
   }
   processTree.value = []
@@ -102,6 +104,7 @@ const openForm = (type: string, info?) => {
     if (info.dictValue === '设备保养') dictType = 'process_maintanence_type'
     if (info.dictValue === '设备点检') dictType = 'process_check_type'
     if (info.dictValue === '设备维修') dictType = 'process_repair_type'
+    if (info.dictValue === '其他流程') dictType = 'other_process'
     nodeInfo = {
       parentId: info.id,
       dictType

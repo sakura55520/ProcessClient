@@ -38,7 +38,7 @@
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="车间" prop="factoryTreeId">
+      <el-form-item label="车间" prop="factoryTreeId" v-if="queryParams.processTypeKey !== 'other'">
         <factory-tree-select
           ref="treeSelect"
           v-model:modelValue="queryParams.factoryTreeId"
@@ -69,7 +69,13 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="success" plain @click="handleExport" :loading="exportLoading">
+        <el-button
+          type="success"
+          plain
+          @click="handleExport"
+          :loading="exportLoading"
+          v-if="queryParams.processTypeKey !== 'other'"
+        >
           <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
         <el-button
@@ -318,7 +324,8 @@ const handleClose = async (idList) => {
 const processTypeMap = {
   check: '设备点检',
   repair: '设备维修',
-  maintanence: '设备保养'
+  maintanence: '设备保养',
+  other: '其他流程'
 }
 
 /** 导出按钮操作 */

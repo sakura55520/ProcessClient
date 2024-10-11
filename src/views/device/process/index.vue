@@ -50,6 +50,7 @@ const handleSelected = async (row) => {
     processTypeKey = 'check'
   if (row.dictValue === '设备维修' || row.dictType === 'process_repair_type')
     processTypeKey = 'repair'
+  if (row.dictValue === '其他流程' || row.dictType === 'other_process') processTypeKey = 'other'
   processType.value = {
     bpmProcessTreeId: row.id,
     processTypeKey
