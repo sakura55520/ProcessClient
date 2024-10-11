@@ -122,12 +122,12 @@ export const updateTaskDisplay = (data) => {
 
 // 获取工单各节点耗时
 export const getTaskTime = (params) => {
-  return request.post({ url: params.processTypeKey !== 'other' ? `/bpm/device-${params.processTypeKey}/getTaskTime` : `/bpm/other-process/getTaskTime`, params })
+  return request.get({ url: params.processTypeKey !== 'other' ? `/bpm/device-${params.processTypeKey}/getTaskTime` : `/bpm/other-process/getTaskTime`, params })
 }
 
 // 获取工单各节点耗时
 export const updateTaskTime = (data) => {
-  return request.post({ url: data.processTypeKey !== 'other' ? `/bpm/device-${data.processTypeKey}/updateTime` : `/bpm/other-process/updateTime`, data })
+  return request.post({ url: data.processTypeKey !== 'other' ? `/bpm/device-${data.processTypeKey}/updateTime` : `/bpm/other-process/updateTime`, data: data.list })
 }
 
 export const getStatusModelPage = (params) => {
