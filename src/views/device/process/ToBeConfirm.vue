@@ -86,14 +86,14 @@
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
         </el-button>
-        <!-- <el-button
+        <el-button
           type="primary"
           plain
           v-hasPermi="['bpm:process-instance:create']"
           @click="handleCreate"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 发起流程
-        </el-button> -->
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
