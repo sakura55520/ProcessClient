@@ -151,7 +151,7 @@ onMounted(async () => {
               >
             </div>
           </div>
-          <!-- <div>
+          <div>
             <div class="tool-title">
               <el-icon><Star /></el-icon>
               个性化配置
@@ -164,7 +164,7 @@ onMounted(async () => {
                 >设备卡片信息</div
               >
             </div>
-          </div> -->
+          </div>
         </div>
       </div>
     </template>
