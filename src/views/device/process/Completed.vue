@@ -111,7 +111,12 @@
         :show-overflow-tooltip="true"
       >
         <template #default="scope">
-          <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
+          <Tags
+            v-if="queryParams.processTypeKey === 'other' && scope.row.eqpName"
+            :values="[scope.row.eqpName]"
+            :maxCount="1"
+          />
+          <Tags v-else :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
         </template>
       </el-table-column>
       <el-table-column label="维修员" align="center" prop="acceptUser" min-width="100px">
