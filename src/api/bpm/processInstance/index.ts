@@ -39,3 +39,7 @@ export const cancelProcessInstance = async (id: number, reason: string) => {
 export const getProcessInstance = async (id: number) => {
   return await request.get({ url: '/bpm/process-instance/get?id=' + id })
 }
+
+export const createProcessInstanceByType = async (data) => {
+  return await request.post({ url: data.processTypeKey !== 'other' ? `/bpm/${data.processTypeKey}-maintanence/create` : '/bpm/other-process/create', data })
+}

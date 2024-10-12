@@ -81,6 +81,7 @@
       </div>
       <el-col style="margin-top: 20px">
         <m-form-render
+          style="min-height: 300px"
           v-loading="isLoading"
           :element-loading-text="loadingText"
           :form-json="formJson"
@@ -132,11 +133,22 @@ const queryParams = reactive({
   name: null,
   processTreeId: null
 })
+const selectTreeNode = ref()
 
 const queryFormRef = ref()
 
 const handleSelected = async (row) => {
+  let processTypeKey = ''
+  if (row.dictValue === '设备保养' || row.dictType === 'process_maintanence_type')
+    processTypeKey = 'maintanence'
+  if (row.dictValue === '设备点检' || row.dictType === 'process_check_type')
+    processTypeKey = 'check'
+  if (row.dictValue === '设备维修' || row.dictType === 'process_repair_type')
+    processTypeKey = 'repair'
+  if (row.dictValue === '其他流程' || row.dictType === 'other_process') processTypeKey = 'other'
+
   queryParams.processTreeId = row.id
+  selectTreeNode.value = { ...row, processTypeKey }
   await getList()
 }
 
@@ -176,11 +188,20 @@ const handleSelect = async (row) => {
   if (row.formType == 10) {
     setLoading(true, '表单数据正在请求...')
     // 加载流程图
-    bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(row.id)
+    bpmnXML.value = await DefinitionApi.getProcessDefinitionBpmnXML(row.processDefinition.id)
     bpmModelId.value = row.id
     // 设置表单
+    const res = await DefinitionApi.getProcessDefinition({
+      process_definition_id: row.processDefinition.id
+    })
+    const formPermissionJson = JSON.parse(res.formPermission)
+    let formConf
+    Object.keys(formPermissionJson).forEach((key) => {
+      if (formPermissionJson[key].start) formConf = formPermissionJson[key]
+    })
+    if (!formConf) formConf = JSON.parse(res.formConf)
     nextTick(() => {
-      proxy.$refs.render.setFormJson(JSON.parse(row.formConf))
+      proxy.$refs.render.setFormJson(formConf)
       setLoading(false)
     })
 
@@ -197,9 +218,13 @@ const handleSelect = async (row) => {
 const submitForm = async () => {
   console.log(proxy.$refs.render, 'render')
   proxy.$refs.render.getFormData().then(async (formData) => {
-    await ProcessInstanceApi.createProcessInstance({
-      processDefinitionId: selectProcessInstance.value.id,
-      variables: formData || {}
+    await ProcessInstanceApi.createProcessInstanceByType({
+      flowKey: selectProcessInstance.value.key,
+      formData: formData || {},
+      processTreeId: selectTreeNode.value.id,
+      treeNodeBindId: selectProcessInstance.value.treeNodeBindId,
+      type: selectTreeNode.value.name,
+      processTypeKey: selectTreeNode.value.processTypeKey
     })
     // 提示
     message.success('发起流程成功')

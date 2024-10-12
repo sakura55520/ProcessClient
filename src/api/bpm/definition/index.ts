@@ -19,3 +19,10 @@ export const getProcessDefinitionList = async (params) => {
     params
   })
 }
+
+export const getProcessDefinition = async (params) => {
+  return await request.get({
+    url: '/bpm/process-definition/get-process-define',
+    params
+  })
+}
