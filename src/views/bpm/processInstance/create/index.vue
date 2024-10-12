@@ -220,7 +220,7 @@ const submitForm = async () => {
   proxy.$refs.render.getFormData().then(async (formData) => {
     await ProcessInstanceApi.createProcessInstanceByType({
       flowKey: selectProcessInstance.value.key,
-      formData: formData || {},
+      formData: JSON.stringify(formData || {}),
       processTreeId: selectTreeNode.value.id,
       treeNodeBindId: selectProcessInstance.value.treeNodeBindId,
       type: selectTreeNode.value.name,

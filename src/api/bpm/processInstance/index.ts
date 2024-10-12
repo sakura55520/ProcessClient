@@ -41,5 +41,5 @@ export const getProcessInstance = async (id: number) => {
 }
 
 export const createProcessInstanceByType = async (data) => {
-  return await request.post({ url: data.processTypeKey !== 'other' ? `/bpm/${data.processTypeKey}-maintanence/create` : '/bpm/other-process/create', data })
+  return await request.post({ url: data.processTypeKey !== 'other' ? `/bpm/device-${data.processTypeKey}/create` : '/bpm/other-process/create', data })
 }
