@@ -20,7 +20,8 @@
     >
       <template #default="{ node, data }">
         <span class="custom-tree-node">
-          <span>{{ node.label }}</span>
+          <div v-if="data.disabled" class="disabled" @click.stop></div>
+          <span :class="{ 'disabled-text': data.disabled }">{{ node.label }}</span>
           <span class="node-btn">
             <el-button
               v-if="data.parentId === 0"
@@ -66,7 +67,8 @@ import ProcessForm from './ProcessForm.vue'
 defineOptions({ name: 'SystemUserDeptTree' })
 
 const props = defineProps({
-  filterable: Boolean
+  filterable: Boolean,
+  disabledParent: Boolean
 })
 
 const message = useMessage() // 消息弹窗
@@ -91,6 +93,7 @@ const getTree = async () => {
         item.dictType === 'other_process'
     )
   }
+  if (props.disabledParent) res = res.map((item) => ({ ...item, disabled: item.parentId === 0 }))
   processTree.value = []
   processTree.value.push(...handleTree(res))
 }
@@ -156,6 +159,7 @@ onMounted(async () => {
   justify-content: space-between;
   font-size: 14px;
   padding-right: 8px;
+  position: relative;
   .node-btn {
     display: none;
   }
@@ -170,5 +174,17 @@ onMounted(async () => {
 }
 .divider {
   margin: 8px 0px;
+}
+.disabled-text {
+  color: rgba(0, 0, 0, 0.3);
+}
+.disabled {
+  cursor: not-allowed;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
 }
 </style>

@@ -97,3 +97,7 @@ export const batchUpdateModel = async (data) => {
 export const batchDeployModel = async (data) => {
   return await request.post({ url: '/bpm/model/batch-deploy', data })
 }
+
+export const getModelList = async (params) => {
+  return await request.get({ url: "bpm/model/simpleList", params })
+}

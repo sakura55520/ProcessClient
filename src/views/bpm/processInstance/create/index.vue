@@ -1,29 +1,75 @@
 <template>
   <!-- 第一步，通过流程定义的列表，选择对应的流程 -->
-  <ContentWrap v-if="!selectProcessInstance">
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="流程名称" align="center" prop="name" />
-      <el-table-column label="流程分类" align="center" prop="category">
-        <template #default="scope">
-          <el-tag>{{ processTypeMap[scope.row.category]?.name }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="流程版本" align="center" prop="version">
-        <template #default="scope">
-          <el-tag>v{{ scope.row.version }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="流程描述" align="center" prop="description" />
-      <el-table-column label="操作" align="center">
-        <template #default="scope">
-          <el-button link type="primary" @click="handleSelect(scope.row)">
-            <Icon icon="ep:plus" /> 选择
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-  </ContentWrap>
-
+  <div class="process-container" v-if="!selectProcessInstance">
+    <div class="left">
+      <ContentWrap class="h-1/1">
+        <ProcessTree disabled-parent @node-click="handleSelected" />
+      </ContentWrap>
+    </div>
+    <div class="right">
+      <ContentWrap>
+        <!-- 搜索工作栏 -->
+        <el-form
+          class="-mb-15px"
+          :model="queryParams"
+          ref="queryFormRef"
+          :inline="true"
+          label-width="68px"
+          @submit.native.prevent
+        >
+          <el-form-item label="流程名称" prop="name">
+            <el-input
+              v-model="queryParams.name"
+              placeholder="请输入流程名称"
+              clearable
+              @keyup.enter="getList"
+              class="!w-240px"
+            />
+          </el-form-item>
+          <el-form-item>
+            <el-button @click="getList"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
+            <el-button @click="resetQuery"
+              ><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button
+            >
+          </el-form-item>
+        </el-form>
+      </ContentWrap>
+      <ContentWrap>
+        <el-table v-loading="loading" :data="list">
+          <el-table-column label="流程名称" align="center" prop="name" />
+          <el-table-column label="流程分类" align="center" prop="category">
+            <template #default="scope">
+              <el-tag>{{ processTypeMap[scope.row.category]?.name }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="设备"
+            align="center"
+            prop="eqps"
+            width="250"
+            :show-overflow-tooltip="true"
+          >
+            <template #default="scope">
+              <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
+            </template>
+          </el-table-column>
+          <el-table-column label="流程版本" align="center" prop="version">
+            <template #default="scope">
+              <el-tag>v{{ scope.row?.processDefinition?.version }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="流程描述" align="center" prop="description" />
+          <el-table-column label="操作" align="center">
+            <template #default="scope">
+              <el-button link type="primary" @click="handleSelect(scope.row)">
+                <Icon icon="ep:plus" /> 选择
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </ContentWrap>
+    </div>
+  </div>
   <!-- 第二步，填写表单，进行流程的提交 -->
   <ContentWrap v-else>
     <el-card class="box-card">
@@ -55,6 +101,7 @@
 <script setup>
 import { DICT_TYPE } from '@/utils/dict'
 import * as DefinitionApi from '@/api/bpm/definition'
+import * as ModelApi from '@/api/bpm/model'
 import * as ProcessInstanceApi from '@/api/bpm/processInstance'
 import * as ProcessApi from '@/api/model/process'
 import ProcessInstanceBpmnViewer from '../detail/ProcessInstanceBpmnViewer.vue'
@@ -79,17 +126,31 @@ const setLoading = (state, text) => {
 }
 
 // ========== 列表相关 ==========
-const loading = ref(true) // 列表的加载中
+const loading = ref(false) // 列表的加载中
 const list = ref([]) // 列表的数据
 const queryParams = reactive({
-  suspensionState: 1
+  name: null,
+  processTreeId: null
 })
+
+const queryFormRef = ref()
+
+const handleSelected = async (row) => {
+  queryParams.processTreeId = row.id
+  await getList()
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value.resetFields()
+  getList()
+}
 
 /** 查询列表 */
 const getList = async () => {
   loading.value = true
   try {
-    list.value = await DefinitionApi.getProcessDefinitionList(queryParams)
+    list.value = await ModelApi.getModelList(queryParams)
   } finally {
     loading.value = false
   }
@@ -158,7 +219,6 @@ const getProcessTypeMap = async () => {
 /** 初始化 */
 onMounted(async () => {
   await getProcessTypeMap()
-  await getList()
 })
 </script>
 <style lang="scss" scoped>
@@ -168,6 +228,17 @@ onMounted(async () => {
   text-align: center;
   .btn {
     width: 100px;
+  }
+}
+
+.process-container {
+  display: flex;
+  gap: 20px;
+  .left {
+    width: 220px;
+  }
+  .right {
+    width: calc(100% - 240px);
   }
 }
 </style>

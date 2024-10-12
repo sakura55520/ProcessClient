@@ -2,7 +2,7 @@
   <div class="process-container">
     <div class="left">
       <ContentWrap class="h-1/1">
-        <ProcessTree @node-click="handleSelected" />
+        <ProcessTree disabled-parent @node-click="handleSelected" />
       </ContentWrap>
     </div>
     <div class="right">
