@@ -8,8 +8,15 @@
 import AreaAccount from './AreaAccount.vue'
 import TileAccount from './TileAccount.vue'
 import { Menu, List } from '@element-plus/icons-vue'
+import { DICT_TYPE, getDictOptions } from '@/utils/dict'
 
 const isArea = ref(true)
+
+onMounted(() => {
+  const options = getDictOptions(DICT_TYPE.DEVICE_ACCOUNT_DEFAULT_LAYOUT)
+  const dict = options.find((item) => item.label === '默认值')
+  isArea.value = dict?.value === '分区' ? true : false
+})
 </script>
 <style lang="scss" scoped>
 .switch {

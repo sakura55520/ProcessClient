@@ -239,5 +239,7 @@ export enum DICT_TYPE {
   NOTIFICATION_EVENTS = 'notification_events',
 
   // 知识库
-  KNOWLEDGE_WAREHOUSE_STATUS = 'knowledge_warehouse_status'
+  KNOWLEDGE_WAREHOUSE_STATUS = 'knowledge_warehouse_status',
+
+  DEVICE_ACCOUNT_DEFAULT_LAYOUT = 'device_account_default_layout'
 }
