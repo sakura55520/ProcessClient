@@ -51,8 +51,16 @@
         align="center"
         label="创建时间"
         prop="createTime"
+        width="180"
       />
-      <el-table-column align="center" label="操作">
+      <el-table-column
+        :formatter="dateFormatter"
+        align="center"
+        label="更新时间"
+        prop="updateTime"
+        width="180"
+      />
+      <el-table-column align="center" label="操作" width="160" fixed="right">
         <template #default="scope">
           <el-button
             v-hasPermi="['bpm:form:update']"
