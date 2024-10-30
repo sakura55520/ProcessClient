@@ -27,11 +27,11 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="物料编码" align="center" prop="eqpRepairNumber" width="150" />
-      <el-table-column label="备件名称" align="center" prop="eqpRepairName" width="150" />
-      <el-table-column label="规格型号" align="center" prop="eqpRepairModel" width="120" />
-      <el-table-column label="寿命预警值(天)" align="center" prop="lifeAlarm" width="120" />
-      <el-table-column label="通知方式" align="center" prop="messageKey">
+      <el-table-column label="物料编码" align="center" prop="eqpRepairNumber" min-width="150" />
+      <el-table-column label="备件名称" align="center" prop="eqpRepairName" min-width="150" />
+      <el-table-column label="规格型号" align="center" prop="eqpRepairModel" min-width="120" />
+      <el-table-column label="寿命预警值(天)" align="center" prop="lifeAlarm" min-width="120" />
+      <el-table-column label="通知方式" align="center" prop="messageKey" min-width="200">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.NOTIFICATION_KEYS" :value="scope.row.messageKey" />
         </template>

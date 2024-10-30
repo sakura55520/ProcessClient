@@ -27,11 +27,11 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="物料编码" align="center" prop="repairNumber" width="150" />
-      <el-table-column label="备件名称" align="center" prop="repairName" width="180" />
-      <el-table-column label="规格型号" align="center" prop="repairModel" width="120" />
-      <el-table-column label="库存预警值" align="center" prop="alertValue" width="120" />
-      <el-table-column label="库存值" align="center" prop="alertValue" width="200">
+      <el-table-column label="物料编码" align="center" prop="repairNumber" min-width="150" />
+      <el-table-column label="备件名称" align="center" prop="repairName" min-width="180" />
+      <el-table-column label="规格型号" align="center" prop="repairModel" min-width="120" />
+      <el-table-column label="库存预警值" align="center" prop="alertValue" min-width="120" />
+      <el-table-column label="库存值" align="center" prop="alertValue" min-width="200">
         <template #default="scope">
           <Tags
             :values="
@@ -43,7 +43,7 @@
           />
         </template>
       </el-table-column>
-      <el-table-column label="单位" align="center" prop="repairUnit" width="90" />
+      <el-table-column label="单位" align="center" prop="repairUnit" min-width="90" />
       <el-table-column label="预警仓库" align="center" prop="treeIds" min-width="180">
         <template #default="scope">
           <Tags :values="scope.row.treeIds?.map((item) => warehouseMap[item].name)" :maxCount="2" />
