@@ -6,17 +6,18 @@
   </div>
   <ContentWrap>
     <el-table ref="table" v-loading="loading" :data="tableDatas" :row-class-name="fnRowClass">
-      <el-table-column label="组件" align="center" prop="component" min-width="200" fixed="left">
+      <el-table-column label="组件" align="center" prop="component" min-width="100" fixed="left">
         <template #default="scope">
           {{ scope.row.component || '未知' }}
         </template>
       </el-table-column>
-      <el-table-column label="备件" align="center" prop="keyRepair" min-width="200">
+      <!-- <el-table-column label="备件" align="center" prop="keyRepair" min-width="200">
         <template #default="scope">
           {{ scope.row.keyRepair || '未知' }}
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column label="备件名称" align="center" prop="repairName" min-width="200" />
+      <el-table-column label="备件规格" align="center" prop="repairModel" min-width="120" />
       <el-table-column label="备件编码" align="center" prop="repairNumber" min-width="200" />
       <el-table-column label="剩余寿命(天)" align="center" prop="life" min-width="120" />
       <el-table-column label="操作" align="center" fixed="right" width="120">
