@@ -118,9 +118,13 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
+    const eqpId = props.eqpId
+    const eqp = await DeviceApi.getDevice(eqpId)
+    const { eqpName } = eqp
     let data = {
       ...formData.value,
-      eqpId: props.eqpId
+      eqpId,
+      eqpName
     }
     if (formType.value === 'create') {
       data.manualFlag = true
