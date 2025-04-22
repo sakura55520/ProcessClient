@@ -45,7 +45,8 @@ export const useUserStore = defineStore('admin-user', {
   },
   actions: {
     async setUserInfoAction() {
-      if (!getAccessToken()) {
+      // if (!getAccessToken()) {
+      if (!getAccessToken() && !sessionStorage.getItem('Admin-Token')) {
         this.resetState()
         return null
       }

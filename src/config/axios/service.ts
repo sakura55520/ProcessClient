@@ -14,7 +14,7 @@ import errorCode from './errorCode'
 
 import { resetRouter } from '@/router'
 import { useCache } from '@/hooks/web/useCache'
-
+import { resetUrlCache } from '@/utils/setUrlToken'
 const tenantEnable = import.meta.env.VITE_APP_TENANT_ENABLE
 const { result_code, base_url, request_timeout } = config
 
@@ -39,7 +39,12 @@ const service: AxiosInstance = axios.create({
   timeout: request_timeout, // 请求超时时间
   withCredentials: false // 禁用 Cookie 等信息
 })
-
+// 统一登录的token
+const PortalToken = sessionStorage.getItem('Admin-Token')
+console.log('PortalToken', PortalToken)
+if (PortalToken) {
+  isRelogin.show = true
+}
 // request拦截器
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
@@ -54,6 +59,7 @@ service.interceptors.request.use(
     if (getAccessToken() && !isToken) {
       ;(config as Recordable).headers.Authorization = 'Bearer ' + getAccessToken() // 让每个请求携带自定义token
     }
+    ;(config as Recordable).headers.token = PortalToken
     // 设置租户
     if (tenantEnable && tenantEnable === 'true') {
       const tenantId = getTenantId()
@@ -105,7 +111,7 @@ service.interceptors.request.use(
 service.interceptors.response.use(
   async (response: AxiosResponse<any>) => {
     const { data } = response
-        const config = response.config
+    const config = response.config
     if (!data) {
       // 返回“[HTTP]请求没有返回值”;
       throw new Error()
@@ -216,6 +222,7 @@ const refreshToken = async () => {
 }
 const handleAuthorized = () => {
   const { t } = useI18n()
+  console.log('isRelogin', isRelogin.show)
   if (!isRelogin.show) {
     isRelogin.show = true
     ElMessageBox.confirm(t('sys.api.timeoutMessage'), t('common.confirmTitle'), {
@@ -225,6 +232,8 @@ const handleAuthorized = () => {
       confirmButtonText: t('login.relogin'),
       type: 'warning'
     }).then(() => {
+      // 清空url缓存
+      resetUrlCache()
       const { wsCache } = useCache()
       resetRouter() // 重置静态路由表
       wsCache.clear()

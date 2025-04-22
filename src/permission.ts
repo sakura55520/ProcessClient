@@ -26,7 +26,7 @@ const whiteList = [
 router.beforeEach(async (to, from, next) => {
   start()
   loadStart()
-  if (getAccessToken()) {
+  if (getAccessToken() || sessionStorage.getItem('Admin-Token')) {
     if (to.path === '/login') {
       next({ path: '/' })
     } else {
