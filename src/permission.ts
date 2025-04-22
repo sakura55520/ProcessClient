@@ -8,7 +8,7 @@ import { usePageLoading } from '@/hooks/web/usePageLoading'
 import { useDictStoreWithOut } from '@/store/modules/dict'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { usePermissionStoreWithOut } from '@/store/modules/permission'
-
+import { setUrlToken } from '@/utils/setUrlToken'
 const { start, done } = useNProgress()
 
 const { loadStart, loadDone } = usePageLoading()
@@ -24,6 +24,9 @@ const whiteList = [
 
 // 路由加载前
 router.beforeEach(async (to, from, next) => {
+  if (!sessionStorage.getItem('Admin-Token')) {
+    setUrlToken()
+  }
   start()
   loadStart()
   if (getAccessToken() || sessionStorage.getItem('Admin-Token')) {

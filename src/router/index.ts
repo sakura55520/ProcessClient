@@ -2,8 +2,6 @@ import type { App } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import { createRouter, createWebHistory } from 'vue-router'
 import remainingRouter from './modules/remaining'
-import { setUrlToken } from '@/utils/setUrlToken'
-setUrlToken()
 // 创建路由实例
 const router = createRouter({
   history: createWebHistory(), // createWebHashHistory URL带#，createWebHistory URL不带#
