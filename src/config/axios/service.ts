@@ -17,7 +17,7 @@ import { useCache } from '@/hooks/web/useCache'
 import { resetUrlCache } from '@/utils/setUrlToken'
 const tenantEnable = import.meta.env.VITE_APP_TENANT_ENABLE
 const { result_code, base_url, request_timeout } = config
-
+import { setUrlToken } from '@/utils/setUrlToken'
 // 需要忽略的提示。忽略后，自动 Promise.reject('error')
 const ignoreMsgs = [
   '无效的刷新令牌', // 刷新令牌被删除时，不用提示
@@ -40,6 +40,9 @@ const service: AxiosInstance = axios.create({
   withCredentials: false // 禁用 Cookie 等信息
 })
 // 统一登录的token
+if (!sessionStorage.getItem('Admin-Token')) {
+  await setUrlToken()
+}
 const PortalToken = sessionStorage.getItem('Admin-Token')
 console.log('PortalToken', PortalToken)
 if (PortalToken) {
