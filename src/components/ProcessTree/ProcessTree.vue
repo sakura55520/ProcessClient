@@ -167,6 +167,7 @@ onMounted(async () => {
 .custom-tree-node:hover {
   .node-btn {
     display: block;
+    z-index: 999;
   }
 }
 .title {
