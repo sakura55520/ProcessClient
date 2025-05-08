@@ -97,7 +97,7 @@ onMounted(async () => {
                 v-if="checkMenu('过程管理建模')"
                 class="tool-value"
                 @click="push('/model/process')"
-                >过程建模</div
+                >工单建模</div
               >
               <div v-if="checkMenu('定时任务')" class="tool-value" @click="push('/system/job')"
                 >定时任务</div
