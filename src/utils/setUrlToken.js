@@ -1,6 +1,11 @@
 import { useCache } from '@/hooks/web/useCache'
 const { wsCache } = useCache()
 
+export function getUrlParam(key) {
+  const urlParams = new URLSearchParams(window.location.search)
+  return urlParams.get(key)
+}
+
 export function getUrlToken() {
   const urlParams = new URLSearchParams(window.location.search)
   const param1 = urlParams.get('loginInfo') // 获取名为param1的参数值

@@ -5,6 +5,7 @@ import { Backtop } from '@/components/Backtop'
 import { Setting } from '@/layout/components/Setting'
 import { useRenderLayout } from './components/useRenderLayout'
 import { useDesign } from '@/hooks/web/useDesign'
+import { getUrlParam } from '@/utils/setUrlToken'
 
 const { getPrefixCls } = useDesign()
 
@@ -25,6 +26,8 @@ const handleClickOutside = () => {
 }
 
 const renderLayout = () => {
+  const { renderIframe } = useRenderLayout() as any
+  if (getUrlParam('isIframe')) return renderIframe()
   switch (unref(layout)) {
     case 'classic':
       const { renderClassic } = useRenderLayout()

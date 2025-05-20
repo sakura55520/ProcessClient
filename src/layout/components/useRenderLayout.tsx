@@ -36,6 +36,25 @@ const mobile = computed(() => appStore.getMobile)
 const fixedMenu = computed(() => appStore.getFixedMenu)
 
 export const useRenderLayout = () => {
+  const renderIframe = () => {
+    return (
+      <>
+        <ElScrollbar
+          v-loading={pageLoading.value}
+          class={[
+            `${prefixCls}-content-scrollbar`,
+            {
+              '!h-[calc(100%-var(--tags-view-height))] mt-[calc(var(--tags-view-height))]':
+                fixedHeader.value && tagsView.value
+            }
+          ]}
+        >
+          <AppView></AppView>
+        </ElScrollbar>
+      </>
+    )
+  }
+
   const renderClassic = () => {
     return (
       <>
@@ -298,6 +317,7 @@ export const useRenderLayout = () => {
   }
 
   return {
+    renderIframe,
     renderClassic,
     renderTopLeft,
     renderTop,
