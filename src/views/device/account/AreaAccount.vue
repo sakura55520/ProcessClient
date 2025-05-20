@@ -434,7 +434,9 @@ const getValue = (field, eqp) => {
 onMounted(async () => {
   getCardConfig()
   treeData.value = await FactoryApi.getFactory()
-  const ids = await tree.value.getIdsById()
+  let ids = []
+  if(tree.value)
+    ids = await tree.value.getIdsById()
   queryParams.treeIds = ids.join(',')
   await getList()
   getStatusList()
