@@ -34,7 +34,15 @@
           </el-form-item>
         </el-form>
         <div style="margin-bottom: 20px; margin-left: 10%; font-size: 14px">
-          <el-button type="success" @click="handleAudit(item, true)">
+          <el-button
+            v-if="item.name == '接单'"
+            type="success"
+            @click="handleAudit(item, true, true)"
+          >
+            <Icon icon="ep:select" />
+            接单
+          </el-button>
+          <el-button v-else type="success" @click="handleAudit(item, true)">
             <Icon icon="ep:select" />
             通过
           </el-button>
@@ -131,6 +139,7 @@ import { registerComponent } from '@/utils/routerHelper'
 import { isEmpty } from '@/utils/is'
 import { downloadByUrl } from '@/utils/filt'
 import domtoimage from 'dom-to-image'
+import { ElMessageBox } from 'element-plus'
 
 defineOptions({ name: 'BpmProcessInstanceDetail' })
 
@@ -169,8 +178,10 @@ const detailForm = ref({
   value: {}
 })
 
+const render = ref()
+
 /** 处理审批通过和不通过的操作 */
-const handleAudit = async (task, pass) => {
+const handleAudit = async (task, pass, orderReceive) => {
   console.log(runningTasks.value, task)
   // 1.1 获得对应表单
   const index = runningTasks.value.indexOf(task)
@@ -181,14 +192,32 @@ const handleAudit = async (task, pass) => {
   const valid = await elForm.validate()
   if (!valid) return
 
+  let formData = {}
+  try {
+    formData = await render.value.getFormData(pass && !orderReceive)
+  } catch (err: any) {
+    return message.warning('表单数据存在未填项')
+  }
+
+  await ElMessageBox.confirm(
+    `请确认是否${orderReceive ? '接单' : pass ? '审批通过' : '审批不通过'}？`,
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  )
+
   // 2.1 提交审批
   const data = {
     id: task.id,
-    reason: auditForms.value[index].reason
+    reason: auditForms.value[index].reason,
+    formData: JSON.stringify(formData)
   }
   if (pass) {
     await TaskApi.approveTask(data)
-    message.success('审批通过成功')
+    message.success(`${orderReceive ? '接单' : '审批通过'}成功`)
   } else {
     await TaskApi.rejectTask(data)
     message.success('审批不通过成功')
