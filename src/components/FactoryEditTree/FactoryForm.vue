@@ -12,7 +12,6 @@
           v-model="formData.levelName"
           clearable
           placeholder="Please enter level name"
-          :disabled="editDisabled"
         />
       </el-form-item>
       <el-form-item label="Node Name" prop="nodeName">
