@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { getAccessToken, removeToken } from '@/utils/auth'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { getInfo, loginOut } from '@/api/login'
+import { resetUrlCache } from '@/utils/setUrlToken'
 
 const { wsCache } = useCache()
 
@@ -63,6 +64,7 @@ export const useUserStore = defineStore('admin-user', {
     },
     async loginOut() {
       await loginOut()
+      resetUrlCache()
       removeToken()
       wsCache.clear()
       this.resetState()

@@ -1,5 +1,14 @@
 import { useCache } from '@/hooks/web/useCache'
 const { wsCache } = useCache()
+
+export function getUrlToken() {
+  const urlParams = new URLSearchParams(window.location.search)
+  const param1 = urlParams.get('loginInfo') // 获取名为param1的参数值
+  if (!param1) return null
+  const sourceData = JSON.parse(param1)
+  return sourceData['Admin-Token']
+}
+
 export function setUrlToken() {
   const urlParams = new URLSearchParams(window.location.search)
   const param1 = urlParams.get('loginInfo') // 获取名为param1的参数值

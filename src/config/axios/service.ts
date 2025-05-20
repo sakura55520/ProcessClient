@@ -14,7 +14,7 @@ import errorCode from './errorCode'
 
 import { resetRouter } from '@/router'
 import { useCache } from '@/hooks/web/useCache'
-import { resetUrlCache } from '@/utils/setUrlToken'
+import { getUrlToken, resetUrlCache } from '@/utils/setUrlToken'
 const tenantEnable = import.meta.env.VITE_APP_TENANT_ENABLE
 const { result_code, base_url, request_timeout } = config
 import { setUrlToken } from '@/utils/setUrlToken'
@@ -40,7 +40,7 @@ const service: AxiosInstance = axios.create({
   withCredentials: false // 禁用 Cookie 等信息
 })
 // 统一登录的token
-if (!sessionStorage.getItem('Admin-Token')) {
+if (!sessionStorage.getItem('Admin-Token') || sessionStorage.getItem('Admin-Token') != getUrlToken()) {
   await setUrlToken()
 }
 const PortalToken = sessionStorage.getItem('Admin-Token')
