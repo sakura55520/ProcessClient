@@ -44,7 +44,7 @@ export const useRenderLayout = () => {
           class={[
             `${prefixCls}-content-scrollbar`,
             {
-              '!h-[calc(100%-var(--tags-view-height))] mt-[calc(var(--tags-view-height))]':
+              '!h-[calc(100%-var(--tags-view-height))]':
                 fixedHeader.value && tagsView.value
             }
           ]}
