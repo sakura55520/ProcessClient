@@ -31,6 +31,16 @@
           <el-option v-for="item in statusList" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
+      <el-form-item label="变更人" prop="creator">
+        <el-select v-model="queryParams.creator" clearable class="!w-180px" filterable>
+          <el-option
+            v-for="item in userOptions"
+            :key="item.id"
+            :label="item.nickname"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="变更时间" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
@@ -61,6 +71,13 @@
       />
       <el-table-column label="变更后状态名" align="center" prop="statusAfterName" min-width="120" />
       <el-table-column
+        label="变更人"
+        align="center"
+        prop="creator"
+        width="100"
+        :formatter="(row) => userMap[row.creator]"
+      />
+      <el-table-column
         label="变更时间"
         align="center"
         prop="createTime"
@@ -85,6 +102,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import download from '@/utils/download'
 import * as DeviceStatusLogApi from '@/api/system/deviceStatusLog'
 import * as DeviceApi from '@/api/model/device'
+import * as UserApi from '@/api/system/user'
 
 defineOptions({ name: 'SystemLoginLog' })
 
@@ -140,9 +158,18 @@ const getStatusList = () => {
   })
 }
 
+const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
+const userMap = ref<any>({})
+
 /** 初始化 **/
-onMounted(() => {
+onMounted(async () => {
   getList()
   getStatusList()
+  userOptions.value = await UserApi.getSimpleUserList()
+  let map = {}
+  userOptions.value.forEach((item) => {
+    map[item.id] = item.nickname
+  })
+  userMap.value = map
 })
 </script>
