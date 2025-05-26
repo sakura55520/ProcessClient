@@ -414,3 +414,54 @@ export const TradeOrderStatusEnum = {
     name: '已取消'
   }
 }
+
+export const definitionList = [
+  {
+    statusName: '闲置',
+    logic: 'System_Idle',
+    color: '#016bc2',
+    internal: true
+  },
+  {
+    statusName: '实验借机',
+    logic: 'System_Test',
+    color: '#850bd2',
+    internal: true
+  },
+  {
+    statusName: '生产',
+    logic: 'System_Run',
+    color: '#339934',
+    internal: true
+  },
+  {
+    statusName: '关机',
+    logic: 'System_Off',
+    color: '#d7d7d7',
+    internal: true
+  },
+  {
+    statusName: '带病作业',
+    logic: 'System_Sickrun',
+    color: '#ec7910',
+    internal: true
+  },
+  {
+    statusName: '故障',
+    logic: 'System_Down',
+    color: '#d92b00',
+    internal: true
+  },
+  {
+    statusName: '保养',
+    logic: 'System_Maintenance',
+    color: '#0be2e2',
+    internal: true
+  },
+  {
+    statusName: '验机',
+    logic: 'System_Verify',
+    color: '#f59a23',
+    internal: true
+  }
+]

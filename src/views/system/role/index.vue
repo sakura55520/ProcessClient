@@ -100,7 +100,7 @@
         prop="createTime"
         width="180"
       />
-      <el-table-column :width="300" align="center" label="操作" fixed="right">
+      <el-table-column :width="220" align="center" label="操作" fixed="right">
         <template #default="scope">
           <el-button
             v-hasPermi="['system:role:update']"
@@ -131,6 +131,15 @@
             数据权限
           </el-button>
           <el-button
+            link
+            preIcon="ep:coin"
+            title="设备状态变更权限"
+            type="primary"
+            @click="openDeviceStatusChangePermissionForm(scope.row)"
+          >
+            设备状态变更权限
+          </el-button>
+          <el-button
             v-hasPermi="['system:role:delete']"
             link
             type="danger"
@@ -156,6 +165,8 @@
   <RoleAssignMenuForm ref="assignMenuFormRef" @success="getList" />
   <!-- 表单弹窗：数据权限 -->
   <RoleDataPermissionForm ref="dataPermissionFormRef" @success="getList" />
+  <!-- 表单弹窗：设备状态变更权限 -->
+  <RoleDeviceStatusChangePermissionForm ref="deviceStatusChangePermissionFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
@@ -165,6 +176,7 @@ import * as RoleApi from '@/api/system/role'
 import RoleForm from './RoleForm.vue'
 import RoleAssignMenuForm from './RoleAssignMenuForm.vue'
 import RoleDataPermissionForm from './RoleDataPermissionForm.vue'
+import RoleDeviceStatusChangePermissionForm from './RoleDeviceStatusChangePermissionForm.vue'
 
 defineOptions({ name: 'SystemRole' })
 
@@ -219,6 +231,12 @@ const openForm = (type: string, id?: number) => {
 const dataPermissionFormRef = ref()
 const openDataPermissionForm = async (row: RoleApi.RoleVO) => {
   dataPermissionFormRef.value.open(row)
+}
+
+/** 设备状态变更权限操作 */
+const deviceStatusChangePermissionFormRef = ref()
+const openDeviceStatusChangePermissionForm = async (row: RoleApi.RoleVO) => {
+  deviceStatusChangePermissionFormRef.value.open(row)
 }
 
 /** 菜单权限操作 */
