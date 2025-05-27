@@ -1,15 +1,43 @@
 <template>
   <Dialog v-model="dialogVisible" title="设备状态变更权限" width="80%">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData">
-      <el-form-item label="状态互斥设定" prop="mutexList">
-        <el-table :data="mutexTableList" border>
+    <div class="form-container">
+      <el-table
+        class="form-left"
+        :data="statusModelList"
+        border
+        highlight-current-row
+        @row-click="handleSelected"
+      >
+        <el-table-column label="" width="55">
+          <template #default="{ row }">
+            <el-radio :label="row.id" v-model="selectedModel" @change="handleSelected(row)"
+              >&nbsp;
+            </el-radio>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="模型名称"
+          align="center"
+          prop="modelName"
+          :show-overflow-tooltip="true"
+          width="120"
+        />
+        <el-table-column label="关联设备" align="center" prop="eqpList" width="250">
+          <template #default="scope">
+            <Tags :values="scope.row.eqpList?.map((item) => item.eqpName)" :maxCount="2" />
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="form-right">
+        <el-empty v-if="!selectedModel" description="请选择设备状态模型"></el-empty>
+        <el-table v-else :data="selectedStatusModel.mutexTableList" border>
           <el-table-column label="起始状态\目标状态">
             <template #default="scope">
-              {{ formData.definitionList[scope.$index].statusName }}
+              {{ selectedStatusModel.definitionList[scope.$index].statusName }}
             </template>
           </el-table-column>
           <el-table-column
-            v-for="(item, index) in formData.definitionList"
+            v-for="(item, index) in selectedStatusModel.definitionList"
             :key="index"
             :label="item.statusName"
           >
@@ -23,8 +51,8 @@
             </template>
           </el-table-column>
         </el-table>
-      </el-form-item>
-    </el-form>
+      </div>
+    </div>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
@@ -38,7 +66,8 @@ import { definitionList, SystemDataScopeEnum } from '@/utils/constants'
 import * as RoleApi from '@/api/system/role'
 import * as DeptApi from '@/api/system/dept'
 import * as PermissionApi from '@/api/system/permission'
-import { cloneDeep } from 'lodash-es'
+import * as DeviceApi from '@/api/model/device'
+import { cloneDeep, isEmpty } from 'lodash-es'
 
 defineOptions({ name: 'SystemRoleDataPermissionForm' })
 
@@ -47,43 +76,35 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const selectedModel = ref()
 const formData = reactive({
-  id: 0,
-  name: '',
-  code: '',
-  dataScope: undefined,
-  dataScopeDeptIds: [],
-  definitionList: cloneDeep(definitionList),
-  mutexList: []
+  id: 0
 })
 const formRef = ref() // 表单 Ref
-const deptOptions = ref<any[]>([]) // 部门树形结构
-const deptExpand = ref(false) // 展开/折叠
-const treeRef = ref() // 菜单树组件 Ref
-const treeNodeAll = ref(false) // 全选/全不选
-const checkStrictly = ref(true) // 是否严格模式，即父子不关联
 
 /** 打开弹窗 */
 const open = async (row: RoleApi.RoleVO) => {
   dialogVisible.value = true
   resetForm()
-  initTableMutexList()
+  getStatusModelList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 const submitForm = async () => {
-  formLoading.value = true
+  // formLoading.value = true
   try {
+    let list = []
+    statusModelList.value.forEach((item) => {
+      list.push(...getMutexList(item))
+    })
     const data = {
       roleId: formData.id,
-      dataScope: formData.dataScope,
-      dataScopeDeptIds:
-        formData.dataScope !== SystemDataScopeEnum.DEPT_CUSTOM
-          ? []
-          : treeRef.value.getCheckedKeys(false)
+      list
     }
+    console.log(data, 222)
+    return
     await PermissionApi.assignRoleDataScope(data)
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false
@@ -96,72 +117,70 @@ const submitForm = async () => {
 
 /** 重置表单 */
 const resetForm = () => {
-  // 重置选项
-  treeNodeAll.value = false
-  deptExpand.value = false
-  checkStrictly.value = true
+  selectedModel.value = null
   // 重置表单
   formData.value = {
-    id: 0,
-    name: '',
-    code: '',
-    dataScope: undefined,
-    dataScopeDeptIds: []
+    id: null
   }
-  treeRef.value?.setCheckedNodes([])
   formRef.value?.resetFields()
 }
 
-/** 全选/全不选 */
-const handleCheckedTreeNodeAll = () => {
-  treeRef.value.setCheckedNodes(treeNodeAll.value ? deptOptions.value : [])
-}
-
-/** 展开/折叠全部 */
-const handleCheckedTreeExpand = () => {
-  const nodes = treeRef.value?.store.nodesMap
-  for (let node in nodes) {
-    if (nodes[node].expanded === deptExpand.value) {
-      continue
-    }
-    nodes[node].expanded = deptExpand.value
-  }
-}
-
 const handleMutexChange = (i, j, enabled) => {
-  mutexTableList.value[i][j] = enabled
+  selectedStatusModel.value.mutexTableList[i][j] = enabled
 }
 
-const mutexTableList = ref<any[]>([])
-const initTableMutexList = () => {
+const statusModelList = ref<any[]>([])
+const getStatusModelList = async () => {
+  const data = await DeviceApi.getStatusModelPage({ page: 1, rows: 1000 })
+  statusModelList.value = data.list
+}
+
+const getInitTableMutexList = (row) => {
+  const { definitionList, mutexList } = row
   let list: Array<boolean[]> = []
-  formData.definitionList.forEach((item) => {
+  definitionList.forEach((item) => {
     let temp: boolean[] = []
-    formData.definitionList.forEach((ele) => {
-      let mutex = formData.mutexList.find(
+    definitionList.forEach((ele) => {
+      let mutex = mutexList.find(
         (v) => v.statusFromName === item.statusName && v.statusToName === ele.statusName
       )
       temp.push(mutex ? mutex.enabled : true)
     })
     list.push(temp)
   })
-  mutexTableList.value = list
+  return list
 }
 
-const getMutexList = () => {
+const getMutexList = (row) => {
+  const { definitionList, mutexTableList, id } = row
   let list: any[] = []
-  mutexTableList.value.forEach((item, i) => {
+  mutexTableList.forEach((item, i) => {
     item.forEach((enabled, j) => {
-      let definitionList = formData.value.definitionList
       list.push({
         statusFromName: definitionList[i].statusName,
         statusToName: definitionList[j].statusName,
-        enabled
+        enabled,
+        roleId: formData.id,
+        modelId: id
       })
     })
   })
   return list
 }
+
+const handleSelected = async (row) => {
+  selectedModel.value = row.id
+  if (isEmpty(row.mutexTableList)) {
+    const data = await DeviceApi.getStatusModel({ id: row.id })
+    row.mutexTableList = getInitTableMutexList(data)
+    row.definitionList = data.definitionList || []
+    row.mutexList = data.mutexList || []
+  }
+}
+
+const selectedStatusModel = computed(
+  () => statusModelList.value.find((item) => item.id == selectedModel.value) || {}
+)
 </script>
 <style lang="scss" scoped>
 .mutex-cell {
@@ -171,5 +190,22 @@ const getMutexList = () => {
 
 .mutex-icon {
   color: red;
+}
+.form-container {
+  display: flex;
+  gap: 10px;
+  overflow: auto;
+  .form-left {
+    min-width: 425px;
+    max-width: 425px;
+  }
+  .form-right {
+    min-width: 800px;
+    max-width: 800px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #ebeef5;
+  }
 }
 </style>
