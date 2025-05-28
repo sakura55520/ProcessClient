@@ -29,6 +29,7 @@
 </template>
 <script lang="ts" setup>
 import * as DeviceApi from '@/api/model/device'
+import * as RoleApi from '@/api/system/role'
 
 defineOptions({ name: 'StatusForm' })
 
@@ -39,7 +40,9 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formData = ref<any>({
   eqpId: undefined,
-  status: undefined
+  status: undefined,
+  fromStatus: undefined,
+  statusModelId: undefined
 })
 const formRules = reactive({
   status: [{ required: true, message: '设备状态不能为空', trigger: ['blur', 'change'] }]
@@ -48,14 +51,19 @@ const formRef = ref() // 表单 Ref
 
 const statusList = ref<any[]>([])
 
+const permission = ref<any[]>([])
+
 /** 打开弹窗 */
 const open = async (row) => {
   dialogVisible.value = true
   resetForm()
+  permission.value = await RoleApi.getPermissionByUserId({})
   statusList.value = await DeviceApi.getDefinition({ eqpId: row.id })
   formData.value = {
     eqpId: row.id,
-    status: row.reportEqpStatus
+    status: row.reportEqpStatus,
+    fromStatus: row.reportEqpStatus,
+    statusModelId: statusList.value?.[0]?.statusModelId
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
@@ -67,6 +75,15 @@ const submitForm = async () => {
   if (!formRef) return
   const valid = await formRef.value.validate()
   if (!valid) return
+  if (
+    !permission.value.some(
+      (item) =>
+        item.statusModelId == formData.value.statusModelId &&
+        item.statusFromName == formData.value.fromStatus &&
+        item.statusToName == formData.value.status
+    )
+  )
+    return message.warning('当前用户没有更改此状态的权限')
   // 提交请求
   formLoading.value = true
   try {
@@ -88,7 +105,9 @@ const submitForm = async () => {
 const resetForm = () => {
   formData.value = {
     eqpId: undefined,
-    status: undefined
+    status: undefined,
+    fromStatus: undefined,
+    statusModelId: undefined
   }
   formRef.value?.resetFields()
 }

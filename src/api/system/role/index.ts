@@ -59,3 +59,19 @@ export const exportRole = (params) => {
     params
   })
 }
+
+export const getPermissionByRoleId = async (params) => {
+  return await request.get({ url: '/system/role-eqp-status/getPermissionByRoleId', params })
+}
+
+export const createRoleEqpStatus = async (data) => {
+  return await request.post({ url: '/system/role-eqp-status/create', data })
+}
+
+export const updateRoleEqpStatus = async (data) => {
+  return await request.put({ url: '/system/role-eqp-status/update', data })
+}
+
+export const getPermissionByUserId = async (params) => {
+  return await request.get({ url: '/system/role-eqp-status/getPermissionByUserId', params })
+}
