@@ -143,15 +143,9 @@ const getStatusModelList = async () => {
 
   statusModelList.value.forEach(async (row) => {
     const data = await DeviceApi.getStatusModel({ id: row.id })
-    if (formType.value === 'create') {
-      row.definitionList = data.definitionList || []
-      row.mutexList = []
-      row.mutexTableList = getCreateTableMutexList(row)
-    } else {
-      row.definitionList = data.definitionList || []
-      row.mutexList = originalMutexList.value || []
-      row.mutexTableList = getUpdateTableMutexList(row)
-    }
+    row.definitionList = data.definitionList || []
+    row.mutexList = originalMutexList.value || []
+    row.mutexTableList = getUpdateTableMutexList(row)
   })
 }
 
