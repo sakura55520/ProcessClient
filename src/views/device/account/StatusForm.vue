@@ -51,13 +51,10 @@ const formRef = ref() // 表单 Ref
 
 const statusList = ref<any[]>([])
 
-const permission = ref<any[]>([])
-
 /** 打开弹窗 */
 const open = async (row) => {
   dialogVisible.value = true
   resetForm()
-  permission.value = await RoleApi.getPermissionByUserId({})
   statusList.value = await DeviceApi.getDefinition({ eqpId: row.id })
   formData.value = {
     eqpId: row.id,
@@ -75,15 +72,16 @@ const submitForm = async () => {
   if (!formRef) return
   const valid = await formRef.value.validate()
   if (!valid) return
-  if (
-    !permission.value.some(
-      (item) =>
-        item.statusModelId == formData.value.statusModelId &&
-        item.statusFromName == formData.value.fromStatus &&
-        item.statusToName == formData.value.status
-    )
-  )
-    return message.warning('当前用户没有更改此状态的权限')
+  const statusFromId = statusList.value.find(
+    (item) => item.statusName == formData.value.fromStatus
+  )?.id
+  const statusToId = statusList.value.find((item) => item.statusName == formData.value.status)?.id
+  await RoleApi.getPermissionByUserId({
+    eqpId: formData.value.eqpId,
+    statusModelId: formData.value.statusModelId,
+    statusFromId,
+    statusToId
+  })
   // 提交请求
   formLoading.value = true
   try {
