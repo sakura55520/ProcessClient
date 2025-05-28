@@ -8,10 +8,14 @@
         border
         highlight-current-row
         @row-click="handleSelected"
-        @select="handleSelect"
-        @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="55" fixed="left" />
+        <el-table-column label="" width="55">
+          <template #default="{ row }">
+            <el-radio :label="row.id" v-model="selectedModel" @change="handleSelected(row)"
+              >&nbsp;
+            </el-radio>
+          </template>
+        </el-table-column>
         <el-table-column
           label="模型名称"
           align="center"
@@ -90,19 +94,14 @@ const open = async (row: RoleApi.RoleVO) => {
   dialogVisible.value = true
   resetForm()
   formData.roleId = row.id
+  await getPermission()
   getStatusModelList()
-  getPermission()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 const submitForm = async () => {
-  await ElMessageBox.confirm('未勾选的设备状态模型将不会分配权限，是否提交？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  })
   formLoading.value = true
   try {
     let list: any[] = []
@@ -141,6 +140,19 @@ const statusModelList = ref<any[]>([])
 const getStatusModelList = async () => {
   const data = await DeviceApi.getStatusModelPage({ page: 1, rows: 1000 })
   statusModelList.value = data.list
+
+  statusModelList.value.forEach(async (row) => {
+    const data = await DeviceApi.getStatusModel({ id: row.id })
+    if (formType.value === 'create') {
+      row.definitionList = data.definitionList || []
+      row.mutexList = []
+      row.mutexTableList = getCreateTableMutexList(row)
+    } else {
+      row.definitionList = data.definitionList || []
+      row.mutexList = originalMutexList.value || []
+      row.mutexTableList = getUpdateTableMutexList(row)
+    }
+  })
 }
 
 const getPermission = async () => {
@@ -189,7 +201,7 @@ const getMutexList = (row) => {
   let list: any[] = []
   mutexTableList.forEach((item, i) => {
     item.forEach((enabled, j) => {
-      if (enabled && multipleSelection.value.some((v) => v.id == id)) {
+      if (enabled) {
         list.push({
           roleId: formData.roleId,
           statusModelId: id,
@@ -206,18 +218,6 @@ const getMutexList = (row) => {
 
 const handleSelected = async (row) => {
   selectedModel.value = row.id
-  if (isEmpty(row.mutexTableList)) {
-    const data = await DeviceApi.getStatusModel({ id: row.id })
-    if (formType.value === 'create') {
-      row.definitionList = data.definitionList || []
-      row.mutexList = []
-      row.mutexTableList = getCreateTableMutexList(row)
-    } else {
-      row.definitionList = data.definitionList || []
-      row.mutexList = originalMutexList.value || []
-      row.mutexTableList = getUpdateTableMutexList(row)
-    }
-  }
 }
 
 const handleSelect = (selection, row) => {
