@@ -123,6 +123,7 @@ const submitForm = async () => {
 
 /** 重置表单 */
 const resetForm = () => {
+  statusModelList.value = []
   selectedModel.value = null
   multipleSelection.value = []
   // 重置表单
