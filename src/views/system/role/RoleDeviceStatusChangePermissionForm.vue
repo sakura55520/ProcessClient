@@ -189,15 +189,7 @@ const getMutexList = (row) => {
   mutexTableList.forEach((item, i) => {
     item.forEach((enabled, j) => {
       if (enabled && multipleSelection.value.some((v) => v.id == id)) {
-        let ele = originalMutexList.value.find(
-          (v) =>
-            v.roleId == formData.roleId &&
-            v.statusModelId == id &&
-            v.statusFromId === definitionList[i].id &&
-            v.statusToId === definitionList[j].id
-        )
         list.push({
-          id: ele?.id,
           roleId: formData.roleId,
           statusModelId: id,
           statusFromId: definitionList[i].id,
@@ -217,7 +209,7 @@ const handleSelected = async (row) => {
     const data = await DeviceApi.getStatusModel({ id: row.id })
     if (formType.value === 'create') {
       row.definitionList = data.definitionList || []
-      row.mutexList = data.mutexList || []
+      row.mutexList = []
       row.mutexTableList = getCreateTableMutexList(row)
     } else {
       row.definitionList = data.definitionList || []
