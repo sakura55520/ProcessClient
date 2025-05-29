@@ -5,6 +5,7 @@ import { propTypes } from '@/utils/propTypes'
 import { useDesign } from '@/hooks/web/useDesign'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { isEmpty } from 'lodash-es'
+import { getDictOptions } from '@/utils/dict'
 const { wsCache } = useCache()
 
 defineProps({
@@ -37,11 +38,17 @@ const handleTree = (treeData, list) => {
   })
 }
 
+const systemVersionBackend = ref([])
+const systemVersionFrontend = ref([])
+
 onMounted(async () => {
   let menuTree = wsCache.get(CACHE_KEY.ROLE_ROUTERS)
   let list = []
   handleTree(menuTree, list)
   menus.value = list
+
+  systemVersionBackend.value = getDictOptions('systemVersion_backend')
+  systemVersionFrontend.value = getDictOptions('systemVersion_frontend')
 })
 </script>
 
@@ -62,6 +69,21 @@ onMounted(async () => {
       </ElDropdownMenu>
     </template>
   </ElDropdown> -->
+  <ElTooltip class="box-item" effect="dark" placement="top-start">
+    <template #content>
+      <div class="version-title">系统版本信息</div>
+      <div
+        v-for="(item, index) in [...systemVersionFrontend, ...systemVersionBackend]"
+        :key="index"
+      >
+        <span class="version-label">{{ item.label }}</span>
+        <span class="version-value">{{ item.value }}</span>
+      </div>
+    </template>
+    <div :class="$attrs.class">
+      <el-icon :size="18"><Document /></el-icon>
+    </div>
+  </ElTooltip>
   <ElTooltip class="box-item" effect="dark" placement="top-start">
     <template #content>
       <div class="tool-container">
@@ -93,10 +115,7 @@ onMounted(async () => {
               <div v-if="checkMenu('岗位管理')" class="tool-value" @click="push('/system/post')"
                 >岗位管理</div
               >
-              <div
-                v-if="checkMenu('工单建模')"
-                class="tool-value"
-                @click="push('/model/process')"
+              <div v-if="checkMenu('工单建模')" class="tool-value" @click="push('/model/process')"
                 >工单建模</div
               >
               <div v-if="checkMenu('定时任务')" class="tool-value" @click="push('/system/job')"
@@ -197,5 +216,14 @@ onMounted(async () => {
       color: rgb(245, 154, 35);
     }
   }
+}
+
+.version-title {
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+.version-label {
+  display: inline-block;
+  width: 80px;
 }
 </style>
