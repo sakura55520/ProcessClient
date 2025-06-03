@@ -527,7 +527,7 @@ const formData = ref<any>({
 const formRules = reactive({
   eqpName: [{ required: true, message: '设备名称不能为空', trigger: 'blur' }],
   eqpNumber: [{ required: true, message: '设备编号不能为空', trigger: 'blur' }],
-  category: [{ required: true, message: '类别不能为空', trigger: 'blur' }],
+  category: [{ required: false, message: '类别不能为空', trigger: 'blur' }],
   treeId: [{ required: true, message: '层级不能为空', trigger: 'blur' }],
   eqpModel: [{ required: true, message: '规格型号不能为空', trigger: 'blur' }],
   manufacturer: [{ required: true, message: '生产厂家不能为空', trigger: 'blur' }],
