@@ -47,7 +47,7 @@
                 class="mutex-cell"
                 @click="handleMutexChange(scope.$index, index, !scope.row[index])"
               >
-                <el-icon v-if="!scope.row[index]" class="mutex-icon"><Close /></el-icon>
+                <el-icon v-if="scope.row[index]" class="mutex-icon"><Check /></el-icon>
               </div>
             </template>
           </el-table-column>
@@ -230,7 +230,7 @@ const selectedStatusModel = computed(
 }
 
 .mutex-icon {
-  color: red;
+  color: green;
 }
 .form-container {
   display: flex;
