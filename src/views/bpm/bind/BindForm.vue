@@ -205,9 +205,8 @@ const getAssignRuleOptionName = (type, option) => {
       }
     }
   } else if (type === 50) {
-    option = option + '' // 转换成 string
     for (const dictData of taskAssignScriptDictDatas) {
-      if (dictData.value === option) {
+      if (dictData.value == option) {
         return dictData.label
       }
     }
