@@ -21,6 +21,25 @@
             <div v-for="(item, index) in formData.timeList" :key="index">
               <div class="list-item">
                 <el-form-item
+                  :prop="'timeList.' + index + '.type'"
+                  :rules="{
+                    required: true,
+                    message: '保养类型不能为空',
+                    trigger: 'change'
+                  }"
+                >
+                  <el-select
+                    style="width: 200px"
+                    v-model="formData.timeList[index].type"
+                    placeholder="请选择保养类型"
+                  >
+                    <el-option label="月度保养" value="月度保养" />
+                    <el-option label="季度保养" value="季度保养" />
+                    <el-option label="半年度保养" value="半年度保养" />
+                    <el-option label="年度保养" value="年度保养" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item
                   :prop="'timeList.' + index + '.months'"
                   :rules="{
                     required: true,
@@ -51,7 +70,7 @@
                   }"
                 >
                   <el-select
-                    class="list-select"
+                    style="width: 200px"
                     v-model="formData.timeList[index].day"
                     placeholder="请选择日期"
                   >
@@ -73,7 +92,7 @@
           <el-button class="add-btn" type="primary" link @click="addTime">+ 新增</el-button>
         </div>
       </el-form-item>
-      <el-form-item label="保养类型">
+      <!-- <el-form-item label="保养类型">
         <el-select v-model="formData.type" @change="handleTypeChange">
           <el-option label="默认模式" value="default" />
           <el-option label="自定义" value="custom" />
@@ -99,7 +118,7 @@
             </el-select>
           </div>
         </div>
-      </el-form-item>
+      </el-form-item> -->
     </el-form>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
@@ -280,6 +299,7 @@ const handleTypeChange = (val) => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-bottom: 10px;
   .list-item {
     display: flex;
     align-items: center;
