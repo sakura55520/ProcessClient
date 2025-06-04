@@ -34,9 +34,9 @@
           <el-button type="primary" plain @click="openForm('create')">
             <Icon icon="ep:plus" class="mr-5px" /> 新增
           </el-button>
-          <el-button type="warning" plain @click="openForm('edit')">
+          <!-- <el-button type="warning" plain @click="openForm('edit')">
             <Icon icon="ep:edit" class="mr-5px" /> 编辑
-          </el-button>
+          </el-button> -->
         </el-form-item>
       </div>
       <div class="btn">
