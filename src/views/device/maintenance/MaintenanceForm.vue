@@ -66,6 +66,7 @@
 </template>
 <script lang="ts" setup>
 import * as MaintenanceApi from '@/api/model/maintenance'
+import dayjs from 'dayjs'
 
 defineOptions({ name: 'SystemPostForm' })
 
@@ -101,7 +102,11 @@ const disabled = computed(() => {
   let value = formData.value
   return (
     value.id &&
-    (value.status == 1 || value.status == 100 || value.status == 101 || value.approvalStatus === 1)
+    (value.status == 1 ||
+      value.status == 100 ||
+      value.status == 101 ||
+      value.approvalStatus === 1 ||
+      (value.scheduleTime && dayjs() > dayjs(value.scheduleTime)))
   )
 })
 

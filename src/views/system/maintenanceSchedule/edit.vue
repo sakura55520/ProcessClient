@@ -152,7 +152,13 @@ const handleSelectionChange = (val) => {
 }
 
 const hideEdit = (row) => {
-  return row.status == 1 || row.status == 100 || row.status == 101 || row.approvalStatus == 1
+  return (
+    row.status == 1 ||
+    row.status == 100 ||
+    row.status == 101 ||
+    row.approvalStatus == 1 ||
+    (row.scheduleTime && dayjs() > dayjs(row.scheduleTime))
+  )
 }
 
 /** 查询保养计划列表 */
