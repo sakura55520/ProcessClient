@@ -201,7 +201,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    let scheduleTimeList: number[] = []
+    let scheduleTimeList: any[] = []
     let year = formData.value.belong.substring(0, 4)
 
     let setAllYear = formData.value.timeList.find((item) =>
@@ -211,15 +211,30 @@ const submitForm = async () => {
       Array.from({ length: 12 }).forEach((v, i) => {
         let date = dayjs().year(year).month(i)
         if (setAllYear.day === 'last')
-          scheduleTimeList.push(date.endOf('month').startOf('d').valueOf())
-        else scheduleTimeList.push(date.date(setAllYear.day).startOf('d').valueOf())
+          scheduleTimeList.push({
+            scheduleTime: date.endOf('month').startOf('d').valueOf(),
+            type: setAllYear.type
+          })
+        else
+          scheduleTimeList.push({
+            scheduleTime: date.date(setAllYear.day).startOf('d').valueOf(),
+            type: setAllYear.type
+          })
       })
     } else
       formData.value.timeList.forEach((item) => {
         item.months.forEach((ele) => {
           let date = dayjs().year(year).month(ele)
-          if (item.day === 'last') scheduleTimeList.push(date.endOf('month').startOf('d').valueOf())
-          else scheduleTimeList.push(date.date(item.day).startOf('d').valueOf())
+          if (item.day === 'last')
+            scheduleTimeList.push({
+              scheduleTime: date.endOf('month').startOf('d').valueOf(),
+              type: item.type
+            })
+          else
+            scheduleTimeList.push({
+              scheduleTime: date.date(item.day).startOf('d').valueOf(),
+              type: item.type
+            })
         })
       })
     const params = {
