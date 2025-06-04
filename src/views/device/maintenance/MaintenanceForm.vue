@@ -52,6 +52,7 @@
           v-model="formData.scheduleTime"
           type="date"
           placeholder="请输入排期时间"
+          :disabled-date="disabledDate"
         />
       </el-form-item>
       <el-form-item label="备注" prop="comment">
@@ -109,6 +110,10 @@ const disabled = computed(() => {
       (value.scheduleTime && dayjs() > dayjs(value.scheduleTime)))
   )
 })
+
+const disabledDate = (time) => {
+  return time.getTime() < Date.now()
+}
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
