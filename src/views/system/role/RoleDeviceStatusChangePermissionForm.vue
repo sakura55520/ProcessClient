@@ -32,7 +32,7 @@
       <div class="form-right">
         <el-empty v-if="!selectedModel" description="请选择设备状态模型"></el-empty>
         <el-table v-else :data="selectedStatusModel.mutexTableList" border>
-          <el-table-column label="起始状态\目标状态">
+          <el-table-column label="起始状态 -> 目标状态" width="180">
             <template #default="scope">
               {{ selectedStatusModel.definitionList[scope.$index].statusName }}
             </template>
@@ -44,6 +44,13 @@
           >
             <template #default="scope">
               <div
+                v-if="!selectedStatusModel.enabledMutexTableList[scope.$index][index]"
+                class="mutex-cell"
+              >
+                <el-icon class="mutex-icon-disabled"><Close /></el-icon>
+              </div>
+              <div
+                v-else
                 class="mutex-cell"
                 @click="handleMutexChange(scope.$index, index, !scope.row[index])"
               >
@@ -146,6 +153,7 @@ const getStatusModelList = async () => {
     row.definitionList = data.definitionList || []
     row.mutexList = originalMutexList.value || []
     row.mutexTableList = getUpdateTableMutexList(row)
+    row.enabledMutexTableList = getEnabledTableMutexList(data)
   })
 }
 
@@ -184,6 +192,20 @@ const getUpdateTableMutexList = (row) => {
           v.statusToId === ele.id
       )
       temp.push(mutex ? true : false)
+    })
+    list.push(temp)
+  })
+  return list
+}
+
+const getEnabledTableMutexList = (row) => {
+  const { definitionList = [], mutexList = [] } = row
+  let list: Array<boolean[]> = []
+  definitionList.forEach((item) => {
+    let temp: boolean[] = []
+    definitionList.forEach((ele) => {
+      let mutex = mutexList.find((v) => v.statusFromId === item.id && v.statusToId === ele.id)
+      temp.push(mutex ? mutex.enabled : true)
     })
     list.push(temp)
   })
@@ -231,6 +253,9 @@ const selectedStatusModel = computed(
 
 .mutex-icon {
   color: green;
+}
+.mutex-icon-disabled {
+  color: gray;
 }
 .form-container {
   display: flex;
