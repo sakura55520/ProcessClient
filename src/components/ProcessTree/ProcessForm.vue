@@ -22,6 +22,9 @@
       <el-form-item label="过程分类名称" prop="name">
         <el-input v-model="formData.name" clearable placeholder="请输入过程分类名称" />
       </el-form-item>
+      <el-form-item label="过程分类编码" prop="dictType">
+        <el-input v-model="formData.dictType" clearable placeholder="请输入过程分类编码" />
+      </el-form-item>
     </el-form>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
@@ -50,6 +53,7 @@ const formData = ref({
   id: undefined,
   parentId: 0,
   name: '',
+  dictType: '',
   sort: 0,
   status: 0
 })
@@ -123,6 +127,7 @@ const resetForm = () => {
     id: undefined,
     parentId: 0,
     name: '',
+    dictType: '',
     sort: 0,
     status: 0
   }
