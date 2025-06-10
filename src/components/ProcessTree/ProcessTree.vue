@@ -77,6 +77,15 @@ const { t } = useI18n() // 国际化
 const processTree = ref<Tree[]>([]) // 树形结构
 const treeRef = ref<InstanceType<typeof ElTree>>()
 
+const getProcessList = async () => {
+  let res = await ProcessApi.getProcessTree()
+  return res || []
+}
+
+defineExpose({
+  getProcessList
+})
+
 /** 获得部门树 */
 const getTree = async () => {
   let res = await ProcessApi.getProcessTree()

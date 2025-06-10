@@ -189,8 +189,21 @@
         width="180"
         :formatter="dateFormatter"
       /> -->
-      <el-table-column label="操作" align="center" width="150" fixed="right">
+      <el-table-column
+        label="操作"
+        align="center"
+        :width="queryParams.processTypeKey == 'maintanence' ? 220 : 150"
+        fixed="right"
+      >
         <template #default="scope">
+          <el-button
+            v-if="queryParams.processTypeKey == 'maintanence'"
+            link
+            type="primary"
+            @click="handleDelay(scope.row)"
+          >
+            延期执行
+          </el-button>
           <el-button link type="primary" @click="handleDetail(scope.row)"> 工单详情 </el-button>
           <el-button
             v-hasPermi="['bpm:process-instance:delete']"
@@ -295,6 +308,15 @@ const resetQuery = () => {
 const handleCreate = () => {
   router.push({
     name: 'BpmProcessInstanceCreate'
+  })
+}
+
+const handleDelay = () => {
+  router.push({
+    name: 'BpmProcessInstanceCreate',
+    query: {
+      dictType: 'maintenance_plan_delay'
+    }
   })
 }
 

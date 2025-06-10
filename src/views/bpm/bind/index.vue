@@ -102,7 +102,7 @@
           </el-table-column>
           <el-table-column label="规则分类" align="center" prop="category" width="130">
             <template #default="scope">
-              <el-tag>{{ processTypeMap[scope.row.model.category]?.name }}</el-tag>
+              <el-tag>{{ processTypeMap[scope.row.model?.category]?.name }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column

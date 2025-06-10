@@ -3,7 +3,7 @@
   <div class="process-container" v-if="!selectProcessInstance">
     <div class="left">
       <ContentWrap class="h-1/1">
-        <ProcessTree disabled-parent @node-click="handleSelected" />
+        <ProcessTree ref="processTreeRef" disabled-parent @node-click="handleSelected" />
       </ContentWrap>
     </div>
     <div class="right">
@@ -112,11 +112,14 @@ defineOptions({ name: 'BpmProcessInstanceCreate' })
 
 const router = useRouter() // 路由
 const message = useMessage() // 消息
+const { query } = useRoute() // 路由的查询
 
 const formJson = ref({ widgetList: [], formConfig: { jsonVersion: 3 } })
 const formData = ref({})
 const optionData = ref({})
 const render = ref(null)
+
+const processTreeRef = ref()
 
 const isLoading = ref(false)
 const loadingText = ref('')
@@ -244,6 +247,13 @@ const getProcessTypeMap = async () => {
 /** 初始化 */
 onMounted(async () => {
   await getProcessTypeMap()
+  if (query.dictType) {
+    const processTypeList = await processTreeRef.value.getProcessList()
+    const processType = processTypeList.find((item) => item.dictType == query.dictType)
+    const modelList = await ModelApi.getModelList({})
+    const model = modelList.find((item) => item.processTreeId == processType.id)
+    model && handleSelect(model)
+  }
 })
 </script>
 <style lang="scss" scoped>
