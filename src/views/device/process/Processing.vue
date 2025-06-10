@@ -311,11 +311,12 @@ const handleCreate = () => {
   })
 }
 
-const handleDelay = () => {
+const handleDelay = (row) => {
   router.push({
     name: 'BpmProcessInstanceCreate',
     query: {
-      dictType: 'maintenance_plan_delay'
+      dictType: 'maintenance_plan_delay',
+      processInstanceId: row.processInstanceId
     }
   })
 }

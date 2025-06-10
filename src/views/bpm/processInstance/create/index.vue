@@ -143,12 +143,14 @@ const queryFormRef = ref()
 const handleSelected = async (row) => {
   let processTypeKey = ''
   if (row.dictValue === '设备保养' || row.dictType === 'process_maintanence_type')
-    processTypeKey = 'maintanence'
+    processTypeKey = 'device-maintanence'
   if (row.dictValue === '设备点检' || row.dictType === 'process_check_type')
-    processTypeKey = 'check'
+    processTypeKey = 'device-check'
   if (row.dictValue === '设备维修' || row.dictType === 'process_repair_type')
-    processTypeKey = 'repair'
-  if (row.dictValue === '其他流程' || row.dictType === 'other_process') processTypeKey = 'other'
+    processTypeKey = 'device-repair'
+  if (row.dictValue === '其他流程' || row.dictType === 'other_process')
+    processTypeKey = 'other-process'
+  if (row.dictType === 'maintenance_plan_delay') processTypeKey = 'maintanence-plan-delay'
 
   queryParams.processTreeId = row.id
   selectTreeNode.value = { ...row, processTypeKey }
@@ -205,6 +207,10 @@ const handleSelect = async (row) => {
     if (!formConf) formConf = JSON.parse(res.formConf)
     nextTick(() => {
       proxy.$refs.render.setFormJson(formConf)
+      if (query.dictType == 'maintenance_plan_delay')
+        nextTick(() => {
+          proxy.$refs.render?.setFormData({ planOrderId: query.processInstanceId })
+        })
       setLoading(false)
     })
 
@@ -250,6 +256,7 @@ onMounted(async () => {
   if (query.dictType) {
     const processTypeList = await processTreeRef.value.getProcessList()
     const processType = processTypeList.find((item) => item.dictType == query.dictType)
+    processType && handleSelected(processType)
     const modelList = await ModelApi.getModelList({})
     const model = modelList.find((item) => item.processTreeId == processType.id)
     model && handleSelect(model)
