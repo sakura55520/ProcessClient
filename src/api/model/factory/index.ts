@@ -24,3 +24,8 @@ export const deleteFactory = (id: number) => {
 export const getEqpTree = (type: number) => {
   return request.get({ url: '/system/factory/eqp?type=' + type })
 }
+
+// 同步树
+export const sync = () => {
+  return request.get({ url: '/system/factory/sync' })
+}

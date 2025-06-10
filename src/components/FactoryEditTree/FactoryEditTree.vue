@@ -10,6 +10,7 @@
         <img class="grow" :src="grow_icon" @click="expandLevels(levels.length - 1)" />
         <img :src="shrink_icon" @click="expandLevels(0)" />
         <img v-if="editable" :src="add_icon" @click="openForm('create')" />
+        <el-icon :size="24"><Refresh @click="sync" /></el-icon>
       </div>
     </div>
     <div class="tree-container">
@@ -208,6 +209,12 @@ const expandLevels = (expandIndex) => {
   expandTree(treeData.value, expandIndex)
 }
 
+const sync = async () => {
+  await FactoryApi.sync()
+  message.success('同步成功')
+  getTree()
+}
+
 /** 初始化 */
 onMounted(() => {
   getTree()
@@ -232,6 +239,9 @@ watch(searchText, (val) => {
       align-items: center;
       gap: 5px;
       > img {
+        cursor: pointer;
+      }
+      > i {
         cursor: pointer;
       }
       .grow {
