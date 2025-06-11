@@ -94,6 +94,9 @@
         >
           <Icon icon="ep:plus" class="mr-5px" /> 发起流程
         </el-button>
+        <el-button type="primary" plain @click="handleDelayRecord(null)">
+          <Icon icon="ep:search" class="mr-5px" /> 延期记录
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -192,18 +195,10 @@
       <el-table-column
         label="操作"
         align="center"
-        :width="queryParams.processTypeKey == 'maintanence' ? 220 : 150"
+        :width="queryParams.processTypeKey == 'maintanence' ? 280 : 150"
         fixed="right"
       >
         <template #default="scope">
-          <el-button
-            v-if="queryParams.processTypeKey == 'maintanence'"
-            link
-            type="primary"
-            @click="handleDelay(scope.row)"
-          >
-            延期执行
-          </el-button>
           <el-button link type="primary" @click="handleDetail(scope.row)"> 工单详情 </el-button>
           <el-button
             v-hasPermi="['bpm:process-instance:delete']"
@@ -213,6 +208,12 @@
           >
             删除
           </el-button>
+          <template v-if="queryParams.processTypeKey == 'maintanence'">
+            <el-button link type="primary" @click="handleDelay(scope.row)"> 延期执行 </el-button>
+            <el-button link type="primary" @click="handleDelayRecord(scope.row?.processInstanceId)">
+              延期记录
+            </el-button>
+          </template>
         </template>
       </el-table-column>
     </el-table>
@@ -224,6 +225,7 @@
       @pagination="getList"
     />
   </ContentWrap>
+  <DelayRecord ref="delayRecordRef" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
@@ -233,6 +235,7 @@ import { ElMessageBox } from 'element-plus'
 import * as DeviceApi from '@/api/model/device'
 import * as UserApi from '@/api/system/user'
 import { isEmpty } from '@/utils/is'
+import DelayRecord from './DelayRecord.vue'
 
 defineOptions({ name: 'Completed' })
 
@@ -309,6 +312,11 @@ const handleCreate = () => {
   router.push({
     name: 'BpmProcessInstanceCreate'
   })
+}
+
+const delayRecordRef = ref()
+const handleDelayRecord = (processInstanceId) => {
+  delayRecordRef.value.open(processInstanceId)
 }
 
 const handleDelay = (row) => {
