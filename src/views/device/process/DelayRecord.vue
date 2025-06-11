@@ -15,7 +15,7 @@
           label="延期时间"
           align="center"
           prop="delayTime"
-          width="100px"
+          width="170px"
           :formatter="dateFormatter"
         />
         <el-table-column
