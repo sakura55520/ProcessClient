@@ -85,7 +85,6 @@
         <!-- style="pointer-events:none;" -->
         <div ref="formRender" v-loading="isLoading">
           <m-form-render
-            v-if="formRenderVisible"
             :element-loading-text="loadingText"
             ref="render"
             style=""
@@ -164,7 +163,6 @@ const auditRule = reactive({
 
 const isLoading = ref(false)
 const loadingText = ref('')
-const formRenderVisible = ref(false)
 const setLoading = (state, text) => {
   //设置加载动画
   isLoading.value = state
@@ -254,6 +252,7 @@ const handleSign = async (task) => {
 
 /** 获得详情 */
 const getDetail = () => {
+  proxy.$refs.render?.setFormJson({ widgetList: [], formConfig: { jsonVersion: 3 } })
   // 1. 获得流程实例相关
   getProcessInstance()
   // 2. 获得流程任务列表（审批记录）
@@ -268,9 +267,7 @@ const bpmModelId = ref('')
 const getProcessInstance = async () => {
   try {
     processInstanceLoading.value = true
-    formRenderVisible.value = false
     const data = await ProcessInstanceApi.getProcessInstance(id)
-    formRenderVisible.value = true
     if (!data) {
       message.error('查询不到流程信息！')
       return
@@ -305,7 +302,6 @@ const getProcessInstance = async () => {
     // 加载流程图
   } finally {
     processInstanceLoading.value = false
-    formRenderVisible.value = true
   }
 }
 
