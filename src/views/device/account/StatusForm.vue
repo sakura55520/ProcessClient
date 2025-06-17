@@ -76,6 +76,7 @@ const submitForm = async () => {
     (item) => item.statusName == formData.value.fromStatus
   )?.id
   const statusToId = statusList.value.find((item) => item.statusName == formData.value.status)?.id
+  if (statusFromId == statusToId) return message.warning('目标状态不能与当前状态相同')
   await RoleApi.getPermissionByUserId({
     eqpId: formData.value.eqpId,
     statusModelId: formData.value.statusModelId,
