@@ -1,5 +1,11 @@
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="80%" :scroll="true" :maxHeight="600">
+  <Dialog
+    v-model="dialogVisible"
+    :title="dialogTitle"
+    width="1182px"
+    :scroll="true"
+    :maxHeight="600"
+  >
     <el-form
       ref="formRef"
       v-loading="formLoading"
@@ -68,8 +74,15 @@
         </div>
       </el-form-item>
       <el-form-item label="状态互斥设定" prop="mutexList">
-        <el-table :data="mutexTableList" border>
-          <el-table-column label="起始状态\目标状态">
+        <el-table class="mutex-table" :data="mutexTableList" border>
+          <el-table-column width="100">
+            <template #header>
+              <div class="line-cell">
+                <div class="left">起始状态</div>
+                <div class="right">目标状态</div>
+                <div class="line"></div>
+              </div>
+            </template>
             <template #default="scope">
               {{ formData.definitionList[scope.$index].statusName }}
             </template>
@@ -78,9 +91,12 @@
             v-for="(item, index) in formData.definitionList"
             :key="index"
             :label="item.statusName"
+            width="100"
           >
             <template #default="scope">
+              <div v-if="scope.$index == index" class="line"> </div>
               <div
+                v-else
                 class="mutex-cell"
                 @click="handleMutexChange(scope.$index, index, !scope.row[index])"
               >
@@ -384,10 +400,53 @@ const resetForm = () => {
 
 .mutex-cell {
   cursor: pointer;
-  height: 22px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .mutex-icon {
   color: red;
+}
+
+.mutex-table {
+  :deep(.el-table__cell) {
+    padding: 0px !important;
+  }
+
+  :deep(.cell) {
+    padding: 0px !important;
+    height: 60px;
+    text-align: center;
+    line-height: 60px;
+  }
+
+  .line-cell {
+    position: relative;
+    height: 100%;
+  }
+
+  .left {
+    position: absolute;
+    left: 5px;
+    bottom: 0;
+    line-height: 22px;
+  }
+
+  .right {
+    position: absolute;
+    right: 5px;
+    top: 0;
+    line-height: 22px;
+  }
+
+  .line {
+    width: 2px;
+    height: 116.6px;
+    transform: rotate(-58.5deg); /*这里需要自己调整，根据线的位置*/
+    transform-origin: top;
+    background-color: #ebeef5;
+  }
 }
 </style>

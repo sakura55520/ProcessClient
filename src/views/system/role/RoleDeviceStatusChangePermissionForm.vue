@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" title="设备状态变更权限" width="80%">
+  <Dialog v-model="dialogVisible" title="设备状态变更权限" width="1250px">
     <div class="form-container">
       <el-table
         ref="tableRef"
@@ -23,16 +23,23 @@
           :show-overflow-tooltip="true"
           width="120"
         />
-        <el-table-column label="关联设备" align="center" prop="eqpList" width="250">
+        <el-table-column label="关联设备" align="center" prop="eqpList" width="150">
           <template #default="scope">
-            <Tags :values="scope.row.eqpList?.map((item) => item.eqpName)" :maxCount="2" />
+            <Tags :values="scope.row.eqpList?.map((item) => item.eqpName)" :maxCount="1" />
           </template>
         </el-table-column>
       </el-table>
       <div class="form-right">
         <el-empty v-if="!selectedModel" description="请选择设备状态模型"></el-empty>
-        <el-table v-else :data="selectedStatusModel.mutexTableList" border>
-          <el-table-column label="起始状态 -> 目标状态" width="180">
+        <el-table v-else class="mutex-table" :data="selectedStatusModel.mutexTableList" border>
+          <el-table-column width="100">
+            <template #header>
+              <div class="line-cell">
+                <div class="left">起始状态</div>
+                <div class="right">目标状态</div>
+                <div class="line"></div>
+              </div>
+            </template>
             <template #default="scope">
               {{ selectedStatusModel.definitionList[scope.$index].statusName }}
             </template>
@@ -41,13 +48,16 @@
             v-for="(item, index) in selectedStatusModel.definitionList"
             :key="index"
             :label="item.statusName"
+            width="100"
           >
             <template #default="scope">
               <div
-                v-if="!selectedStatusModel.enabledMutexTableList[scope.$index][index]"
-                class="mutex-cell"
+                v-if="
+                  scope.$index == index ||
+                  !selectedStatusModel.enabledMutexTableList[scope.$index][index]
+                "
+                class="line"
               >
-                <el-icon class="mutex-icon-disabled"><Close /></el-icon>
               </div>
               <div
                 v-else
@@ -248,7 +258,10 @@ const selectedStatusModel = computed(
 <style lang="scss" scoped>
 .mutex-cell {
   cursor: pointer;
-  height: 22px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .mutex-icon {
@@ -262,8 +275,8 @@ const selectedStatusModel = computed(
   gap: 10px;
   overflow: auto;
   .form-left {
-    min-width: 425px;
-    max-width: 425px;
+    min-width: 325px;
+    max-width: 325px;
   }
   .form-right {
     min-width: 800px;
@@ -275,6 +288,46 @@ const selectedStatusModel = computed(
   }
   :deep(.el-table__header-wrapper .el-checkbox) {
     display: none;
+  }
+}
+
+.mutex-table {
+  :deep(.el-table__cell) {
+    padding: 0px !important;
+  }
+
+  :deep(.cell) {
+    padding: 0px !important;
+    height: 60px;
+    text-align: center;
+    line-height: 60px;
+  }
+
+  .line-cell {
+    position: relative;
+    height: 100%;
+  }
+
+  .left {
+    position: absolute;
+    left: 5px;
+    bottom: 0;
+    line-height: 22px;
+  }
+
+  .right {
+    position: absolute;
+    right: 5px;
+    top: 0;
+    line-height: 22px;
+  }
+
+  .line {
+    width: 2px;
+    height: 116.6px;
+    transform: rotate(-58.5deg); /*这里需要自己调整，根据线的位置*/
+    transform-origin: top;
+    background-color: #ebeef5;
   }
 }
 </style>
