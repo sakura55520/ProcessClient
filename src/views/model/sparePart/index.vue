@@ -131,6 +131,13 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="额定寿命(天)"
+        align="center"
+        prop="ratedLife"
+        :show-overflow-tooltip="true"
+        width="120"
+      />
+      <el-table-column
         label="寿命监控"
         align="center"
         prop="lifeMonitor"

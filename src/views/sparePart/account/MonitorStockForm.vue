@@ -181,7 +181,7 @@ const open = async (row?) => {
   if (row) {
     formLoading.value = true
     try {
-      formData.value = row
+      formData.value = { ...row }
     } finally {
       formLoading.value = false
     }

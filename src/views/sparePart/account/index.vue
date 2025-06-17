@@ -178,10 +178,17 @@
             prop="stock"
           />
           <el-table-column
-            label="额定寿命"
+            label="额定寿命(天)"
+            align="center"
+            prop="repairInfoDTO.ratedLife"
+            min-width="110"
+          />
+          <el-table-column
+            label="寿命监控"
             align="center"
             prop="repairInfoDTO.lifeMonitor"
             :formatter="dateFormatter"
+            min-width="100"
           >
             <template #default="scope">
               {{

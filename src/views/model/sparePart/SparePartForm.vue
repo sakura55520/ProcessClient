@@ -105,12 +105,19 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
+          <el-form-item label="额定寿命" prop="ratedLife">
+            <el-input type="number" v-model="formData.ratedLife" placeholder="请输入额定寿命">
+              <template #append>天</template>
+            </el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
           <el-form-item label="寿命监控" prop="lifeMonitor">
             <div class="expiry-period">
               <el-form-item prop="expiryPeriod" class="number-box">
                 <el-input-number
                   v-model="formData.lifeMonitor"
-                  placeholder="请输入额定寿命"
+                  placeholder="请输入寿命监控"
                   :min="0"
                   class="number"
                 />
@@ -206,6 +213,7 @@ const formData = ref({
   manufacturer: '',
   replacePartInfos: [],
   eqpModules: [],
+  ratedLife: undefined,
   lifeMonitorUnit: '天',
   lifeMonitor: undefined,
   repairUnit: '',
@@ -220,7 +228,8 @@ const formRules = reactive({
   repairModel: [{ required: true, message: '规格型号不能为空', trigger: 'blur' }],
   manufacturer: [{ required: true, message: '生产厂家不能为空', trigger: 'blur' }],
   eqpModules: [{ required: true, message: '关联设备不能为空', trigger: 'blur' }],
-  lifeMonitor: [{ required: true, message: '额定寿命不能为空', trigger: 'blur' }],
+  ratedLife: [{ required: true, message: '额定寿命不能为空', trigger: 'blur' }],
+  lifeMonitor: [{ required: true, message: '寿命监控不能为空', trigger: 'blur' }],
   repairUnit: [{ required: true, message: '单位不能为空', trigger: 'blur' }]
   // mobile: [
   //   {
@@ -247,7 +256,7 @@ const open = async (type: string, row) => {
   if (row) {
     formLoading.value = true
     try {
-      formData.value = row
+      formData.value = { ...row }
     } finally {
       formLoading.value = false
     }
@@ -296,6 +305,7 @@ const resetForm = () => {
     manufacturer: '',
     replacePartInfos: [],
     eqpModules: [],
+    ratedLife: undefined,
     lifeMonitorUnit: '天',
     lifeMonitor: undefined,
     repairUnit: '',

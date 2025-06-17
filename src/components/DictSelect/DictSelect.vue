@@ -90,7 +90,7 @@ const showOptions = () => {
 }
 
 const handleEdit = (row) => {
-  formData.value = row
+  formData.value = { ...row }
   dialogVisible.value = true
 }
 

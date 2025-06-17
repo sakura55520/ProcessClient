@@ -76,7 +76,7 @@ const open = async (row) => {
   if (row) {
     formLoading.value = true
     try {
-      formData.value = row
+      formData.value = { ...row }
       formData.value.list = await DeviceApi.getTaskTime({
         id: row.id,
         processTypeKey: props.processTypeKey

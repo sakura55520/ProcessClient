@@ -58,7 +58,7 @@ const open = async (type: string, row?) => {
   resetForm()
   // 修改时，设置数据
   if (row) {
-    formData.value = row
+    formData.value = { ...row }
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
