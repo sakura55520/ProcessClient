@@ -136,7 +136,7 @@
           ></div
         >
         <el-tabs v-model="activeName" @tab-change="tabChange">
-          <el-tab-pane label="基本信息" name="basic">
+          <el-tab-pane v-if="!isIframe" label="基本信息" name="basic">
             <Basic ref="basic" :eqpId="eqpId" />
           </el-tab-pane>
           <el-tab-pane label="点检记录" name="check">
@@ -361,6 +361,10 @@ const eqpStatus = computed(() => {
   return deviceCardList.value.find((item) => item.field === 'eqpStatus') || {}
 })
 
+const isIframe = computed(() => {
+  return sessionStorage.getItem('isIframe')
+})
+
 const getValue = (field, eqp) => {
   switch (field) {
     case 'factoryNumber':
@@ -405,10 +409,10 @@ const getValue = (field, eqp) => {
 }
 
 onMounted(async () => {
+  if (isIframe.value) activeName.value = 'check'
   getCardConfig()
   let ids = []
-  if(tree.value)
-    ids = await tree.value.getIdsById()
+  if (tree.value) ids = await tree.value.getIdsById()
   queryParams.treeIds = ids.join(',')
   await getList()
   getStatusList()
