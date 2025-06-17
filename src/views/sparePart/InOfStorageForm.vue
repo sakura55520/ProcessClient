@@ -53,7 +53,12 @@
                 </el-tooltip>
               </div>
             </template>
-            <el-select class="select" v-model="formData.inboundType" placeholder="请选择类别">
+            <el-select
+              class="select"
+              v-model="formData.inboundType"
+              placeholder="请选择类别"
+              @change="handleInboundTypeChange"
+            >
               <el-option
                 v-for="dict in getIntDictOptions(DICT_TYPE.INBOUND_TYPE)"
                 :key="dict.value"
@@ -197,10 +202,31 @@ const repairList = ref<any[]>([])
 const handleRepairChange = (repairNumber, index) => {
   const repair = repairList.value.find((item) => item.repairNumber === repairNumber)
   const orderInboundDetail = formData.value.orderInboundDetailList[index]
+  const inboundTypeItem = getIntDictOptions(DICT_TYPE.INBOUND_TYPE).find(
+    (item) => item.value == formData.value.inboundType
+  )
   formData.value.orderInboundDetailList[index] = {
     ...orderInboundDetail,
     ...repair,
     repairId: repair.id
+  }
+  if (inboundTypeItem?.cssClass == '1')
+    formData.value.orderInboundDetailList[index].expiryDate = repair.ratedLife
+}
+
+const handleInboundTypeChange = () => {
+  const inboundTypeItem = getIntDictOptions(DICT_TYPE.INBOUND_TYPE).find(
+    (item) => item.value == formData.value.inboundType
+  )
+  if (inboundTypeItem?.cssClass == '1') {
+    let list = formData.value.orderInboundDetailList.map((item) => {
+      const repair = repairList.value.find((ele) => item.repairNumber === ele.repairNumber)
+      return {
+        ...item,
+        expiryDate: repair.ratedLife || item.expiryDate
+      }
+    })
+    formData.value.orderInboundDetailList = [...list]
   }
 }
 
