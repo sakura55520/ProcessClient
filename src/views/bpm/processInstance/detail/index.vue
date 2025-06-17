@@ -83,9 +83,9 @@
       <!-- 情况一：流程表单 -->
       <el-col v-if="processInstance?.processDefinition?.formType === 10" :offset="0" :span="24">
         <!-- style="pointer-events:none;" -->
-        <div ref="formRender">
+        <div ref="formRender" v-loading="isLoading">
           <m-form-render
-            v-loading="isLoading"
+            v-if="formRenderVisible"
             :element-loading-text="loadingText"
             ref="render"
             style=""
@@ -164,6 +164,7 @@ const auditRule = reactive({
 
 const isLoading = ref(false)
 const loadingText = ref('')
+const formRenderVisible = ref(false)
 const setLoading = (state, text) => {
   //设置加载动画
   isLoading.value = state
@@ -267,7 +268,9 @@ const bpmModelId = ref('')
 const getProcessInstance = async () => {
   try {
     processInstanceLoading.value = true
+    formRenderVisible.value = false
     const data = await ProcessInstanceApi.getProcessInstance(id)
+    formRenderVisible.value = true
     if (!data) {
       message.error('查询不到流程信息！')
       return
@@ -302,6 +305,7 @@ const getProcessInstance = async () => {
     // 加载流程图
   } finally {
     processInstanceLoading.value = false
+    formRenderVisible.value = true
   }
 }
 
