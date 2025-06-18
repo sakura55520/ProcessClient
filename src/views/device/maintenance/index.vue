@@ -124,7 +124,14 @@
             <el-button link type="primary" @click="openForm('update', scope.row.id)">
               编辑
             </el-button>
-            <el-button link type="danger" @click="handleDelete(scope.row.id)"> 删除 </el-button>
+            <el-button
+              v-if="!hideEdit(scope.row)"
+              link
+              type="danger"
+              @click="handleDelete(scope.row.id)"
+            >
+              删除
+            </el-button>
           </div>
         </template>
       </el-table-column>
@@ -152,6 +159,7 @@ import * as MaintenanceApi from '@/api/model/maintenance'
 import MaintenanceForm from './MaintenanceForm.vue'
 import MaintenanceImportForm from './MaintenanceImportForm.vue'
 import { exportMaintenancePlanTemplate } from '@/api/model/maintenance'
+import dayjs from 'dayjs'
 
 const router = useRouter() // 路由对象
 
@@ -174,6 +182,15 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
+const hideEdit = (row) => {
+  return (
+    row.status == 1 ||
+    row.status == 100 ||
+    row.status == 101 ||
+    row.approvalStatus == 1 ||
+    (row.scheduleTime && dayjs() > dayjs(row.scheduleTime))
+  )
+}
 /** 查询保养计划列表 */
 const getList = async () => {
   loading.value = true

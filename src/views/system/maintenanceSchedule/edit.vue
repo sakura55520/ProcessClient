@@ -32,7 +32,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" plain @click="openForm('create')">
-            <Icon icon="ep:plus" class="mr-5px" /> 新增
+            <Icon icon="ep:plus" class="mr-5px" /> 批量新增
           </el-button>
           <!-- <el-button type="warning" plain @click="openForm('edit')">
             <Icon icon="ep:edit" class="mr-5px" /> 编辑
@@ -77,14 +77,30 @@
               {{ item.type }}
             </div>
             <div style="width: 50px; text-align: right">
-              <el-icon v-if="!hideEdit(item)" class="maintenance-btn" @click="handleEdit(item)"
+              <el-icon
+                v-if="!hideEdit(item)"
+                class="maintenance-btn"
+                @click="openMaintenanceForm('update', item)"
                 ><Edit
               /></el-icon>
-              <el-icon class="maintenance-btn" @click="handleDelete(item.id)"
+              <el-icon v-if="!hideEdit(item)" class="maintenance-btn" @click="handleDelete(item.id)"
                 ><CircleCloseFilled
               /></el-icon>
             </div>
           </div>
+          <div class="add-btn">
+            <el-icon
+              v-if="!hideAdd(index)"
+              class="maintenance-btn"
+              @click="
+                openMaintenanceForm('create', {
+                  month: index,
+                  eqpId: scope.row.id,
+                  eqpName: scope.row.eqpName
+                })
+              "
+              ><CirclePlusFilled /></el-icon
+          ></div>
         </template>
       </el-table-column>
     </el-table>
@@ -100,7 +116,7 @@
   <BatchForm ref="batchFormRef" @success="handleBatchSuccess" />
   <ApproveForm ref="approveFormRef" />
   <RecordForm ref="recordFormRef" />
-  <EditForm ref="editFormRef" @success="handleSuccess" />
+  <EditForm ref="maintenanceFormRef" @success="handleSuccess" />
 </template>
 <script lang="ts" setup>
 import template from './../../../template/index.vue'
@@ -161,6 +177,12 @@ const hideEdit = (row) => {
   )
 }
 
+const hideAdd = (month) => {
+  let year: any = maintanenceParams.belong.substring(0, 4)
+  let date = dayjs().year(year).month(month).endOf('month')
+  return date < dayjs()
+}
+
 /** 查询保养计划列表 */
 const getMaintenanceList = async () => {
   loading.value = true
@@ -206,9 +228,19 @@ const openForm = (type: string) => {
   })
 }
 
-const editFormRef = ref()
-const handleEdit = (row) => {
-  editFormRef.value.open({ ...row })
+const maintenanceFormRef = ref()
+const openMaintenanceForm = (type, row) => {
+  if (type == 'create') {
+    let year: any = maintanenceParams.belong.substring(0, 4)
+    let date = dayjs().year(year).month(row.month).startOf('month')
+    row = {
+      ...row,
+      belong: maintanenceParams.belong,
+      planTime: date?.valueOf(),
+      scheduleTime: date?.endOf('month').valueOf() || null
+    }
+  }
+  maintenanceFormRef.value.open(type, row)
 }
 
 /** 删除按钮操作 */
@@ -311,5 +343,9 @@ watch(
 
 .btn {
   width: 350px;
+}
+
+.add-btn {
+  text-align: left;
 }
 </style>
