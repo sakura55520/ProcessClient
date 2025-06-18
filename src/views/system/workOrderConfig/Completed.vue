@@ -118,7 +118,7 @@
           <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
         </template>
       </el-table-column>
-      <el-table-column label="维修员" align="center" prop="acceptUser" min-width="100px">
+      <el-table-column label="操作人" align="center" prop="acceptUser" min-width="100px">
         <template #default="scope">
           <el-tag v-if="scope.row.acceptUser?.nickname">{{
             scope.row.acceptUser?.nickname
