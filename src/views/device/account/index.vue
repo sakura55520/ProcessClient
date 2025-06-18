@@ -11,7 +11,8 @@
         v-show="workOrderActiveName === 'maintanence'"
         class="work-order-maintanence-tabs"
         v-model="maintanenceActiveName"
-        @click.stop="handleWorkOrderTabClick"
+        @click.stop
+        @tab-change="handleWorkOrderTabChange"
       >
         <el-tab-pane label="待执行保养计划" name="maintanencePlan">
           <MaintanencePlan />
@@ -43,7 +44,7 @@ const isArea = ref(true)
 
 const maintenanceWorkOrderRef = ref()
 
-const handleWorkOrderTabClick = () => {
+const handleWorkOrderTabChange = () => {
   if (maintanenceActiveName.value == 'workOrder') maintenanceWorkOrderRef.value.getList()
 }
 

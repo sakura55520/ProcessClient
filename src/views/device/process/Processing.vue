@@ -195,10 +195,16 @@
       <el-table-column
         label="操作"
         align="center"
-        :width="queryParams.processTypeKey == 'maintanence' ? 280 : 150"
+        :width="queryParams.processTypeKey == 'maintanence' ? 300 : 150"
         fixed="right"
       >
         <template #default="scope">
+          <template v-if="queryParams.processTypeKey == 'maintanence'">
+            <el-button link type="primary" @click="handleDelay(scope.row)"> 延期执行 </el-button>
+            <el-button link type="primary" @click="handleDelayRecord(scope.row?.processInstanceId)">
+              延期记录
+            </el-button>
+          </template>
           <el-button link type="primary" @click="handleDetail(scope.row)"> 工单详情 </el-button>
           <el-button
             v-hasPermi="['bpm:process-instance:delete']"
@@ -208,12 +214,6 @@
           >
             删除
           </el-button>
-          <template v-if="queryParams.processTypeKey == 'maintanence'">
-            <el-button link type="primary" @click="handleDelay(scope.row)"> 延期执行 </el-button>
-            <el-button link type="primary" @click="handleDelayRecord(scope.row?.processInstanceId)">
-              延期记录
-            </el-button>
-          </template>
         </template>
       </el-table-column>
     </el-table>

@@ -89,8 +89,19 @@
         width="180"
         :formatter="dateFormatter"
       /> -->
-      <el-table-column label="操作" align="center" width="150" fixed="right">
+      <el-table-column
+        label="操作"
+        align="center"
+        :width="queryParams.processTypeKey == 'maintanence' ? 300 : 150"
+        fixed="right"
+      >
         <template #default="scope">
+          <template v-if="queryParams.processTypeKey == 'maintanence'">
+            <el-button link type="primary" @click="handleDelay(scope.row)"> 延期执行 </el-button>
+            <el-button link type="primary" @click="handleDelayRecord(scope.row?.processInstanceId)">
+              延期记录
+            </el-button>
+          </template>
           <el-button link type="primary" @click="handleDetail(scope.row)"> 工单详情 </el-button>
           <el-button
             v-hasPermi="['bpm:process-instance:delete']"
@@ -110,6 +121,7 @@
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
     />
+    <DelayRecord ref="delayRecordRef" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -121,6 +133,7 @@ import * as DeviceApi from '@/api/model/device'
 import * as UserApi from '@/api/system/user'
 import * as ProcessApi from '@/api/model/process'
 import { isEmpty } from '@/utils/is'
+import DelayRecord from '../../process/DelayRecord.vue'
 
 defineOptions({ name: 'Completed' })
 
@@ -199,6 +212,21 @@ const resetQuery = () => {
 const handleCreate = () => {
   router.push({
     name: 'BpmProcessInstanceCreate'
+  })
+}
+
+const delayRecordRef = ref()
+const handleDelayRecord = (processInstanceId) => {
+  delayRecordRef.value.open(processInstanceId)
+}
+
+const handleDelay = (row) => {
+  router.push({
+    name: 'BpmProcessInstanceCreate',
+    query: {
+      dictType: 'maintenance_plan_delay',
+      processInstanceId: row.processInstanceId
+    }
   })
 }
 
