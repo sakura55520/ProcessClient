@@ -26,7 +26,7 @@
           show-overflow-tooltip
         />
         <el-table-column
-          label="当前审批任务"
+          label="当前节点"
           align="center"
           prop="tasks"
           min-width="150px"

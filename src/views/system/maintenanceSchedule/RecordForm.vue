@@ -12,7 +12,7 @@
       <el-table v-loading="loading" :data="list" height="400">
         <el-table-column label="工单名称" align="center" prop="reason" min-width="170px" />
         <el-table-column
-          label="当前审批任务"
+          label="当前节点"
           align="center"
           prop="tasks"
           min-width="150px"

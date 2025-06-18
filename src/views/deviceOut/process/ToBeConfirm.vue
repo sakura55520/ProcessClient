@@ -119,7 +119,7 @@
           <Tags v-else :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
         </template>
       </el-table-column>
-      <el-table-column label="当前审批任务" align="center" prop="tasks" min-width="150px">
+      <el-table-column label="当前节点" align="center" prop="tasks" min-width="150px">
         <template #default="scope">
           <el-button type="primary" v-for="task in scope.row.tasks" :key="task.id" link>
             <span>{{ task.name }}</span>
