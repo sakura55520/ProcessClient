@@ -249,6 +249,13 @@ const getTaskList = async (id) => {
         return a.createTime - b.createTime
       }
     })
+
+    let tasksMap = {}
+    tasks.value.forEach((item) => {
+      if (!tasksMap[item.definitionKey]) tasksMap[item.definitionKey] = { ...item, users: [] }
+      tasksMap[item.definitionKey]?.users.push(item.assigneeUser?.nickname)
+    })
+    tasks.value = Object.values(tasksMap)
   } finally {
     tasksLoad.value = false
   }

@@ -25,9 +25,11 @@
               </el-button>
             </p>
             <el-card :body-style="{ padding: '10px' }">
-              <label v-if="item.assigneeUser" style="margin-right: 30px; font-weight: normal">
-                审批人：{{ item.assigneeUser.nickname }}
-                <el-tag size="small" type="info">{{ item.assigneeUser.deptName }}</el-tag>
+              <label v-if="item.users" style="margin-right: 30px; font-weight: normal">
+                审批人：{{ (item.users || []).join(',') }}
+                <el-tag v-if="item.assigneeUser?.deptName" size="small" type="info">{{
+                  item.assigneeUser.deptName
+                }}</el-tag>
               </label>
               <label v-if="item.createTime" style="font-weight: normal">创建时间：</label>
               <label style="font-weight: normal; color: #8a909c">

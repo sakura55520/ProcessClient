@@ -102,7 +102,7 @@
     </el-card>
 
     <!-- 审批记录 -->
-    <ProcessInstanceTaskList :loading="tasksLoad" :tasks="tasks" />
+    <ProcessInstanceTaskList :loading="tasksLoad" :tasks="currentTasks" />
 
     <!-- 高亮流程图 -->
     <ProcessInstanceBpmnViewer
@@ -154,6 +154,7 @@ const processInstance = ref<any>({}) // 流程实例
 const bpmnXML = ref('') // BPMN XML
 const tasksLoad = ref(true) // 任务的加载中
 const tasks = ref<any[]>([]) // 任务列表
+const currentTasks = ref([])
 // ========== 审批信息 ==========
 const runningTasks = ref<any[]>([]) // 运行中的任务
 const auditForms = ref<any[]>([]) // 审批任务的表单
@@ -332,6 +333,13 @@ const getTaskList = async () => {
         return b.createTime - a.createTime
       }
     })
+
+    let tasksMap = {}
+    tasks.value.forEach((item) => {
+      if (!tasksMap[item.definitionKey]) tasksMap[item.definitionKey] = { ...item, users: [] }
+      tasksMap[item.definitionKey]?.users.push(item.assigneeUser?.nickname)
+    })
+    currentTasks.value = Object.values(tasksMap)
 
     // 获得需要自己审批的任务
     runningTasks.value = []

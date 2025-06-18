@@ -27,10 +27,12 @@
               子任务
             </el-button>
           </div>
-          <div v-if="item.assigneeUser">
+          <div v-if="item.users">
             <span class="value" style="color: #303133">
-              {{ item.assigneeUser.nickname }}
-              <el-tag size="small" type="info">{{ item.assigneeUser.deptName }}</el-tag>
+              {{ (item.users || []).join(',') }}
+              <el-tag v-if="item.assigneeUser?.deptName" size="small" type="info">{{
+                item.assigneeUser.deptName
+              }}</el-tag>
             </span>
           </div>
         </div>
