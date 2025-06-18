@@ -26,7 +26,7 @@
             </p>
             <el-card :body-style="{ padding: '10px' }">
               <label v-if="item.users" style="margin-right: 30px; font-weight: normal">
-                审批人：{{ (item.users || []).join(',') }}
+                操作人：{{ (item.users || []).join(',') }}
                 <el-tag v-if="item.assigneeUser?.deptName" size="small" type="info">{{
                   item.assigneeUser.deptName
                 }}</el-tag>
@@ -36,7 +36,7 @@
                 {{ formatDate(item?.createTime) }}
               </label>
               <label v-if="item.endTime" style="margin-left: 30px; font-weight: normal">
-                审批时间：
+                操作时间：
               </label>
               <label v-if="item.endTime" style="font-weight: normal; color: #8a909c">
                 {{ formatDate(item?.endTime) }}
