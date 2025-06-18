@@ -11,13 +11,13 @@
         v-show="workOrderActiveName === 'maintanence'"
         class="work-order-maintanence-tabs"
         v-model="maintanenceActiveName"
-        @click.stop
+        @click.stop="handleWorkOrderTabClick"
       >
         <el-tab-pane label="待执行保养计划" name="maintanencePlan">
           <MaintanencePlan />
         </el-tab-pane>
         <el-tab-pane label="执行中保养工单" name="workOrder">
-          <WorkOrder processTypeKey="maintanence" />
+          <WorkOrder ref="maintenanceWorkOrderRef" processTypeKey="maintanence" />
         </el-tab-pane>
       </el-tabs>
       <WorkOrder v-show="workOrderActiveName === 'repair'" processTypeKey="repair" />
@@ -40,6 +40,12 @@ const collapseActiveNames = ref(['default'])
 const workOrderActiveName = ref('maintanence')
 const maintanenceActiveName = ref('maintanencePlan')
 const isArea = ref(true)
+
+const maintenanceWorkOrderRef = ref()
+
+const handleWorkOrderTabClick = () => {
+  if (maintanenceActiveName.value == 'workOrder') maintenanceWorkOrderRef.value.getList()
+}
 
 onMounted(() => {
   const options = getDictOptions(DICT_TYPE.DEVICE_ACCOUNT_DEFAULT_LAYOUT)

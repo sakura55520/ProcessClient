@@ -101,10 +101,10 @@ const queryParams = reactive({
   eqpId: undefined,
   treeIds: undefined,
   scheduleTime: [
-    dayjs().format('YYYY-MM-DD HH:mm:ss'),
-    dayjs().add(7, 'd').format('YYYY-MM-DD HH:mm:ss')
+    dayjs().startOf('d').format('YYYY-MM-DD HH:mm:ss'),
+    dayjs().add(7, 'd').endOf('d').format('YYYY-MM-DD HH:mm:ss')
   ],
-  status: undefined
+  status: 0
 })
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中

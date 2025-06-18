@@ -280,6 +280,10 @@ const getProcessTypeList = async () => {
   queryParams.processTypeKey = props.processTypeKey
 }
 
+defineExpose({
+  getList
+})
+
 /** 初始化 **/
 onMounted(async () => {
   await getProcessTypeList()
