@@ -46,7 +46,7 @@
               </el-form-item>
               <el-form-item :prop="'definitionList.' + index + '.logic'">
                 <el-input
-                  :disabled="item.internal"
+                  :disabled="item.internal || item.init"
                   class="module-input"
                   v-model="item.logic"
                   placeholder="请输入逻辑"
@@ -259,6 +259,10 @@ const open = async (type: string, row?) => {
     formLoading.value = true
     try {
       formData.value = await DeviceApi.getStatusModel({ id: row.id })
+      formData.value.definitionList = formData.value.definitionList.map(item => ({
+        ...item,
+        init: true
+      }))
     } finally {
       formLoading.value = false
     }
