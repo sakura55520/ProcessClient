@@ -51,6 +51,16 @@
     <div v-if="type === '年'" v-loading="loading">
       <div class="maintenance-number-list">
         <div class="number-item"
+          ><div class="number day">{{ yearNumber.day }}</div
+          >日度保养</div
+        >
+        <el-divider direction="vertical" />
+        <div class="number-item"
+          ><div class="number week">{{ yearNumber.week }}</div
+          >周度保养</div
+        >
+        <el-divider direction="vertical" />
+        <div class="number-item"
           ><div class="number month">{{ yearNumber.month }}</div
           >月度保养</div
         >
@@ -79,6 +89,8 @@
                   {{ dayjs(data.date).date() }}
                 </p>
                 <div class="tags">
+                  <div v-if="yearDates.day.includes(data.day)" class="day tag"></div>
+                  <div v-if="yearDates.week.includes(data.day)" class="week tag"></div>
                   <div v-if="yearDates.month.includes(data.day)" class="month tag"></div>
                   <div v-if="yearDates.quarter.includes(data.day)" class="quarter tag"></div>
                   <div v-if="yearDates.halfYear.includes(data.day)" class="halfYear tag"></div>
@@ -103,6 +115,8 @@
                 {{ dayjs(data.date).date() }}
               </p>
               <div class="tags">
+                <div v-if="detailDates.day.includes(data.day)" class="day tag"></div>
+                <div v-if="detailDates.week.includes(data.day)" class="week tag"></div>
                 <div v-if="detailDates.month.includes(data.day)" class="month tag"></div>
                 <div v-if="detailDates.quarter.includes(data.day)" class="quarter tag"></div>
                 <div v-if="detailDates.halfYear.includes(data.day)" class="halfYear tag"></div>
@@ -125,6 +139,14 @@
           </template>
         </el-calendar>
         <div class="number-list">
+          <div class="number-item"
+            ><div class="number day">{{ monthNumber.day }}</div
+            >日度保养</div
+          >
+          <div class="number-item"
+            ><div class="number week">{{ monthNumber.week }}</div
+            >周度保养</div
+          >
           <div class="number-item"
             ><div class="number month">{{ monthNumber.month }}</div
             >月度保养</div
@@ -258,6 +280,8 @@ const selectedDay = ref()
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 const yearNumber = ref({
+  day: 0,
+  week: 0,
   month: 0,
   quarter: 0,
   halfYear: 0,
@@ -277,6 +301,8 @@ const months = computed(() =>
 )
 
 const yearDates = ref<any>({
+  day: [],
+  week: [],
   month: [],
   quarter: [],
   halfYear: [],
@@ -290,6 +316,8 @@ const getList = async () => {
     const data = await MaintenanceApi.getMaintenancePlanList(queryParams)
 
     let yearDatesTemp = {
+      day: new Set(),
+      week: new Set(),
       month: new Set(),
       quarter: new Set(),
       halfYear: new Set(),
@@ -298,6 +326,8 @@ const getList = async () => {
 
     let set = new Set()
     let number = {
+      day: 0,
+      week: 0,
       month: 0,
       quarter: 0,
       halfYear: 0,
@@ -311,6 +341,14 @@ const getList = async () => {
         let dateFormat = date.format('YYYY-MM-DD')
         set.add(dateFormat)
 
+        if (item.type === '日度保养') {
+          number.day += 1
+          yearDatesTemp.day.add(dateFormat)
+        }
+        if (item.type === '周度保养') {
+          number.week += 1
+          yearDatesTemp.week.add(dateFormat)
+        }
         if (item.type === '月度保养') {
           number.month += 1
           yearDatesTemp.month.add(dateFormat)
@@ -332,6 +370,8 @@ const getList = async () => {
       })
     dates.value = Array.from(set)
     yearDates.value = {
+      day: Array.from(yearDatesTemp.day),
+      week: Array.from(yearDatesTemp.week),
       month: Array.from(yearDatesTemp.month),
       quarter: Array.from(yearDatesTemp.quarter),
       halfYear: Array.from(yearDatesTemp.halfYear),
@@ -387,6 +427,8 @@ const currentList = ref<any[]>([])
 const originalMonthList = ref<any[]>([])
 
 const monthNumber = ref({
+  day: 0,
+  week: 0,
   month: 0,
   quarter: 0,
   halfYear: 0,
@@ -394,6 +436,8 @@ const monthNumber = ref({
 })
 
 const detailDates = ref<any>({
+  day: [],
+  week: [],
   month: [],
   quarter: [],
   halfYear: [],
@@ -422,12 +466,16 @@ const getDetailList = async () => {
       (item) => dayjs(item.scheduleTime).format('YYYY-MM') === currentMonth.value
     )
     let dates = {
+      day: new Set(),
+      week: new Set(),
       month: new Set(),
       quarter: new Set(),
       halfYear: new Set(),
       year: new Set()
     }
     let number = {
+      day: 0,
+      week: 0,
       month: 0,
       quarter: 0,
       halfYear: 0,
@@ -436,6 +484,14 @@ const getDetailList = async () => {
 
     monthList.forEach((item) => {
       let date = dayjs(item.scheduleTime).format('YYYY-MM-DD')
+      if (item.type === '日度保养') {
+        number.day += 1
+        dates.day.add(date)
+      }
+      if (item.type === '周度保养') { 
+        number.week += 1
+        dates.week.add(date)
+      }
       if (item.type === '月度保养') {
         number.month += 1
         dates.month.add(date)
@@ -455,6 +511,8 @@ const getDetailList = async () => {
     })
 
     detailDates.value = {
+      day: Array.from(dates.day),
+      week: Array.from(dates.week),
       month: Array.from(dates.month),
       quarter: Array.from(dates.quarter),
       halfYear: Array.from(dates.halfYear),
@@ -670,6 +728,14 @@ watch(selectedDay, () => {
       border-radius: 2px;
     }
   }
+}
+
+.day {
+  background-color: rgb(255, 96, 96);
+}
+
+.week {
+  background-color: rgb(65, 65, 255);
 }
 
 .month {

@@ -92,10 +92,7 @@
         <div v-else class="typeList-container">
           <div v-for="(item, index) in formData.typeList" :key="index" class="typeList-item">
             <el-select v-model="formData.typeList[index]" class="typeList-select">
-              <el-option label="月度保养" value="月度保养" />
-              <el-option label="季度保养" value="季度保养" />
-              <el-option label="半年度保养" value="半年度保养" />
-              <el-option label="年度保养" value="年度保养" />
+              <el-option v-for="(item, index) in typeList" :key="index" :label="item" :value="item" />
             </el-select>
           </div>
         </div>
