@@ -5,7 +5,7 @@
       v-loading="formLoading"
       :model="formData"
       :rules="formRules"
-      label-width="110px"
+      label-width="130px"
     >
       <el-form-item label="上级菜单">
         <el-tree-select
@@ -25,6 +25,11 @@
       <el-form-item label="过程分类编码" prop="dictType">
         <el-input v-model="formData.dictType" clearable placeholder="请输入过程分类编码" />
       </el-form-item>
+      <!-- <el-form-item v-if="formData.dictType == 'process_maintanence_type'" label="保养计划卡控规则">
+        <el-input v-model="formData.rule" clearable placeholder="请输入保养计划卡控规则">
+          <template #append>天</template>
+        </el-input>
+      </el-form-item> -->
     </el-form>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
@@ -54,6 +59,7 @@ const formData = ref({
   parentId: 0,
   name: '',
   dictType: '',
+  rule: null,
   sort: 0,
   status: 0
 })
@@ -128,6 +134,7 @@ const resetForm = () => {
     parentId: 0,
     name: '',
     dictType: '',
+    rule: null,
     sort: 0,
     status: 0
   }
