@@ -1,4 +1,6 @@
 import { useCache } from '@/hooks/web/useCache'
+import { removeToken } from '@/utils/auth'
+
 const { wsCache } = useCache()
 
 export function getUrlParam(key) {
@@ -15,6 +17,8 @@ export function getUrlToken() {
 }
 
 export function setUrlToken() {
+  removeToken()
+  wsCache.clear()
   const urlParams = new URLSearchParams(window.location.search)
   const param1 = urlParams.get('loginInfo') // 获取名为param1的参数值
   if (param1) {
