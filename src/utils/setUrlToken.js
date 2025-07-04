@@ -77,6 +77,7 @@ export function getLocalStorageWithExpiration(key) {
 }
 export function resetUrlCache() {
   sessionStorage.removeItem('Admin-Token')
+  sessionStorage.removeItem('password')
   const newUrl = window.location.origin + window.location.pathname
   window.history.replaceState({}, document.title, newUrl)
 }

@@ -43,6 +43,7 @@ const service: AxiosInstance = axios.create({
 if (!sessionStorage.getItem('Admin-Token') || sessionStorage.getItem('Admin-Token') != getUrlToken()) {
   await setUrlToken()
 }
+const PortalPassword = sessionStorage.getItem('password')
 const PortalToken = sessionStorage.getItem('Admin-Token')
 console.log('PortalToken', PortalToken)
 if (PortalToken) {
@@ -63,6 +64,7 @@ service.interceptors.request.use(
       ;(config as Recordable).headers.Authorization = 'Bearer ' + getAccessToken() // 让每个请求携带自定义token
     }
     ;(config as Recordable).headers.token = PortalToken
+    ;(config as Recordable).headers.pwd = PortalPassword
     // 设置租户
     if (tenantEnable && tenantEnable === 'true') {
       const tenantId = getTenantId()
