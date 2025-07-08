@@ -59,7 +59,10 @@ import { Reply } from './types'
 const message = useMessage()
 
 const UPLOAD_URL = import.meta.env.VITE_API_BASEPATH + '/admin-api/mp/material/upload-temporary'
-const HEADERS = { Authorization: 'Bearer ' + getAccessToken() }
+const HEADERS = {
+  Authorization: getAccessToken() ? 'Bearer ' + getAccessToken() : null,
+  Token: sessionStorage.getItem('Admin-Token')
+}
 
 const props = defineProps<{
   modelValue: Reply

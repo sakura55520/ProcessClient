@@ -61,7 +61,8 @@ const uploadList = ref<UploadUserFile[]>([])
 const fileList = ref<UploadUserFile[]>([])
 const uploadNumber = ref<number>(0)
 const uploadHeaders = ref({
-  Authorization: 'Bearer ' + getAccessToken(),
+  Authorization: getAccessToken() ? 'Bearer ' + getAccessToken() : null,
+  Token: sessionStorage.getItem('Admin-Token'),
   'tenant-id': getTenantId()
 })
 // 文件上传之前判断

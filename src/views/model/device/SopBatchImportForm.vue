@@ -72,7 +72,8 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const uploadRef = ref()
 const importUrl = import.meta.env.VITE_UPLOAD_FILE_URL
 const uploadHeaders = {
-  Authorization: 'Bearer ' + getAccessToken(),
+  Authorization: getAccessToken() ? 'Bearer ' + getAccessToken() : null,
+  Token: sessionStorage.getItem('Admin-Token'),
   'tenant-id': getTenantId()
 } // 上传 Header 头
 const fileList = ref([]) // 文件列表

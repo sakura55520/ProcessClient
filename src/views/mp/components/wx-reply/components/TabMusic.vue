@@ -68,7 +68,10 @@ import { Reply } from './types'
 const message = useMessage()
 
 const UPLOAD_URL = import.meta.env.VITE_API_BASEPATH + '/admin-api/mp/material/upload-temporary'
-const HEADERS = { Authorization: 'Bearer ' + getAccessToken() } // 设置上传的请求头部
+const HEADERS = {
+  Authorization: getAccessToken() ? 'Bearer ' + getAccessToken() : null,
+  Token: sessionStorage.getItem('Admin-Token')
+} // 设置上传的请求头部
 
 const props = defineProps<{
   modelValue: Reply

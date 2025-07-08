@@ -101,7 +101,8 @@ const deleteImg = () => {
 }
 
 const uploadHeaders = ref({
-  Authorization: 'Bearer ' + getAccessToken(),
+  Authorization: getAccessToken() ? 'Bearer ' + getAccessToken() : null,
+  Token: sessionStorage.getItem('Admin-Token'),
   'tenant-id': getTenantId()
 })
 

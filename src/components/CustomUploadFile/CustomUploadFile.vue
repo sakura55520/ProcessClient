@@ -65,7 +65,8 @@ const valueRef = ref(props.modelValue)
 const uploadRef = ref<UploadInstance>()
 const fileList = ref<UploadUserFile[]>([])
 const uploadHeaders = ref({
-  Authorization: 'Bearer ' + getAccessToken(),
+  Authorization: getAccessToken() ? 'Bearer ' + getAccessToken() : null,
+  Token: sessionStorage.getItem('Admin-Token'),
   'tenant-id': getTenantId()
 })
 // 文件上传之前判断
