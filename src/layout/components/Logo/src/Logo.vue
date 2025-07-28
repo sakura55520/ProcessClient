@@ -19,6 +19,8 @@ const layout = computed(() => appStore.getLayout)
 
 const collapse = computed(() => appStore.getCollapse)
 
+const envName = computed(() => import.meta.env.VITE_ENV_NAME)
+
 onMounted(() => {
   if (unref(collapse)) show.value = false
 })
@@ -67,6 +69,7 @@ watch(
       to="/"
     >
       <img class="h-[calc(var(--logo-height)-10px)]" src="@/assets/imgs/logo.png" />
+      <div style="color: #fff; font-size: 12px; margin-left: 20px">{{ envName }}</div>
       <!-- <div
         v-if="show"
         :class="[
