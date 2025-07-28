@@ -40,7 +40,7 @@ const service: AxiosInstance = axios.create({
   withCredentials: false // 禁用 Cookie 等信息
 })
 // 统一登录的token
-if (!sessionStorage.getItem('Admin-Token') || sessionStorage.getItem('Admin-Token') != getUrlToken()) {
+if (getUrlToken() && (!sessionStorage.getItem('Admin-Token') || sessionStorage.getItem('Admin-Token') != getUrlToken())) {
   await setUrlToken()
 }
 const PortalPassword = sessionStorage.getItem('password')
