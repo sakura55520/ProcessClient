@@ -59,24 +59,33 @@
             :key="index"
             @click="handleDeviceSelect(item.id)"
           >
-            <div class="device-title">
-              <span
-                v-if="eqpNumber.enabled"
-                :style="{
-                  color: item.color
-                }"
-                >{{ item.eqpNumber }}</span
+            <div class="device-box-header">
+              <div class="device-title">
+                <span
+                  v-if="eqpNumber.enabled"
+                  :style="{
+                    color: item.color
+                  }"
+                  >{{ item.eqpNumber }}</span
+                >
+                <span
+                  v-if="eqpStatus.enabled"
+                  class="tag"
+                  :style="{
+                    backgroundColor: item.color,
+                    color: 'white',
+                    fontSize: '14px'
+                  }"
+                  >{{ item.reportEqpStatus }}</span
+                >
+              </div>
+              <div
+                @click="(e) => openProgress(e, item.eqpNumber)"
+                v-if="isIframe"
+                class="device-progress-icon"
               >
-              <span
-                v-if="eqpStatus.enabled"
-                class="tag"
-                :style="{
-                  backgroundColor: item.color,
-                  color: 'white',
-                  fontSize: '14px'
-                }"
-                >{{ item.reportEqpStatus }}</span
-              >
+                <el-icon><Document /></el-icon>
+              </div>
             </div>
             <span v-if="eqpName.enabled">{{ item.eqpName }}</span>
             <el-divider class="divider" />
@@ -176,6 +185,7 @@
     </div>
   </div>
   <FormDetail ref="FormDetailRef" />
+  <Progress ref="ProgressRef" />
 </template>
 
 <script lang="ts" setup>
@@ -188,6 +198,7 @@ import Check from './Check.vue'
 import Maintanence from './Maintanence.vue'
 import Life from './Life.vue'
 import FormDetail from './FormDetail.vue'
+import Progress from './Progress.vue'
 import * as DeviceApi from '@/api/model/device'
 import * as TaskApi from '@/api/bpm/task'
 import * as FactoryApi from '@/api/model/factory'
@@ -228,6 +239,13 @@ const FormDetailRef = ref()
 const openFormDetail = (id) => {
   FormDetailRef.value.dialogVisible = true
   FormDetailRef.value.orderId = id
+}
+
+const ProgressRef = ref()
+const openProgress = (e, eqpCode) => {
+  e.stopPropagation()
+  ProgressRef.value.dialogVisible = true
+  ProgressRef.value.eqpCode = eqpCode
 }
 
 const tasksLoad = ref(false) // 任务的加载中
@@ -461,6 +479,19 @@ onMounted(async () => {
     padding: 10px;
     border-radius: 10px;
     box-shadow: 0 0 5px 1px #d6d6d6;
+    .device-box-header {
+      display: flex;
+      justify-content: space-between;
+
+      .device-progress-icon {
+        cursor: pointer;
+        color: #409eff;
+      }
+
+      .device-progress-icon:hover {
+        opacity: 0.7;
+      }
+    }
     .device-title {
       font-size: 20px;
       display: flex;

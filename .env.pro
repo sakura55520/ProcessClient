@@ -4,7 +4,10 @@ NODE_ENV=production
 VITE_DEV=false
 
 # 请求路径
-VITE_BASE_URL=
+VITE_BASE_URL='http://172.16.57.53:9112'
+
+# MES请求路径
+VITE_MES_URL='http://172.16.57.63:8009'
 
 # 上传路径
 VITE_UPLOAD_URL='/admin-api/infra/file/upload'
