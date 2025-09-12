@@ -76,6 +76,7 @@
                     color: 'white',
                     fontSize: '14px'
                   }"
+                  @click="(e) => openForm(e, item)"
                   >{{ item.reportEqpStatus }}</span
                 >
               </div>
@@ -186,6 +187,7 @@
   </div>
   <FormDetail ref="FormDetailRef" />
   <Progress ref="ProgressRef" />
+  <StatusForm ref="statusFormRef" @success="getList" />
 </template>
 
 <script lang="ts" setup>
@@ -205,6 +207,7 @@ import * as FactoryApi from '@/api/model/factory'
 import dayjs from 'dayjs'
 import ProcessInstanceTasks from '@/components/ProcessInstanceTasks/ProcessInstanceTasks.vue'
 import { isEmpty } from 'lodash-es'
+import StatusForm from './StatusForm.vue'
 
 defineOptions({ name: 'DeviceAccount' })
 
@@ -431,6 +434,13 @@ const getValue = (field, eqp) => {
     case 'remark':
       return eqp.remark
   }
+}
+
+const statusFormRef = ref()
+const openForm = (e, row) => {
+  if (!isIframe.value) return
+  e.stopPropagation()
+  statusFormRef.value.open(row)
 }
 
 onMounted(async () => {
