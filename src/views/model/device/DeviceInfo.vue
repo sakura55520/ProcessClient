@@ -209,9 +209,17 @@
               {{ scope.row.life ? `${scope.row.life} 天` : '' }}
             </template>
           </el-table-column> -->
-          <el-table-column label="操作" align="center" width="140" fixed="right">
+          <el-table-column label="操作" align="center" width="220" fixed="right">
             <template #default="scope">
               <div class="flex items-center justify-center">
+                <el-button
+                  v-hasPermi="['system:eqp:update']"
+                  type="primary"
+                  link
+                  @click="openPermissionForm('update', scope.row)"
+                >
+                  <Icon icon="ep:edit" />设备权限
+                </el-button>
                 <el-button
                   v-hasPermi="['system:eqp:update']"
                   type="primary"
@@ -248,6 +256,8 @@
   <DeviceImportForm ref="importFormRef" @success="getList" :treeId="treeId" />
   <!-- 设备文档批量导入对话框 -->
   <SopBatchImportForm ref="SopBatchImportFormRef" @success="getList" />
+  <!-- 编辑设备权限 -->
+  <PermissionForm ref="permissionFormRef" @success="getList" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
@@ -257,6 +267,7 @@ import * as DeviceApi from '@/api/model/device'
 import DeviceForm from './DeviceForm.vue'
 import DeviceImportForm from './DeviceImportForm.vue'
 import SopBatchImportForm from './SopBatchImportForm.vue'
+import PermissionForm from './PermissionForm.vue'
 
 defineOptions({ name: 'ModelDevice' })
 
@@ -312,6 +323,12 @@ const handleSelected = async (row) => {
 const formRef = ref()
 const openForm = (type: string, row?: number) => {
   formRef.value.open(type, row)
+}
+
+/** 设备权限操作 */
+const permissionFormRef = ref()
+const openPermissionForm = (row) => {
+  permissionFormRef.value.open(row)
 }
 
 /** 用户导入 */
