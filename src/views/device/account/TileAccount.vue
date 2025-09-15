@@ -439,6 +439,8 @@ const getValue = (field, eqp) => {
 const statusFormRef = ref()
 const openForm = (e, row) => {
   if (!isIframe.value) return
+  let permissionList = row.roleEqpPermissionBo || []
+  if (!permissionList.some((item) => item.permissionCodes.indexOf('edit') > -1)) return
   e.stopPropagation()
   statusFormRef.value.open(row)
 }

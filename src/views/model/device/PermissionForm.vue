@@ -86,6 +86,7 @@ const submitForm = async () => {
   try {
     let data: any[] = []
     for (const device of formData.value.devices) {
+      let noData = true
       for (const permission of formData.value.permissionList) {
         for (const role of permission.roles) {
           data.push({
@@ -93,8 +94,13 @@ const submitForm = async () => {
             equipmentId: device.id,
             permissionId: permission.id
           })
+          noData = false
         }
       }
+      if (noData)
+        data.push({
+          equipmentId: device.id
+        })
     }
     await RoleApi.batchGrantEqpPermission(data)
     message.success(t('common.updateSuccess'))
