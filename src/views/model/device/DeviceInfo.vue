@@ -54,11 +54,26 @@
             >
               <Icon icon="ep:upload" /> 设备文档批量导入
             </el-button>
+            <el-button
+              v-hasPermi="['system:eqp:permUpdate']"
+              type="primary"
+              plain
+              @click="openPermissionForm"
+            >
+              <Icon icon="ep:user" /> 设备权限分配
+            </el-button>
           </el-form-item>
         </el-form>
       </ContentWrap>
       <ContentWrap>
-        <el-table v-loading="loading" :data="list">
+        <el-table
+          ref="tableRef"
+          v-loading="loading"
+          :data="list"
+          row-key="id"
+          @selection-change="handleSelectionChange"
+        >
+          <el-table-column type="selection" width="40" fixed="left" reserve-selection />
           <el-table-column
             label="设备编号"
             align="center"
@@ -209,17 +224,9 @@
               {{ scope.row.life ? `${scope.row.life} 天` : '' }}
             </template>
           </el-table-column> -->
-          <el-table-column label="操作" align="center" width="220" fixed="right">
+          <el-table-column label="操作" align="center" width="140" fixed="right">
             <template #default="scope">
               <div class="flex items-center justify-center">
-                <el-button
-                  v-hasPermi="['system:eqp:update']"
-                  type="primary"
-                  link
-                  @click="openPermissionForm('update', scope.row)"
-                >
-                  <Icon icon="ep:edit" />设备权限
-                </el-button>
                 <el-button
                   v-hasPermi="['system:eqp:update']"
                   type="primary"
@@ -257,7 +264,7 @@
   <!-- 设备文档批量导入对话框 -->
   <SopBatchImportForm ref="SopBatchImportFormRef" @success="getList" />
   <!-- 编辑设备权限 -->
-  <PermissionForm ref="permissionFormRef" @success="getList" />
+  <PermissionForm ref="permissionFormRef" @success="handlePermissionSuccess" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
@@ -325,10 +332,23 @@ const openForm = (type: string, row?: number) => {
   formRef.value.open(type, row)
 }
 
+const multipleSelection = ref<any>([])
+
+const handleSelectionChange = (val) => {
+  multipleSelection.value = val
+}
+
 /** 设备权限操作 */
 const permissionFormRef = ref()
-const openPermissionForm = (row) => {
-  permissionFormRef.value.open(row)
+const openPermissionForm = () => {
+  if (multipleSelection.value.length == 0) return message.warning('请选择设备')
+  permissionFormRef.value.open(multipleSelection.value)
+}
+
+const tableRef = ref()
+const handlePermissionSuccess = () => {
+  tableRef.value.clearSelection()
+  getList()
 }
 
 /** 用户导入 */
