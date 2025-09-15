@@ -10,18 +10,30 @@
       label-position="left"
       style="margin-top: 20px"
     >
-      <div v-for="(item, index) in formData.permissionList" :key="index">
-        <el-form-item :label="item.modelName" :prop="'permissionList.' + index + '.roles'">
-          <el-select v-model="item.roles" placeholder="请选择角色" filterable multiple>
-            <el-option
-              v-for="(item, index) in roleList"
-              :key="index"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
-        </el-form-item>
-      </div>
+      <el-table :data="formData.roleList" max-height="300" fit border>
+        <el-table-column label="角色名称" prop="name" min-width="120" />
+        <el-table-column
+          v-for="(item, index) in permissionList"
+          :key="index"
+          :label="item.modelName"
+          :prop="item.modelCode"
+          min-width="80"
+        >
+          <template #header>
+            <div style="display: flex; align-items: center">
+              <el-checkbox
+                v-model="item.all"
+                @change="(val) => setAll(val, item.modelCode)"
+                :indeterminate="item.indeterminate"
+              />
+              <span style="margin-left: 10px">{{ item.modelName }}</span>
+            </div>
+          </template>
+          <template #default="scope">
+            <el-checkbox v-model="scope.row[item.modelCode]" @change="handleCheckChange" />
+          </template>
+        </el-table-column>
+      </el-table>
     </el-form>
     <template #footer>
       <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
@@ -46,12 +58,11 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formData = ref<any>({
   devices: [],
-  permissionList: []
+  roleList: []
 })
 
 const formRef = ref() // 表单 Ref
-
-const roleList = ref<any[]>([])
+const permissionList = ref<any[]>([])
 
 /** 打开弹窗 */
 const open = async (devices) => {
@@ -60,13 +71,10 @@ const open = async (devices) => {
   // 修改时，设置数据
   formLoading.value = true
   try {
-    let res = await RoleApi.getPermissionModel()
+    let roleList = await RoleApi.getSimpleRoleList()
     formData.value = {
       devices,
-      permissionList: res.map((item) => ({
-        ...item,
-        roles: []
-      }))
+      roleList
     }
   } finally {
     formLoading.value = false
@@ -87,14 +95,16 @@ const submitForm = async () => {
     let data: any[] = []
     for (const device of formData.value.devices) {
       let noData = true
-      for (const permission of formData.value.permissionList) {
-        for (const role of permission.roles) {
-          data.push({
-            roleId: role,
-            equipmentId: device.id,
-            permissionId: permission.id
-          })
-          noData = false
+      for (const role of formData.value.roleList) {
+        for (const permission of permissionList.value) {
+          if (role[permission.modelCode]) {
+            data.push({
+              roleId: role.id,
+              equipmentId: device.id,
+              permissionId: permission.id
+            })
+            noData = false
+          }
         }
       }
       if (noData)
@@ -116,14 +126,29 @@ const submitForm = async () => {
 const resetForm = () => {
   formData.value = {
     devices: [],
-    permissionList: []
+    roleList: []
   }
   formRef.value?.resetFields()
 }
 
+const setAll = (val, code) => {
+  formData.value.roleList.forEach((item: any) => {
+    item[code] = val
+  })
+  handleCheckChange()
+}
+
+const handleCheckChange = () => {
+  permissionList.value.forEach((item) => {
+    let roleList = formData.value.roleList
+    item.all = roleList.every((role) => role[item.modelCode])
+    item.indeterminate = !item.all && roleList.some((role) => role[item.modelCode])
+  })
+}
+
 onMounted(async () => {
-  RoleApi.getSimpleRoleList().then((res) => {
-    roleList.value = res
+  RoleApi.getPermissionModel().then((res) => {
+    permissionList.value = res
   })
 })
 </script>
