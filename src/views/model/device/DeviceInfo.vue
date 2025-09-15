@@ -58,7 +58,7 @@
               v-hasPermi="['system:eqp:permUpdate']"
               type="primary"
               plain
-              @click="openPermissionForm"
+              @click="openPermissionForm(true)"
             >
               <Icon icon="ep:user" /> 设备权限分配
             </el-button>
@@ -224,9 +224,17 @@
               {{ scope.row.life ? `${scope.row.life} 天` : '' }}
             </template>
           </el-table-column> -->
-          <el-table-column label="操作" align="center" width="140" fixed="right">
+          <el-table-column label="操作" align="center" width="250" fixed="right">
             <template #default="scope">
               <div class="flex items-center justify-center">
+                <el-button
+                  v-hasPermi="['system:eqp:permUpdate']"
+                  type="primary"
+                  link
+                  @click="openPermissionForm(false, scope.row)"
+                >
+                  <Icon icon="ep:user" /> 设备权限分配
+                </el-button>
                 <el-button
                   v-hasPermi="['system:eqp:update']"
                   type="primary"
@@ -340,9 +348,13 @@ const handleSelectionChange = (val) => {
 
 /** 设备权限操作 */
 const permissionFormRef = ref()
-const openPermissionForm = () => {
-  if (multipleSelection.value.length == 0) return message.warning('请选择设备')
-  permissionFormRef.value.open(multipleSelection.value)
+const openPermissionForm = (isBatch, row?: any) => {
+  if (isBatch) {
+    if (multipleSelection.value.length == 0) return message.warning('请选择设备')
+    permissionFormRef.value.open(multipleSelection.value)
+  } else {
+    permissionFormRef.value.open([row])
+  }
 }
 
 const tableRef = ref()

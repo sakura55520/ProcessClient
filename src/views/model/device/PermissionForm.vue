@@ -22,9 +22,9 @@
           <template #header>
             <div style="display: flex; align-items: center">
               <el-checkbox
-                v-model="item.all"
+                v-model="permissionList[index].all"
                 @change="(val) => setAll(val, item.modelCode)"
-                :indeterminate="item.indeterminate"
+                :indeterminate="permissionList[index].indeterminate"
               />
               <span style="margin-left: 10px">{{ item.modelName }}</span>
             </div>
@@ -71,11 +71,23 @@ const open = async (devices) => {
   // 修改时，设置数据
   formLoading.value = true
   try {
+    permissionList.value = await RoleApi.getPermissionModel()
     let roleList = await RoleApi.getSimpleRoleList()
+    if (devices.length == 1) {
+      let roleEqpPermissionBo = devices[0].roleEqpPermissionBo || []
+      roleList.forEach((item) => {
+        let perm = roleEqpPermissionBo.find((ele) => ele.roleId == item.id)
+        if (perm)
+          permissionList.value.forEach((val) => {
+            if (perm.permissionCodes.indexOf(val.modelCode) > -1) item[val.modelCode] = true
+          })
+      })
+    }
     formData.value = {
       devices,
       roleList
     }
+    handleCheckChange()
   } finally {
     formLoading.value = false
   }
@@ -139,18 +151,14 @@ const setAll = (val, code) => {
 }
 
 const handleCheckChange = () => {
-  permissionList.value.forEach((item) => {
+  let list = JSON.parse(JSON.stringify(permissionList.value))
+  list.forEach((item) => {
     let roleList = formData.value.roleList
     item.all = roleList.every((role) => role[item.modelCode])
     item.indeterminate = !item.all && roleList.some((role) => role[item.modelCode])
   })
+  permissionList.value = list
 }
-
-onMounted(async () => {
-  RoleApi.getPermissionModel().then((res) => {
-    permissionList.value = res
-  })
-})
 </script>
 <style lang="scss" scoped>
 </style>
