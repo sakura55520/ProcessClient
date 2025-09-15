@@ -126,8 +126,9 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
+    const { createTime, ...rest } = queryParams
     let params = {
-      ...queryParams,
+      ...rest,
       startTime: queryParams.createTime?.[0],
       endTime: queryParams.createTime?.[1]
     }
