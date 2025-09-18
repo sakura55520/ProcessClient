@@ -29,46 +29,51 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="form-right">
-        <el-empty v-if="!selectedModel" description="请选择设备状态模型"></el-empty>
-        <el-table v-else class="mutex-table" :data="selectedStatusModel.mutexTableList" border>
-          <el-table-column width="100">
-            <template #header>
-              <div class="line-cell">
-                <div class="left">起始状态</div>
-                <div class="right">目标状态</div>
-                <div class="line"></div>
-              </div>
-            </template>
-            <template #default="scope">
-              {{ selectedStatusModel.definitionList[scope.$index].statusName }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            v-for="(item, index) in selectedStatusModel.definitionList"
-            :key="index"
-            :label="item.statusName"
-            width="100"
-          >
-            <template #default="scope">
-              <div
-                v-if="
-                  scope.$index == index ||
-                  !selectedStatusModel.enabledMutexTableList[scope.$index][index]
-                "
-                class="line"
-              >
-              </div>
-              <div
-                v-else
-                class="mutex-cell"
-                @click="handleMutexChange(scope.$index, index, !scope.row[index])"
-              >
-                <el-icon v-if="scope.row[index]" class="mutex-icon"><Check /></el-icon>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
+      <div>
+        <el-checkbox v-if="selectedModel" v-model="checkAll" @change="handleCheckAllChange"
+          >全选/取消全选</el-checkbox
+        >
+        <div class="form-right">
+          <el-empty v-if="!selectedModel" description="请选择设备状态模型"></el-empty>
+          <el-table v-else class="mutex-table" :data="selectedStatusModel.mutexTableList" border>
+            <el-table-column width="100">
+              <template #header>
+                <div class="line-cell">
+                  <div class="left">起始状态</div>
+                  <div class="right">目标状态</div>
+                  <div class="line"></div>
+                </div>
+              </template>
+              <template #default="scope">
+                {{ selectedStatusModel.definitionList[scope.$index].statusName }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-for="(item, index) in selectedStatusModel.definitionList"
+              :key="index"
+              :label="item.statusName"
+              width="100"
+            >
+              <template #default="scope">
+                <div
+                  v-if="
+                    scope.$index == index ||
+                    !selectedStatusModel.enabledMutexTableList[scope.$index][index]
+                  "
+                  class="line"
+                >
+                </div>
+                <div
+                  v-else
+                  class="mutex-cell"
+                  @click="handleMutexChange(scope.$index, index, !scope.row[index])"
+                >
+                  <el-icon v-if="scope.row[index]" class="mutex-icon"><Check /></el-icon>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
       </div>
     </div>
     <template #footer>
@@ -103,6 +108,7 @@ const formRef = ref() // 表单 Ref
 const formType = ref('')
 const originalMutexList = ref<any[]>([])
 const multipleSelection = ref<any>([])
+const checkAll = ref(false)
 const handleSelectionChange = (val) => {
   multipleSelection.value = val
 }
@@ -125,6 +131,10 @@ const submitForm = async () => {
     statusModelList.value.forEach((item) => {
       list.push(...getMutexList(item))
     })
+    if (list.length == 0)
+      list.push({
+        roleId: formData.roleId
+      })
     const fn =
       formType.value === 'create' ? RoleApi.createRoleEqpStatus : RoleApi.updateRoleEqpStatus
     await fn(list)
@@ -180,7 +190,9 @@ const getCreateTableMutexList = (row) => {
   definitionList.forEach((item) => {
     let temp: boolean[] = []
     definitionList.forEach((ele) => {
-      let mutex = mutexList.find((v) => v.statusFromId === item.id && v.statusToId === ele.id)
+      let mutex = mutexList.find(
+        (v) => v.statusFromLogic === item.logic && v.statusToLogic === ele.logic
+      )
       temp.push(mutex ? mutex.enabled : true)
     })
     list.push(temp)
@@ -198,8 +210,8 @@ const getUpdateTableMutexList = (row) => {
         (v) =>
           v.roleId == formData.roleId &&
           v.statusModelId == id &&
-          v.statusFromId === item.id &&
-          v.statusToId === ele.id
+          v.statusFromLogic === item.logic &&
+          v.statusToLogic === ele.logic
       )
       temp.push(mutex ? true : false)
     })
@@ -214,7 +226,9 @@ const getEnabledTableMutexList = (row) => {
   definitionList.forEach((item) => {
     let temp: boolean[] = []
     definitionList.forEach((ele) => {
-      let mutex = mutexList.find((v) => v.statusFromId === item.id && v.statusToId === ele.id)
+      let mutex = mutexList.find(
+        (v) => v.statusFromLogic === item.logic && v.statusToLogic === ele.logic
+      )
       temp.push(mutex ? mutex.enabled : true)
     })
     list.push(temp)
@@ -231,8 +245,8 @@ const getMutexList = (row) => {
         list.push({
           roleId: formData.roleId,
           statusModelId: id,
-          statusFromId: definitionList[i].id,
-          statusToId: definitionList[j].id,
+          statusFromLogic: definitionList[i].logic,
+          statusToLogic: definitionList[j].logic,
           statusFromName: definitionList[i].statusName,
           statusToName: definitionList[j].statusName
         })
@@ -249,6 +263,14 @@ const handleSelected = async (row) => {
 const handleSelect = (selection, row) => {
   tableRef.value.setCurrentRow(row)
   handleSelected(row)
+}
+
+const handleCheckAllChange = (val) => {
+  for (let i = 0; i < selectedStatusModel.value.mutexTableList.length; i++) {
+    for (let j = 0; j < selectedStatusModel.value.mutexTableList[i].length; j++) {
+      selectedStatusModel.value.mutexTableList[i][j] = val
+    }
+  }
 }
 
 const selectedStatusModel = computed(
