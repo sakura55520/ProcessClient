@@ -72,16 +72,22 @@ const submitForm = async () => {
   if (!formRef) return
   const valid = await formRef.value.validate()
   if (!valid) return
-  const statusFromId = statusList.value.find(
+  const statusFromLogic = statusList.value.find(
     (item) => item.statusName == formData.value.fromStatus
-  )?.id
-  const statusToId = statusList.value.find((item) => item.statusName == formData.value.status)?.id
-  if (statusFromId == statusToId) return message.warning('目标状态不能与当前状态相同')
+  )?.logic
+  const statusFromName = statusList.value.find(
+    (item) => item.statusName == formData.value.fromStatus
+  )?.statusName
+  const statusToLogic = statusList.value.find((item) => item.statusName == formData.value.status)?.logic
+  const statusToName = statusList.value.find((item) => item.statusName == formData.value.status)?.statusName
+  if (statusFromLogic == statusToLogic) return message.warning('目标状态不能与当前状态相同')
   await RoleApi.getPermissionByUserId({
     eqpId: formData.value.eqpId,
     statusModelId: formData.value.statusModelId,
-    statusFromId,
-    statusToId
+    statusFromLogic,
+    statusFromName,
+    statusToLogic,
+    statusToName,
   })
   // 提交请求
   formLoading.value = true
