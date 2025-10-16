@@ -7,7 +7,7 @@
       :rules="formRules"
       label-width="120px"
     >
-      <el-radio-group v-model="formData.status" class="status-list">
+      <el-radio-group v-if="existPermission" v-model="formData.status" class="status-list">
         <el-radio
           size="large"
           v-for="(item, index) in statusList"
@@ -20,9 +20,12 @@
           </div>
         </el-radio>
       </el-radio-group>
+      <div style="text-align: center" v-else> 暂无权限 </div>
     </el-form>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button v-if="existPermission" :disabled="formLoading" type="primary" @click="submitForm"
+        >确 定</el-button
+      >
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
@@ -51,6 +54,8 @@ const formRef = ref() // 表单 Ref
 
 const statusList = ref<any[]>([])
 
+const existPermission = ref(false)
+
 /** 打开弹窗 */
 const open = async (row) => {
   dialogVisible.value = true
@@ -62,6 +67,9 @@ const open = async (row) => {
     fromStatus: row.reportEqpStatus,
     statusModelId: statusList.value?.[0]?.statusModelId
   }
+  existPermission.value = (row.hasRoleEqpPermissionBo || []).some(
+    (item) => item.permissionCodes.indexOf('edit') > -1
+  )
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -78,8 +86,12 @@ const submitForm = async () => {
   const statusFromName = statusList.value.find(
     (item) => item.statusName == formData.value.fromStatus
   )?.statusName
-  const statusToLogic = statusList.value.find((item) => item.statusName == formData.value.status)?.logic
-  const statusToName = statusList.value.find((item) => item.statusName == formData.value.status)?.statusName
+  const statusToLogic = statusList.value.find(
+    (item) => item.statusName == formData.value.status
+  )?.logic
+  const statusToName = statusList.value.find(
+    (item) => item.statusName == formData.value.status
+  )?.statusName
   if (statusFromLogic == statusToLogic) return message.warning('目标状态不能与当前状态相同')
   await RoleApi.getPermissionByUserId({
     eqpId: formData.value.eqpId,
@@ -87,7 +99,7 @@ const submitForm = async () => {
     statusFromLogic,
     statusFromName,
     statusToLogic,
-    statusToName,
+    statusToName
   })
   // 提交请求
   formLoading.value = true
