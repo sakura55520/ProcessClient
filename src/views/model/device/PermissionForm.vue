@@ -30,7 +30,11 @@
             </div>
           </template>
           <template #default="scope">
-            <el-checkbox v-model="scope.row[item.modelCode]" @change="handleCheckChange" />
+            <el-checkbox
+              v-model="scope.row[item.modelCode]"
+              @change="handleCheckChange"
+              :disabled="scope.row[`${item.modelCode}_disabled`]"
+            />
           </template>
         </el-table-column>
       </el-table>
@@ -88,13 +92,21 @@ const open = async (devices) => {
       roleList.forEach((item) => {
         permissionList.value.forEach((val) => {
           if (
-            roleEqpPermissionBoList.every((roleEqpPermissionBo) => {
+            roleEqpPermissionBoList.some((roleEqpPermissionBo) => {
               let perm = roleEqpPermissionBo.find((ele) => ele.roleId == item.id)
               if (perm?.permissionCodes?.indexOf(val.modelCode) > -1) return true
               return false
             })
           )
             item[val.modelCode] = true
+          if (
+            !roleEqpPermissionBoList.every((roleEqpPermissionBo) => {
+              let perm = roleEqpPermissionBo.find((ele) => ele.roleId == item.id)
+              if (perm?.permissionCodes?.indexOf(val.modelCode) > -1) return true
+              return false
+            })
+          )
+            item[`${val.modelCode}_disabled`] = true
         })
       })
     }
