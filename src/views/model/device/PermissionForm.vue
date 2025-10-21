@@ -83,6 +83,21 @@ const open = async (devices) => {
           })
       })
     }
+    if (devices.length > 1) {
+      let roleEqpPermissionBoList = devices.map((item) => item.roleEqpPermissionBo || [])
+      roleList.forEach((item) => {
+        permissionList.value.forEach((val) => {
+          if (
+            roleEqpPermissionBoList.every((roleEqpPermissionBo) => {
+              let perm = roleEqpPermissionBo.find((ele) => ele.roleId == item.id)
+              if (perm?.permissionCodes?.indexOf(val.modelCode) > -1) return true
+              return false
+            })
+          )
+            item[val.modelCode] = true
+        })
+      })
+    }
     formData.value = {
       devices,
       roleList
