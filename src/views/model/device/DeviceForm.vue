@@ -12,7 +12,7 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="设备编号" prop="eqpNumber">
-            <el-input v-model="formData.eqpNumber" placeholder="请输入设备编号" />
+            <el-input :disabled="formData.id" v-model="formData.eqpNumber" placeholder="请输入设备编号" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
