@@ -100,6 +100,7 @@ const open = async (devices) => {
           )
             item[val.modelCode] = true
           if (
+            item[val.modelCode] &&
             !roleEqpPermissionBoList.every((roleEqpPermissionBo) => {
               let perm = roleEqpPermissionBo.find((ele) => ele.roleId == item.id)
               if (perm?.permissionCodes?.indexOf(val.modelCode) > -1) return true
@@ -172,6 +173,7 @@ const resetForm = () => {
 
 const setAll = (val, code) => {
   formData.value.roleList.forEach((item: any) => {
+    if (item[`${code}_disabled`]) return
     item[code] = val
   })
   handleCheckChange()
