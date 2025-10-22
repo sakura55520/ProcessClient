@@ -137,7 +137,21 @@ const submitForm = async () => {
       let noData = true
       for (const role of formData.value.roleList) {
         for (const permission of permissionList.value) {
-          if (role[permission.modelCode]) {
+          if (role[permission.modelCode] && !role[`${permission.modelCode}_disabled`]) {
+            data.push({
+              roleId: role.id,
+              equipmentId: device.id,
+              permissionId: permission.id
+            })
+            noData = false
+          }
+          if (
+            role[`${permission.modelCode}_disabled`] &&
+            device.roleEqpPermissionBo?.some(
+              (ele) =>
+                ele.roleId == role.id && ele.permissionCodes.indexOf(permission.modelCode) > -1
+            )
+          ) {
             data.push({
               roleId: role.id,
               equipmentId: device.id,
