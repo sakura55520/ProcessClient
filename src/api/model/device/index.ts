@@ -169,3 +169,13 @@ export const getCardConfig = (params) => {
 export const updateCardConfig = (data) => {
   return request.post({ url: `/system/eqp/updateCardConfig`, data })
 }
+
+// 修改设备在线状态
+export const changeDeviceStatus = (data) => {
+  return request.put({ url: '/system/eqp/changeDeviceStatus', data })
+}
+
+// 设备下线
+export const updateDeviceOfflineStatus = (params) => {
+  return request.put({ url: '/system/eqp/updateDeviceOfflineStatus', params })
+}

@@ -68,27 +68,44 @@
                   }"
                   >{{ item.eqpNumber }}</span
                 >
-                <span
-                  v-if="eqpStatus.enabled"
-                  class="tag"
-                  :style="{
-                    backgroundColor: item.color,
-                    color: 'white',
-                    fontSize: '14px'
-                  }"
-                  @click="(e) => openForm(e, item)"
-                  >{{ item.reportEqpStatus }}</span
+                <div
+                  @click="(e) => openProgress(e, item.eqpNumber)"
+                  v-if="isIframe"
+                  class="device-progress-icon"
                 >
+                  <el-icon><Document /></el-icon>
+                </div>
               </div>
-              <div
-                @click="(e) => openProgress(e, item.eqpNumber)"
-                v-if="isIframe"
-                class="device-progress-icon"
+              <span
+                v-if="eqpStatus.enabled"
+                class="tag"
+                :style="{
+                  backgroundColor: item.color,
+                  color: 'white',
+                  fontSize: '14px',
+                  padding: '3px 8px',
+                  borderRadius: '8px'
+                }"
+                @click="(e) => openForm(e, item)"
+                >{{ item.reportEqpStatus }}</span
               >
-                <el-icon><Document /></el-icon>
-              </div>
             </div>
-            <span v-if="eqpName.enabled">{{ item.eqpName }}</span>
+            <div class="device-box-header" style="margin-top: 5px">
+              <span v-if="eqpName.enabled">{{ item.eqpName }}</span>
+              <span
+                v-if="item.onlineStatus"
+                class="tag"
+                :style="{
+                  backgroundColor: onlineStatusColorMap[item.onlineStatus],
+                  color: 'white',
+                  fontSize: '14px',
+                  padding: '3px 8px',
+                  borderRadius: '8px'
+                }"
+                @click="(e) => openOnlineStatusForm(e, item)"
+                >{{ item.onlineStatus }}
+              </span>
+            </div>
             <el-divider class="divider" />
             <div v-for="(config, index) in dragList" :key="index">
               <div class="device-item" v-if="config.enabled">
@@ -188,6 +205,7 @@
   <FormDetail ref="FormDetailRef" />
   <Progress ref="ProgressRef" />
   <StatusForm ref="statusFormRef" @success="getList" />
+  <OnlineStatusForm ref="onlineStatusFormRef" @success="getList" />
 </template>
 
 <script lang="ts" setup>
@@ -208,6 +226,7 @@ import dayjs from 'dayjs'
 import ProcessInstanceTasks from '@/components/ProcessInstanceTasks/ProcessInstanceTasks.vue'
 import { isEmpty } from 'lodash-es'
 import StatusForm from './StatusForm.vue'
+import OnlineStatusForm from './OnlineStatusForm.vue'
 
 defineOptions({ name: 'DeviceAccount' })
 
@@ -237,6 +256,11 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const tree = ref()
+const onlineStatusColorMap = ref({
+  ONLINE_LOCAL: '#409EFF',
+  ONLINE_REMOTE: '#339934',
+  OFFLINE: '#c3c3c3'
+})
 
 const FormDetailRef = ref()
 const openFormDetail = (id) => {
@@ -443,6 +467,22 @@ const openForm = (e, row) => {
   statusFormRef.value.open(row)
 }
 
+const onlineStatusFormRef = ref()
+const openOnlineStatusForm = (e, row) => {
+  e.stopPropagation()
+  if (row.onlineStatus == 'OFFLINE') return message.warning('设备已为下线状态')
+  ElMessageBox.confirm('请确认是否将设备下线？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    DeviceApi.updateDeviceOfflineStatus({ id: row.id }).then((res) => {
+      message.success('更新成功')
+      getList()
+    })
+  })
+}
+
 onMounted(async () => {
   if (isIframe.value) activeName.value = 'check'
   getCardConfig()
@@ -494,6 +534,8 @@ onMounted(async () => {
       justify-content: space-between;
 
       .device-progress-icon {
+        display: flex;
+        align-items: center;
         cursor: pointer;
         color: #409eff;
       }
