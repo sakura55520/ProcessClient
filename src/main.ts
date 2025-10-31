@@ -22,7 +22,7 @@ import { setupElementPlus } from '@/plugins/elementPlus'
 // 引入动态表单插件
 import MForm3 from '@/../lib/MForm/designer.umd.js'
 import '../lib/MForm/designer.style.css'
-import ElementPlus, { dayjs } from 'element-plus'
+import ElementPlus, { dayjs, ElDialog } from 'element-plus'
 import 'element-plus/dist/index.css'
 import {registerIcon} from '@/utils/el-icons'
 import SvgIcon from '@/components/svgIcon/index.vue'  //svg组件
@@ -98,6 +98,7 @@ const setupAll = async () => {
     app.component(key, component)
   }
 
+  ElDialog.props.closeOnClickModal.default = false;
   app.use(VueDOMPurifyHTML)
   app.use(ElementPlus)
   app.use(MForm3)  //同时注册了m-form-designer、m-form-render等组件
