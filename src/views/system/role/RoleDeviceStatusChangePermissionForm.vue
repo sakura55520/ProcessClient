@@ -36,7 +36,7 @@
         <div class="form-right">
           <el-empty v-if="!selectedModel" description="请选择设备状态模型"></el-empty>
           <el-table v-else class="mutex-table" :data="selectedStatusModel.mutexTableList" border>
-            <el-table-column width="100">
+            <el-table-column width="100" fixed="left">
               <template #header>
                 <div class="line-cell">
                   <div class="left">起始状态</div>

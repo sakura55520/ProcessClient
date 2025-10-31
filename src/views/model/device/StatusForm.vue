@@ -75,7 +75,7 @@
       </el-form-item>
       <el-form-item label="状态互斥设定" prop="mutexList">
         <el-table class="mutex-table" :data="mutexTableList" border>
-          <el-table-column width="100">
+          <el-table-column width="100" fixed="left">
             <template #header>
               <div class="line-cell">
                 <div class="left">起始状态</div>
