@@ -173,10 +173,11 @@
           <el-table-column
             label="设备编号"
             align="center"
-            prop="eqpName"
+            prop="eqpNumber"
             width="120"
             fixed="left"
           />
+          <el-table-column label="设备名称" align="center" prop="eqpName" width="120" />
           <el-table-column label="设备类型" align="center" prop="category" width="150" />
           <el-table-column label="保养类型" align="center" prop="type" width="120" />
           <el-table-column label="保养状态" align="center" prop="status" width="100">
@@ -488,7 +489,7 @@ const getDetailList = async () => {
         number.day += 1
         dates.day.add(date)
       }
-      if (item.type === '周度保养') { 
+      if (item.type === '周度保养') {
         number.week += 1
         dates.week.add(date)
       }

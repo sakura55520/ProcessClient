@@ -61,7 +61,8 @@
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="设备编号" align="center" prop="eqpName" width="120" />
+      <el-table-column label="设备编号" align="center" prop="eqpNumber" width="120" />
+      <el-table-column label="设备名称" align="center" prop="eqpName" width="120" />
       <el-table-column label="设备类型" align="center" prop="category" width="150" />
       <!-- <el-table-column label="规格型号" align="center" prop="code" /> -->
       <el-table-column label="保养类型" align="center" prop="type" width="120" />
