@@ -51,6 +51,10 @@
         <el-button type="success" plain @click="handleExportTemplate" :loading="exportLoading">
           <Icon icon="ep:download" class="mr-5px" /> 下载模版
         </el-button>
+        <el-button @click="handleApprove"
+          ><Icon icon="ep:user" class="mr-5px" /> 发起审批</el-button
+        >
+        <el-button @click="handleRecord"><Icon icon="ep:list" class="mr-5px" /> 审批记录</el-button>
         <el-button type="primary" plain @click="handleView">
           <Icon icon="ep:calendar" class="mr-5px" /> 日历视图
         </el-button>
@@ -151,6 +155,8 @@
 
   <!-- 保养计划导入对话框 -->
   <MaintenanceImportForm ref="importFormRef" @success="getList" />
+  <RecordForm ref="recordFormRef" />
+  <ApproveForm ref="approveFormRef" />
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
@@ -161,6 +167,8 @@ import MaintenanceForm from './MaintenanceForm.vue'
 import MaintenanceImportForm from './MaintenanceImportForm.vue'
 import { exportMaintenancePlanTemplate } from '@/api/model/maintenance'
 import dayjs from 'dayjs'
+import ApproveForm from '@/views/system/maintenanceSchedule/ApproveForm.vue'
+import RecordForm from '@/views/system/maintenanceSchedule/RecordForm.vue'
 
 const router = useRouter() // 路由对象
 
@@ -300,6 +308,16 @@ const handleDeviceTreeChange = ({ eqpId, treeIds }) => {
 const handleDeviceTreeClear = () => {
   queryParams.eqpId = undefined
   queryParams.treeIds = undefined
+}
+
+const approveFormRef = ref()
+const handleApprove = () => {
+  approveFormRef.value.open()
+}
+
+const recordFormRef = ref()
+const handleRecord = () => {
+  recordFormRef.value.open()
 }
 
 /** 初始化 **/

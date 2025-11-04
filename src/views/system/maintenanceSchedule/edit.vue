@@ -37,18 +37,16 @@
           <!-- <el-button type="warning" plain @click="openForm('edit')">
             <Icon icon="ep:edit" class="mr-5px" /> 编辑
           </el-button> -->
+          <el-button @click="handleRefresh"><Icon icon="ep:refresh" class="mr-5px" /> 刷新</el-button>
+          <el-button @click="handleApprove"
+            ><Icon icon="ep:user" class="mr-5px" /> 发起审批</el-button
+          >
+          <el-button @click="handleRecord"><Icon icon="ep:list" class="mr-5px" /> 审批记录</el-button>
+          <el-button @click="handlePreview"><Icon icon="ep:view" class="mr-5px" /> 预览</el-button>
+          <el-button type="primary" plain @click="handleView">
+            <Icon icon="ep:list" class="mr-5px" /> 列表视图
+          </el-button>
         </el-form-item>
-      </div>
-      <div class="btn">
-        <el-button @click="handleRefresh"><Icon icon="ep:refresh" class="mr-5px" /> 刷新</el-button>
-        <el-button @click="handleApprove"
-          ><Icon icon="ep:user" class="mr-5px" /> 发起审批</el-button
-        >
-        <el-button @click="handleRecord"><Icon icon="ep:list" class="mr-5px" /> 审批记录</el-button>
-        <el-button @click="handlePreview"><Icon icon="ep:view" class="mr-5px" /> 预览</el-button>
-        <el-button type="primary" plain @click="handleView">
-          <Icon icon="ep:list" class="mr-5px" /> 列表视图
-        </el-button>
       </div>
     </el-form>
   </ContentWrap>
