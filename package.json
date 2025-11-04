@@ -19,6 +19,7 @@
     "build:front": "node --max_old_space_size=8192 ./node_modules/vite/bin/vite.js build --mode front",
     "build:ccCell": "node --max_old_space_size=8192 ./node_modules/vite/bin/vite.js build --mode ccCell",
     "build:ccEpi": "node --max_old_space_size=8192 ./node_modules/vite/bin/vite.js build --mode ccEpi",
+    "build:13pro": "node --max_old_space_size=8192 ./node_modules/vite/bin/vite.js build --mode 13pro",
     "serve:pro": "vite preview --mode pro",
     "serve:dev": "vite preview --mode dev",
     "preview": "pnpm build:base && vite preview",
