@@ -34,12 +34,7 @@
             <dict-tag :type="DICT_TYPE.FLOW_STATUS" :value="scope.row.result" />
           </template>
         </el-table-column>
-        <el-table-column
-          label="提交人"
-          align="center"
-          prop="issueUser.nickname"
-          width="100"
-        />
+        <el-table-column label="提交人" align="center" prop="issueUser.nickname" width="100" />
         <el-table-column
           label="提交时间"
           align="center"
@@ -65,6 +60,14 @@
         <el-table-column label="操作" align="center" width="150" fixed="right">
           <template #default="scope">
             <el-button link type="primary" @click="handleDetail(scope.row)"> 工单详情 </el-button>
+            <el-button
+              v-if="queryParams.wrapResult == 1"
+              link
+              type="danger"
+              @click="handleCancel(scope.row)"
+            >
+              取消
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -135,6 +138,23 @@ const handleDetail = (row) => {
       id: row.processInstanceId
     }
   })
+}
+
+const handleCancel = async (row) => {
+  const { value } = await ElMessageBox.prompt('请输入取消原因', '取消审批', {
+    confirmButtonText: t('common.ok'),
+    cancelButtonText: t('common.cancel'),
+    inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
+    inputErrorMessage: '取消原因不能为空'
+  })
+  // 发起删除
+  await MaintenanceApi.cancelMaintanencePlan({
+    id: row.processInstanceId,
+    reason: value
+  })
+  message.success(t('common.delSuccess'))
+  // 刷新列表
+  getList()
 }
 </script>
 <style lang="scss" scoped>

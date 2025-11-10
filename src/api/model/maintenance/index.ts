@@ -89,3 +89,8 @@ export const getApprovalRecordList = (params) => {
 export const getDelayRecordList = (params) => {
   return request.get({ url: '/bpm/maintanence-plan-delay/web-my-page', params })
 }
+
+// 保养审批取消
+export const cancelMaintanencePlan = (data) => {
+  return request.delete({ url: '/bpm/process-instance/cancel', data })
+}
