@@ -66,7 +66,7 @@
               type="danger"
               @click="handleCancel(scope.row)"
             >
-              取消
+              撤回
             </el-button>
           </template>
         </el-table-column>
@@ -141,18 +141,18 @@ const handleDetail = (row) => {
 }
 
 const handleCancel = async (row) => {
-  const { value } = await ElMessageBox.prompt('请输入取消原因', '取消审批', {
+  const { value } = await ElMessageBox.prompt('请输入撤回原因', '撤回审批', {
     confirmButtonText: t('common.ok'),
     cancelButtonText: t('common.cancel'),
     inputPattern: /^[\s\S]*.*\S[\s\S]*$/, // 判断非空，且非空格
-    inputErrorMessage: '取消原因不能为空'
+    inputErrorMessage: '撤回原因不能为空'
   })
   // 发起删除
   await MaintenanceApi.cancelMaintanencePlan({
     id: row.processInstanceId,
     reason: value
   })
-  message.success(t('common.delSuccess'))
+  message.success('撤回成功')
   // 刷新列表
   getList()
 }
