@@ -318,6 +318,7 @@ const handleQuery = () => {
 /** 重置按钮操作 */
 const resetQuery = () => {
   queryParams.factoryTreeIds = undefined
+  queryParams.eqpCode = undefined
   queryFormRef.value.resetFields()
   handleQuery()
 }
