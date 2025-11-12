@@ -28,12 +28,7 @@
         />
       </el-form-item>
       <el-form-item label="设备" prop="eqpId">
-        <device-tree-select
-          style="width: 240px"
-          v-model:modelValue="queryParams.eqpId"
-          @handleChange="handleDeviceChange"
-          @clear="handleDeviceClear"
-        />
+        <device-tree-select style="width: 240px" v-model:modelValue="queryParams.eqpId" />
       </el-form-item>
       <el-form-item label="提交时间" prop="createTime">
         <el-date-picker
@@ -272,8 +267,7 @@ const queryParams = reactive({
   factoryTreeIds: undefined,
   director: null,
   checkAbnormal: undefined,
-  eqpId: undefined,
-  eqpCode: undefined
+  eqpId: undefined
 })
 const queryFormRef = ref() // 搜索的表单
 const treeSelect = ref()
@@ -313,7 +307,6 @@ const handleQuery = () => {
 /** 重置按钮操作 */
 const resetQuery = () => {
   queryParams.factoryTreeIds = undefined
-  queryParams.eqpCode = undefined
   queryFormRef.value.resetFields()
   handleQuery()
 }
@@ -409,16 +402,6 @@ const handleTaskOrderNavigate = (taskOrderNumber) => {
       id: taskOrderNumber
     }
   })
-}
-
-const handleDeviceChange = async (eqpId) => {
-  if (!eqpId) return
-  let eqp = await DeviceApi.getDevice(eqpId)
-  queryParams.eqpCode = eqp.eqpNumber
-}
-
-const handleDeviceClear = () => {
-  queryParams.eqpCode = undefined
 }
 
 /** 初始化 **/
