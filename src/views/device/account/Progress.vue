@@ -33,7 +33,7 @@
             <template #title>
               <div style="color: #409eff">子批次信息</div>
             </template>
-            <template v-if="item.subBatchList.length > 0">
+            <template v-if="item.subBatchList?.length > 0">
               <div class="subProgress-list">
                 <div
                   class="subProgress-item"
