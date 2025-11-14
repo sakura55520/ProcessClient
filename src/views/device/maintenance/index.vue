@@ -64,7 +64,7 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
+    <el-table v-loading="loading" :data="list" :row-style="rowStyle">
       <el-table-column label="设备编号" align="center" prop="eqpNumber" width="120" />
       <el-table-column label="设备名称" align="center" prop="eqpName" width="120" />
       <el-table-column label="设备类型" align="center" prop="category" width="150" />
@@ -318,6 +318,16 @@ const handleApprove = () => {
 const recordFormRef = ref()
 const handleRecord = () => {
   recordFormRef.value.open()
+}
+
+const rowStyle = ({ row }) => {
+  const diff = (row.scheduleTime || 0) - dayjs().valueOf()
+  if (diff < 0) return {}
+  else if (diff <= 3 * 24 * 60 * 60 * 1000) {
+    return { color: 'red' }
+  } else if (diff <= 7 * 24 * 60 * 60 * 1000) {
+    return { color: '#E6A23C' }
+  } else return {}
 }
 
 /** 初始化 **/

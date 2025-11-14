@@ -169,7 +169,7 @@
         </div>
       </div>
       <ContentWrap class="month-right">
-        <el-table :data="currentList" height="550">
+        <el-table :data="currentList" height="550" :row-style="rowStyle">
           <el-table-column
             label="设备编号"
             align="center"
@@ -574,6 +574,16 @@ const handleMonthCalendarClick = (val) => {
 
 const handleMonthCalendarDelete = () => {
   selectedDay.value = undefined
+}
+
+const rowStyle = ({ row }) => {
+  const diff = (row.scheduleTime || 0) - dayjs().valueOf()
+  if (diff < 0) return {}
+  else if (diff <= 3 * 24 * 60 * 60 * 1000) {
+    return { color: 'red' }
+  } else if (diff <= 7 * 24 * 60 * 60 * 1000) {
+    return { color: '#E6A23C' }
+  } else return {}
 }
 
 onMounted(async () => {
