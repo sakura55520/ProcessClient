@@ -55,9 +55,17 @@
       </template>
     </el-table-column>
     <el-table-column label="备注" align="center" prop="comment" />
-    <el-table-column label="操作" align="center" fixed="right" width="120">
+    <el-table-column label="操作" align="center" fixed="right" width="180">
       <template #default="scope">
         <div class="btn">
+          <el-button
+            v-if="scope.row.approvalStatus == 0"
+            link
+            type="primary"
+            @click="handleApproveSingle(scope.row)"
+          >
+            发起审批
+          </el-button>
           <el-button link type="primary" @click="openForm('update', scope.row.id)">
             编辑
           </el-button>
@@ -228,6 +236,20 @@ const rowStyle = ({ row }) => {
   } else if (diff <= 7 * 24 * 60 * 60 * 1000) {
     return { color: '#E6A23C' }
   } else return {}
+}
+
+const handleApproveSingle = async (row) => {
+  const { value } = await ElMessageBox.prompt('请输入申请原因', '提交审批申请', {
+    confirmButtonText: t('common.ok'),
+    cancelButtonText: t('common.cancel')
+  })
+  row.approvalReason = value
+  const data = {
+    list: [row]
+  }
+  await MaintenanceApi.startApproval(data)
+  message.success('提交成功')
+  getList()
 }
 
 /** 初始化 **/
