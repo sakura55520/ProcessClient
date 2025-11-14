@@ -102,6 +102,7 @@ const setupAll = async () => {
   app.use(VueDOMPurifyHTML)
   app.use(ElementPlus)
   app.use(MForm3)  //同时注册了m-form-designer、m-form-render等组件
+  app.config.globalProperties.$dayjs = dayjs
 
   app.mount('#app')
 }
