@@ -217,7 +217,12 @@ const open = async (type: string, id?: number) => {
           ?.split(',')
           .filter((item) => item)
           .map((item) => Number(item)) || []
-      formData.value = data
+      formData.value = {
+        receiverType: data.receiverType,
+        receiver: data.receiver,
+        ccType: data.ccType,
+        cc: data.cc
+      }
     } finally {
       formLoading.value = false
     }
@@ -234,6 +239,7 @@ const submitForm = async () => {
     formRef.value.getElFormRef().validate(),
     formDataRef.value.validate()
   ])
+  console.log(await formRef.value.getElFormRef().validate())
   if (!valid) return
   // 提交请求
   formLoading.value = true
