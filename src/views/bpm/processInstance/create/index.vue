@@ -72,6 +72,9 @@
   </div>
   <!-- 第二步，填写表单，进行流程的提交 -->
   <ContentWrap v-else>
+    <div style="text-align: right">
+      <el-button @click="goBack">返回</el-button>
+    </div>
     <el-card class="box-card">
       <div class="clearfix">
         <span class="el-icon-document">申请信息【{{ selectProcessInstance.name }}】</span>
@@ -248,6 +251,10 @@ const getProcessTypeMap = async () => {
   data.forEach((item) => {
     processTypeMap.value[item.id] = item
   })
+}
+
+const goBack = () => {
+  router.back()
 }
 
 /** 初始化 */

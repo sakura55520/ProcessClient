@@ -1,6 +1,9 @@
 <!-- 流程详情 -->
 <template>
   <ContentWrap>
+    <div style="text-align: right">
+      <el-button @click="goBack">返回</el-button>
+    </div>
     <!-- 审批信息 -->
     <el-card
       v-for="(item, index) in runningTasks"
@@ -379,6 +382,11 @@ const handleScreenShot = () => {
   domtoimage.toPng(formRender.value).then((dataUrl) => {
     downloadByUrl({ fileName: processInstance.value.name, url: dataUrl })
   })
+}
+
+const router = useRouter() // 路由
+const goBack = () => {
+  router.back()
 }
 
 /** 初始化 */
