@@ -84,6 +84,24 @@
         width="180"
         :formatter="dateFormatter"
       />
+      <el-table-column
+        label="备注"
+        align="center"
+        min-width="120"
+        fixed="right"
+        show-overflow-tooltip
+      >
+        <template #default="scope">
+          <el-button
+            v-if="scope.row.remark?.indexOf('{') > -1 && scope.row.remark?.indexOf('}') > -1"
+            type="primary"
+            link
+            @click="handleDetail(scope.row)"
+            >查看故障备注</el-button
+          >
+          <div v-else>{{ scope.row.remark }}</div>
+        </template>
+      </el-table-column>
     </el-table>
     <!-- 分页 -->
     <Pagination
@@ -92,6 +110,34 @@
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
     />
+    <el-dialog v-model="remarkDialogVisible" title="故障备注" width="600px" append-to-body>
+      <el-form :model="remarkData" label-width="120px">
+        <el-form-item label="加工尺寸">
+          <el-input v-model="remarkData.diameter" readonly />
+        </el-form-item>
+        <el-form-item label="加工料号">
+          <el-input v-model="remarkData.materialNo" readonly />
+        </el-form-item>
+        <el-form-item label="批次编码">
+          <el-input v-model="remarkData.lotCode" readonly />
+        </el-form-item>
+        <el-form-item label="盒号">
+          <el-input v-model="remarkData.carrierCode" readonly />
+        </el-form-item>
+        <el-form-item label="影响片数">
+          <el-input v-model="remarkData.affectedPieceCount" readonly />
+        </el-form-item>
+        <el-form-item label="故障位置">
+          <el-input v-model="remarkData.faultPosition" readonly />
+        </el-form-item>
+        <el-form-item label="故障现象">
+          <el-input v-model="remarkData.faultPhenomenon" readonly />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="remarkDialogVisible = false">取 消</el-button>
+      </template>
+    </el-dialog>
   </ContentWrap>
 
   <!-- 表单弹窗：详情 -->
@@ -161,6 +207,13 @@ const getStatusList = () => {
 
 const userOptions = ref<UserApi.UserVO[]>([]) // 用户列表
 const userMap = ref<any>({})
+
+const remarkDialogVisible = ref(false)
+const remarkData = ref({})
+const handleDetail = (row) => {
+  remarkDialogVisible.value = true
+  remarkData.value = JSON.parse(row.remark || '{}')
+}
 
 /** 初始化 **/
 onMounted(async () => {
