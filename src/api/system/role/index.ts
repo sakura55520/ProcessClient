@@ -83,3 +83,7 @@ export const getPermissionModel = async () => {
 export const batchGrantEqpPermission = async (data) => {
   return await request.post({ url: '/system/roleEqpPermission/batchGrantEqpPermission', data })
 }
+
+export const getRoleEqpPermission = async (params) => {
+  return await request.get({ url: `/system/roleEqpPermission/eqp/${params.id}`, params })
+}
