@@ -42,6 +42,9 @@
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as DictTypeApi from '@/api/system/dict/dict.type'
 import { CommonStatusEnum } from '@/utils/constants'
+import { useDictStoreWithOut } from '@/store/modules/dict'
+
+const dictStore = useDictStoreWithOut()
 
 defineOptions({ name: 'SystemDictTypeForm' })
 
@@ -102,6 +105,7 @@ const submitForm = async () => {
       await DictTypeApi.updateDictType(data)
       message.success(t('common.updateSuccess'))
     }
+    dictStore.resetDict()
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
