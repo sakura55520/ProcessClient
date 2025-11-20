@@ -37,6 +37,8 @@ import { DICT_TYPE, getDictOptions } from '@/utils/dict'
 import WorkOrder from './components/WorkOrder.vue'
 import MaintanencePlan from './components/MaintanencePlan.vue'
 
+defineOptions({ name: 'DeviceAccount' })
+
 const collapseActiveNames = ref(['default'])
 const workOrderActiveName = ref('maintanence')
 const maintanenceActiveName = ref('maintanencePlan')
