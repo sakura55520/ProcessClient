@@ -1,7 +1,7 @@
 <!-- 流程详情 -->
 <template>
   <ContentWrap>
-    <div style="text-align: right">
+    <div v-if="returnPath" style="text-align: right">
       <el-button @click="goBack">返回</el-button>
     </div>
     <!-- 审批信息 -->
@@ -152,6 +152,7 @@ const { proxy } = getCurrentInstance() as any
 
 const userId = useUserStore().getUser.id // 当前登录的编号
 const id = query.id as unknown as number // 流程实例的编号
+const returnPath = query.returnPath as unknown as string
 const processInstanceLoading = ref(false) // 流程实例的加载中
 const processInstance = ref<any>({}) // 流程实例
 const bpmnXML = ref('') // BPMN XML
@@ -386,7 +387,7 @@ const handleScreenShot = () => {
 
 const router = useRouter() // 路由
 const goBack = () => {
-  router.back()
+  router.push({ path: returnPath })
 }
 
 /** 初始化 */

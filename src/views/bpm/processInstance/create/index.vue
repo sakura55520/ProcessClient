@@ -7,7 +7,7 @@
       </ContentWrap>
     </div>
     <div class="right">
-      <div style="text-align: right">
+      <div v-if="returnPath" style="text-align: right">
         <el-button @click="goBack">返回</el-button>
       </div>
       <ContentWrap>
@@ -75,9 +75,6 @@
   </div>
   <!-- 第二步，填写表单，进行流程的提交 -->
   <ContentWrap v-else>
-    <div style="text-align: right">
-      <el-button @click="goBack">返回</el-button>
-    </div>
     <el-card class="box-card">
       <div class="clearfix">
         <span class="el-icon-document">申请信息【{{ selectProcessInstance.name }}】</span>
@@ -120,6 +117,7 @@ const router = useRouter() // 路由
 const message = useMessage() // 消息
 const { query } = useRoute() // 路由的查询
 
+const returnPath = query.returnPath
 const formJson = ref({ widgetList: [], formConfig: { jsonVersion: 3 } })
 const formData = ref({})
 const optionData = ref({})
@@ -257,7 +255,7 @@ const getProcessTypeMap = async () => {
 }
 
 const goBack = () => {
-  router.back()
+  router.push({ path: returnPath })
 }
 
 /** 初始化 */
