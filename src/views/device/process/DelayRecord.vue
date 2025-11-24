@@ -135,7 +135,8 @@ const handleDetail = (row) => {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
-      id: row.processInstanceId
+      id: row.processInstanceId,
+      returnPath: '/device/process'
     }
   })
 }

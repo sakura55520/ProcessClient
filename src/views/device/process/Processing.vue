@@ -314,7 +314,10 @@ const resetQuery = () => {
 /** 发起流程操作 **/
 const handleCreate = () => {
   router.push({
-    name: 'BpmProcessInstanceCreate'
+    name: 'BpmProcessInstanceCreate',
+    query: {
+      returnPath: '/device/process'
+    }
   })
 }
 
@@ -328,7 +331,8 @@ const handleDelay = (row) => {
     name: 'BpmProcessInstanceCreate',
     query: {
       dictType: 'maintenance_plan_delay',
-      processInstanceId: row.processInstanceId
+      processInstanceId: row.processInstanceId,
+      returnPath: '/device/process'
     }
   })
 }
@@ -338,7 +342,8 @@ const handleDetail = (row) => {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
-      id: row.processInstanceId
+      id: row.processInstanceId,
+      returnPath: '/device/process'
     }
   })
 }
@@ -399,7 +404,8 @@ const handleTaskOrderNavigate = (taskOrderNumber) => {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
-      id: taskOrderNumber
+      id: taskOrderNumber,
+      returnPath: '/device/process'
     }
   })
 }

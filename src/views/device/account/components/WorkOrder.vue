@@ -225,7 +225,8 @@ const handleDelay = (row) => {
     name: 'BpmProcessInstanceCreate',
     query: {
       dictType: 'maintenance_plan_delay',
-      processInstanceId: row.processInstanceId
+      processInstanceId: row.processInstanceId,
+      returnPath: '/device/account'
     }
   })
 }
@@ -235,7 +236,8 @@ const handleDetail = (row) => {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
-      id: row.processInstanceId
+      id: row.processInstanceId,
+      returnPath: '/device/account'
     }
   })
 }
@@ -296,7 +298,8 @@ const handleTaskOrderNavigate = (taskOrderNumber) => {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
-      id: taskOrderNumber
+      id: taskOrderNumber,
+      returnPath: '/device/account'
     }
   })
 }

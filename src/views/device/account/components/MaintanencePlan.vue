@@ -213,7 +213,8 @@ const handleTaskOrderNavigate = (taskOrderNumber) => {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
-      id: taskOrderNumber
+      id: taskOrderNumber,
+      returnPath: '/device/account'
     }
   })
 }
