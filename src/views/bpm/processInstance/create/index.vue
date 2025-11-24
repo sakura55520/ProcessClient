@@ -7,6 +7,9 @@
       </ContentWrap>
     </div>
     <div class="right">
+      <div style="text-align: right">
+        <el-button @click="goBack">返回</el-button>
+      </div>
       <ContentWrap>
         <!-- 搜索工作栏 -->
         <el-form
