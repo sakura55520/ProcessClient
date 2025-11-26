@@ -12,6 +12,22 @@
       >
         <template #default="scope">
           <Tags
+            v-if="queryParams.processTypeKey === 'other' && scope.row.eqpCode"
+            :values="[scope.row.eqpCode]"
+            :maxCount="1"
+          />
+          <Tags v-else :values="scope.row.eqps?.map((item) => item.eqpCode)" :maxCount="3" />
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="设备名称"
+        align="center"
+        prop="eqps"
+        width="200"
+        :show-overflow-tooltip="true"
+      >
+        <template #default="scope">
+          <Tags
             v-if="queryParams.processTypeKey === 'other' && scope.row.eqpName"
             :values="[scope.row.eqpName]"
             :maxCount="1"
