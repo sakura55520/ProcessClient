@@ -7,7 +7,7 @@
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="设备" prop="eqpIdList">
+      <el-form-item label="设备名称" prop="eqpIdList">
         <device-tree-select-virtual
           v-model:modelValue="formData.eqpIdList"
           :selectKey="true"

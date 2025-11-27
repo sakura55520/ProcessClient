@@ -8,7 +8,7 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="设备编号" prop="eqpId">
+      <el-form-item label="设备名称" prop="eqpId">
         <all-selectable-device-tree-select
           @handleChange="handleDeviceTreeChange"
           @handleClear="handleDeviceTreeClear"

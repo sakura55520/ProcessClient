@@ -9,7 +9,7 @@
       label-width="68px"
       @submit.native.prevent
     >
-      <el-form-item label="设备编号" prop="eqpRepairId">
+      <el-form-item label="设备名称" prop="eqpRepairId">
         <device-tree-select v-model:modelValue="queryParams.eqpRepairId" class="!w-240px" />
       </el-form-item>
       <el-form-item>
@@ -26,6 +26,7 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="设备编号" align="center" prop="eqpRepairNumber" min-width="150" />
+      <el-table-column label="设备名称" align="center" prop="eqpRepairName" min-width="150" />
       <el-table-column label="规格型号" align="center" prop="eqpRepairModel" min-width="120" />
       <el-table-column label="寿命预警值(天)" align="center" prop="lifeAlarm" min-width="120" />
       <el-table-column label="通知方式" align="center" prop="messageKey" min-width="200">

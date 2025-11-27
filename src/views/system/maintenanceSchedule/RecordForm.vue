@@ -11,7 +11,12 @@
     <ContentWrap>
       <el-table v-loading="loading" :data="list" height="400">
         <el-table-column label="工单名称" align="center" prop="reason" min-width="170px" />
-        <el-table-column label="设备" align="center" min-width="200px" show-overflow-tooltip>
+        <el-table-column label="设备编号" align="center" min-width="200px" show-overflow-tooltip>
+          <template #default="scope">
+            <el-tag>{{ (scope.row.planList || []).map((item) => item.eqpNumber).join(',') }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="设备名称" align="center" min-width="200px" show-overflow-tooltip>
           <template #default="scope">
             <el-tag>{{ (scope.row.planList || []).map((item) => item.eqpName).join(',') }}</el-tag>
           </template>

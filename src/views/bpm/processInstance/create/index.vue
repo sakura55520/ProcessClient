@@ -46,7 +46,7 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="设备"
+            label="设备名称"
             align="center"
             prop="eqps"
             width="250"

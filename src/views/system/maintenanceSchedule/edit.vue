@@ -55,7 +55,8 @@
   <ContentWrap>
     <el-table v-loading="loading" :data="list" border @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="40" fixed="left" />
-      <el-table-column label="设备" align="center" prop="eqpName" width="140" fixed="left" />
+      <el-table-column label="设备编号" align="center" prop="eqpNumber" width="140" fixed="left" />
+      <el-table-column label="设备名称" align="center" prop="eqpName" width="140" fixed="left" />
       <el-table-column
         v-for="(month, index) in months"
         :key="index"

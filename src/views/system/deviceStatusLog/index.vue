@@ -8,7 +8,7 @@
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="设备编号" prop="eqpId">
+      <el-form-item label="设备名称" prop="eqpId">
         <device-tree-select v-model:modelValue="queryParams.eqpId" class="!w-240px" />
       </el-form-item>
       <el-form-item label="变更前状态名" prop="statusBeforeName">

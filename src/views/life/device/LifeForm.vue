@@ -7,7 +7,7 @@
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="设备编号" prop="eqpRepairId">
+      <el-form-item label="设备名称" prop="eqpRepairId">
         <device-tree-select
           v-model:modelValue="formData.eqpRepairId"
           @handleChange="handleDeviceChange"
