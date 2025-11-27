@@ -9,7 +9,7 @@
       <div>
         <img class="grow" :src="grow_icon" @click="expandLevels(levels.length - 1)" />
         <img :src="shrink_icon" @click="expandLevels(0)" />
-        <img v-if="editable" :src="add_icon" @click="openForm('create')" />
+        <img v-if="editable" v-hasPermi="['system:factory:create']" :src="add_icon" @click="openForm('create')" />
         <el-icon :size="24"><Refresh @click="sync" /></el-icon>
       </div>
     </div>
@@ -43,10 +43,11 @@
             <span class="custom-tree-node">
               <span>{{ node.label }}</span>
               <span v-if="editable" class="node-btn">
-                <el-button type="primary" link @click="openForm('create', data)">
+                <el-button v-hasPermi="['system:factory:create']" type="primary" link @click="openForm('create', data)">
                   <Icon icon="ep:plus" />
                 </el-button>
                 <el-button
+                  v-hasPermi="['system:factory:update']"
                   type="primary"
                   link
                   style="margin-left: 8px"
@@ -55,6 +56,7 @@
                   <Icon icon="ep:edit" />
                 </el-button>
                 <el-button
+                  v-hasPermi="['system:factory:delete']"
                   type="danger"
                   link
                   style="margin-left: 8px"
