@@ -7,7 +7,7 @@
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item v-if="!formData.id" label="设备" prop="eqpId">
+      <el-form-item v-if="!formData.id" label="设备名称" prop="eqpId">
         <device-tree-select disabled ref="treeRef" v-model:modelValue="formData.eqpId" />
       </el-form-item>
       <el-form-item label="保养类型" prop="type">

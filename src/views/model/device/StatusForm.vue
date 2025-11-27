@@ -20,7 +20,7 @@
       <el-form-item label="描述" prop="remark">
         <el-input v-model="formData.remark" placeholder="请输入描述" />
       </el-form-item>
-      <el-form-item label="设备" prop="eqpList">
+      <el-form-item label="设备名称" prop="eqpList">
         <device-tree-select-virtual
           v-model:modelValue="formData.eqpList"
           :multiple="true"

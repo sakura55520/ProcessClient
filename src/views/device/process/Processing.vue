@@ -27,7 +27,7 @@
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="设备" prop="eqpId">
+      <el-form-item label="设备名称" prop="eqpId">
         <device-tree-select style="width: 240px" v-model:modelValue="queryParams.eqpId" />
       </el-form-item>
       <el-form-item label="提交时间" prop="createTime">

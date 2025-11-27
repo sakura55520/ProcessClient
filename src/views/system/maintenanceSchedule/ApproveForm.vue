@@ -9,7 +9,7 @@
         :inline="true"
         label-width="68px"
       >
-        <el-form-item label="设备" prop="eqpIds">
+        <el-form-item label="设备名称" prop="eqpIds">
           <device-tree-select-virtual
             class="!w-320px"
             v-model:modelValue="queryParams.eqpIds"
@@ -60,7 +60,7 @@
         row-key="id"
       >
         <el-table-column type="selection" width="40" fixed="left" reserve-selection />
-        <el-table-column label="设备" align="center" prop="eqpName" min-width="120" fixed="left" />
+        <el-table-column label="设备名称" align="center" prop="eqpName" min-width="120" fixed="left" />
         <el-table-column label="保养类型" align="center" prop="type" min-width="120" fixed="left" />
         <el-table-column
           label="保养时间"

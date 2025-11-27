@@ -106,7 +106,18 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="设备"
+            label="设备编码"
+            align="center"
+            prop="eqps"
+            min-width="250"
+            :show-overflow-tooltip="true"
+          >
+            <template #default="scope">
+              <Tags :values="scope.row.eqps?.map((item) => item.eqpCode)" :maxCount="3" />
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="设备名称"
             align="center"
             prop="eqps"
             min-width="250"

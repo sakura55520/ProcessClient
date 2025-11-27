@@ -7,7 +7,7 @@
       :rules="formRules"
       label-width="120px"
     >
-      <el-form-item label="设备" prop="eqpId">
+      <el-form-item label="设备名称" prop="eqpId">
         <device-tree-select
           :disabled="formData.id"
           ref="treeRef"

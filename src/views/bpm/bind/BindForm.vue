@@ -23,7 +23,7 @@
           <el-option v-for="item in modelList" :key="item.id" :label="item.name" :value="item.id" />
         </el-select>
       </el-form-item>
-      <el-form-item label="设备" prop="eqpIds">
+      <el-form-item label="设备名称" prop="eqpIds">
         <device-tree-select-virtual
           v-model:modelValue="formData.eqpIds"
           :selectKey="true"
