@@ -32,6 +32,15 @@
               class="!w-240px"
             />
           </el-form-item>
+          <el-form-item label="设备名称" prop="eqpName">
+            <el-input
+              v-model="queryParams.eqpName"
+              placeholder="请输入设备名称"
+              clearable
+              @keyup.enter="handleQuery"
+              class="!w-240px"
+            />
+          </el-form-item>
           <el-form-item label="状态" prop="status">
             <el-select
               v-model="queryParams.status"
