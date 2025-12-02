@@ -26,15 +26,28 @@
         </el-select>
       </el-form-item>
       <el-form-item label="保养归属" prop="belong">
-        <el-select
+        <template #label>
+          <div class="label">
+            <div> 保养归属 </div>
+            <el-tooltip>
+              <template #content>
+                <div>请在以下字典中配置选项:</div>
+                <div>
+                  <span>字典名称: </span
+                  ><span class="dict-value">保养计划-保养归属</span></div
+                >
+                <div> <span>字典类型: </span><span class="dict-value">maintanence_plan_belongs</span></div>
+              </template>
+              <el-button type="primary" link>?</el-button>
+            </el-tooltip>
+          </div>
+        </template>
+        <dict-select
           :disabled="disabled"
           class="select"
           v-model="formData.belong"
-          placeholder="请选择保养归属"
-          filterable
-        >
-          <el-option v-for="dict in belongList" :key="dict" :label="dict" :value="dict" />
-        </el-select>
+          :type="DICT_TYPE.MAINTANENCE_PLAN_BELONGS"
+        />
       </el-form-item>
       <el-form-item label="计划时间" prop="planTime">
         <el-date-picker
@@ -68,6 +81,7 @@
 <script lang="ts" setup>
 import * as MaintenanceApi from '@/api/model/maintenance'
 import dayjs from 'dayjs'
+import { DICT_TYPE } from '@/utils/dict'
 
 defineOptions({ name: 'SystemPostForm' })
 
@@ -185,5 +199,13 @@ const resetForm = () => {
 <style lang="scss" scoped>
 .select {
   width: 100%;
+}
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dict-value {
+  margin-left: 5px;
 }
 </style>

@@ -7,6 +7,7 @@
     allow-create
     default-first-option
     @change="handleChange"
+    :disabled="disabled"
   >
     <span class="tip">填写后按下回车键即可添加</span>
     <el-option v-for="dict in dictList" :key="dict.value" :value="dict.value">
@@ -45,7 +46,8 @@ const props = defineProps({
   type: {
     type: String,
     required: true
-  }
+  },
+  disabled: Boolean
 })
 const emits = defineEmits(['update:value'])
 
