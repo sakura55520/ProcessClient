@@ -11,14 +11,11 @@
     >
       <div>
         <el-form-item v-if="type === '年'" label="年份" prop="belong">
-          <el-select v-model="queryParams.belong" placeholder="请选择年份" style="width: 200px">
-            <el-option
-              v-for="(item, index) in belongList"
-              :key="index"
-              :value="item"
-              :label="item"
-            />
-          </el-select>
+          <dict-select
+            style="width: 200px"
+            v-model="queryParams.belong"
+            :type="DICT_TYPE.MAINTANENCE_PLAN_BELONGS"
+          />
         </el-form-item>
         <el-form-item label="设备名称" prop="eqpId">
           <all-selectable-device-tree-select

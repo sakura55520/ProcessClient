@@ -9,18 +9,11 @@
     >
       <div>
         <el-form-item label="年份">
-          <el-select
-            v-model="maintanenceParams.belong"
-            placeholder="请选择年份"
+          <dict-select
             style="width: 200px"
-          >
-            <el-option
-              v-for="(item, index) in belongList"
-              :key="index"
-              :value="item"
-              :label="item"
-            />
-          </el-select>
+            v-model="maintanenceParams.belong"
+            :type="DICT_TYPE.MAINTANENCE_PLAN_BELONGS"
+          />
         </el-form-item>
         <el-form-item label="车间">
           <factory-tree-select
