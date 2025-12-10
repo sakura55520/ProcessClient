@@ -161,6 +161,12 @@
         min-width="170px"
       />
       <el-table-column
+        label="提交人"
+        align="center"
+        prop="creatorUser.nickname"
+        min-width="150px"
+      />
+      <el-table-column
         label="提交时间"
         align="center"
         prop="createTime"
