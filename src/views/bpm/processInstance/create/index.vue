@@ -83,16 +83,19 @@
         </el-button>
       </div>
       <el-col style="margin-top: 20px">
-        <m-form-render
-          style="min-height: 300px"
-          v-loading="isLoading"
-          :element-loading-text="loadingText"
-          :form-json="formJson"
-          :form-data="formData"
-          :option-data="optionData"
-          ref="render"
-          :global-dsv="{ bpmModelId }"
-        />
+        <div v-if="!isLoading">
+          <m-form-render
+            style="min-height: 300px"
+            v-loading="isLoading"
+            :element-loading-text="loadingText"
+            :form-json="formJson"
+            :form-data="formData"
+            :option-data="optionData"
+            ref="render"
+            :global-dsv="{ bpmModelId }"
+          />
+        </div>
+        <el-empty v-else v-loading="isLoading" :element-loading-text="loadingText" />
         <div class="submit">
           <el-button type="primary" class="btn" @click="submitForm">提交</el-button>
         </div>
@@ -209,13 +212,13 @@ const handleSelect = async (row) => {
       if (formPermissionJson[key].start) formConf = formPermissionJson[key]
     })
     if (!formConf) formConf = JSON.parse(res.formConf)
+    setLoading(false)
     nextTick(() => {
       proxy.$refs.render.setFormJson(formConf)
       if (query.dictType == 'maintenance_plan_delay')
         nextTick(() => {
           proxy.$refs.render?.setFormData({ planOrderId: query.processInstanceId })
         })
-      setLoading(false)
     })
 
     // 情况二：业务表单

@@ -6,11 +6,9 @@ export const updateOptionsAuthority = (widgetList, permissionList) => {
     // 目标层
     permissionList.forEach((ele) => {
       if (ele.id === item.id && item.options) {
-        if (ele.disabled) {
-          item.options.required = false
-          item.options.disabled = true
-        }
-        if (ele.hidden) item.options.hidden = true
+        item.options.hidden = ele.hidden;
+        item.options.disabled = ele.disabled;
+        item.options.required = ele.required;
       }
     })
     // tabs容器层
@@ -44,7 +42,8 @@ export const getFormPermissionList = (list, result) => {
         id: item.id,
         name: label && label !== 'static-text' ? label : name,
         hidden: item.options.hidden,
-        disabled: item.options.disabled
+        disabled: item.options.disabled,
+        required: item.options.required
       })
     }
     // tabs容器层
