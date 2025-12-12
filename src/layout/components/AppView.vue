@@ -51,7 +51,7 @@ const tagsView = computed(() => appStore.getTagsView)
   >
     <router-view>
       <template #default="{ Component, route }">
-        <keep-alive>
+        <keep-alive exclude="BpmModelEditor">
           <component :is="Component" :key="route.fullPath" />
         </keep-alive>
       </template>

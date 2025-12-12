@@ -242,5 +242,7 @@ export enum DICT_TYPE {
   // 知识库
   KNOWLEDGE_WAREHOUSE_STATUS = 'knowledge_warehouse_status',
 
-  DEVICE_ACCOUNT_DEFAULT_LAYOUT = 'device_account_default_layout'
+  DEVICE_ACCOUNT_DEFAULT_LAYOUT = 'device_account_default_layout',
+
+  FAULT_TYPE = 'fault_type',
 }

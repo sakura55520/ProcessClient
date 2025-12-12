@@ -43,3 +43,7 @@ export const getProcessInstance = async (id: number) => {
 export const createProcessInstanceByType = async (data) => {
   return await request.post({ url:  `/bpm/${data.processTypeKey}/create`, data })
 }
+
+export const repairRequest = async (data) => {
+  return await request.post({ url:  '/bpm/device-repair/repairRequest', data })
+}

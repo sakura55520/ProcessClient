@@ -7,19 +7,31 @@
     </div>
     <div class="right">
       <ContentWrap>
-        <el-tabs v-model="activeName">
-          <el-tab-pane :label="`待确认 (${countMap[0]})`" name="tobeConfirm">
-            <ToBeConfirm :processType="processType" @getProcessCount="getProcessCount" />
-          </el-tab-pane>
-          <el-tab-pane :label="`处理中 (${countMap[1]})`" name="processing">
-            <Processing :processType="processType" @getProcessCount="getProcessCount" />
-          </el-tab-pane>
-          <el-tab-pane :label="`已完成 (${countMap[10]})`" name="completed">
-            <Completed :processType="processType" @getProcessCount="getProcessCount" />
-          </el-tab-pane>
-        </el-tabs>
+        <div class="status-tabs">
+          <el-tabs v-model="activeName">
+            <el-tab-pane :label="`待确认 (${countMap[0]})`" name="tobeConfirm">
+              <ToBeConfirm :processType="processType" @getProcessCount="getProcessCount" />
+            </el-tab-pane>
+            <el-tab-pane :label="`处理中 (${countMap[1]})`" name="processing">
+              <Processing :processType="processType" @getProcessCount="getProcessCount" />
+            </el-tab-pane>
+            <el-tab-pane :label="`已完成 (${countMap[10]})`" name="completed">
+              <Completed :processType="processType" @getProcessCount="getProcessCount" />
+            </el-tab-pane>
+          </el-tabs>
+          <el-button
+            v-hasPermi="['bpm:process-instance:repairRequest']"
+            class="repair-btn"
+            type="primary"
+            @click="handleRepair"
+          >
+            <Icon icon="fa-solid:tools" />
+            <span style="margin-left: 5px">报修</span>
+          </el-button>
+        </div>
       </ContentWrap>
     </div>
+    <ReportRepair ref="reportRepairRef" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -28,8 +40,10 @@ import Processing from './Processing.vue'
 import Completed from './Completed.vue'
 import * as DeviceApi from '@/api/model/device'
 import { throttle } from 'lodash-es'
+import ReportRepair from './ReportRepair.vue'
 
 defineOptions({ name: 'DeviceProcess' })
+const reportRepairRef = ref()
 const activeName = ref('tobeConfirm')
 const processType = ref({
   bpmProcessTreeId: undefined,
@@ -68,6 +82,10 @@ const getProcessCount = throttle(
   100,
   { trailing: false }
 )
+
+const handleRepair = () => {
+  reportRepairRef.value.open()
+}
 </script>
 <style lang="scss" scoped>
 .process-container {
@@ -78,6 +96,15 @@ const getProcessCount = throttle(
   }
   .right {
     width: calc(100% - 240px);
+  }
+}
+
+.status-tabs {
+  position: relative;
+  .repair-btn {
+    position: absolute;
+    top: 4px;
+    right: 0px;
   }
 }
 </style>
