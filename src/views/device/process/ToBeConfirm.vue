@@ -313,6 +313,10 @@ const getList = async () => {
   }
 }
 
+defineExpose({
+  getList
+})
+
 /** 搜索按钮操作 */
 const handleQuery = () => {
   queryParams.pageNo = 1

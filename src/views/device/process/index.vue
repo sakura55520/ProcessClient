@@ -10,7 +10,11 @@
         <div class="status-tabs">
           <el-tabs v-model="activeName">
             <el-tab-pane :label="`待确认 (${countMap[0]})`" name="tobeConfirm">
-              <ToBeConfirm :processType="processType" @getProcessCount="getProcessCount" />
+              <ToBeConfirm
+                ref="toBeConfirmRef"
+                :processType="processType"
+                @getProcessCount="getProcessCount"
+              />
             </el-tab-pane>
             <el-tab-pane :label="`处理中 (${countMap[1]})`" name="processing">
               <Processing :processType="processType" @getProcessCount="getProcessCount" />
@@ -31,7 +35,7 @@
         </div>
       </ContentWrap>
     </div>
-    <ReportRepair ref="reportRepairRef" />
+    <ReportRepair ref="reportRepairRef" @success="getList" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -82,6 +86,11 @@ const getProcessCount = throttle(
   100,
   { trailing: false }
 )
+
+const toBeConfirmRef = ref()
+const getList = () => {
+  if (processType.value.processTypeKey == 'repair') toBeConfirmRef.value.getList()
+}
 
 const handleRepair = () => {
   reportRepairRef.value.open()
