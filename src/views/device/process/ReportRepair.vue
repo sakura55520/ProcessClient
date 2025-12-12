@@ -20,7 +20,10 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item :label="`设备名称         ${formData.eqpStatus || ''}`" prop="eqpId">
+          <el-form-item
+            :label="`设备名称${formData.eqpStatus ? `————设备状态：${formData.eqpStatus}` : ''}`"
+            prop="eqpId"
+          >
             <device-tree-select
               style="width: 100%"
               v-model:modelValue="formData.eqpId"
