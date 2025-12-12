@@ -8,7 +8,7 @@
       label-width="120px"
       label-position="top"
     >
-      <el-row>
+      <el-row :gutter="10">
         <el-col :span="24">
           <el-form-item label="报修人" prop="repairer">
             <el-input v-model="formData.repairer" disabled></el-input>
@@ -20,7 +20,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="设备名称" prop="eqpId">
+          <el-form-item :label="`设备名称         ${formData.eqpStatus || ''}`" prop="eqpId">
             <device-tree-select
               style="width: 100%"
               v-model:modelValue="formData.eqpId"
@@ -74,7 +74,7 @@
         </el-col>
         <el-col :span="24">
           <el-form-item label="照片" prop="eqpName">
-            <UploadImgs v-model="formData.imgList"> </UploadImgs>
+            <UploadImgs v-model="formData.imageList"> </UploadImgs>
           </el-form-item>
         </el-col>
       </el-row>
@@ -104,7 +104,7 @@ const props = defineProps({
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formData = ref<any>({
-  imgList: []
+  imageList: []
 })
 const formRules = reactive({
   eqpCode: [{ required: true, message: '必填项', trigger: ['blur', 'change'] }],
@@ -154,22 +154,20 @@ const handleDeviceChange = async (eqpId) => {
   DeviceApi.getDevice(eqpId).then((data) => {
     formData.value.eqpCode = data.eqpNumber
     formData.value.eqpName = data.eqpName
+    formData.value.eqpStatus = data.reportEqpStatus
   })
   MesApi.getLastLotInfoByEqp({ eqpCode: formData.value.eqpCode }).then((data) => {
     formData.value.diameter = data?.diameter
     formData.value.materialNo = data?.materialNo
     formData.value.lotCode = data?.lotCode
     formData.value.carrierCode = data?.carrierCode
-    formData.value.affectedPieceCount = data?.affectedPieceCount
-    formData.value.faultPosition = data?.faultPosition
-    formData.value.faultPhenomenon = data?.faultPhenomenon
   })
 }
 
 /** 重置表单 */
 const resetForm = () => {
   formData.value = {
-    imgList: []
+    imageList: []
   }
   formRef.value?.resetFields()
 }
