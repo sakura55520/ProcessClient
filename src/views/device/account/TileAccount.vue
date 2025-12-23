@@ -50,8 +50,36 @@
               multiple
               collapse-tags
               max-collapse-tags="2"
+              filterable
             >
               <el-option v-for="item in statusList" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="点检记录创建时间" prop="checkTime" label-width="130">
+            <el-date-picker
+              v-model="queryParams.checkTime"
+              class="!w-350px"
+              end-placeholder="结束日期"
+              start-placeholder="开始日期"
+              type="datetimerange"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              :clearable="false"
+            />
+          </el-form-item>
+          <el-form-item label="点检状态" prop="checkStatusFlag">
+            <el-select
+              v-model="queryParams.checkStatusFlag"
+              placeholder="请选择状态"
+              clearable
+              class="!w-240px"
+              filterable
+            >
+              <el-option
+                v-for="item in checkStatusList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
             </el-select>
           </el-form-item>
           <el-form-item>
@@ -256,12 +284,14 @@ const eqpId = ref()
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref([]) // 列表的数
-const queryParams = reactive({
+const queryParams = reactive<any>({
   pageNo: 1,
   pageSize: 15,
   eqpNumber: '',
   treeIds: '',
-  status: []
+  status: [],
+  checkTime: [],
+  checkStatusFlag: null
 })
 const queryFormRef = ref() // 搜索的表单
 const tree = ref()
@@ -270,6 +300,11 @@ const onlineStatusColorMap = ref({
   ONLINE_REMOTE: '#339934',
   OFFLINE: '#c3c3c3'
 })
+const checkStatusList = ref([
+  { label: '没有点检过', value: 0 },
+  { label: '正在点检', value: 1 },
+  { label: '已完成点检', value: 2 }
+])
 
 const FormDetailRef = ref()
 const openFormDetail = (id) => {
@@ -333,6 +368,7 @@ const handleQuery = () => {
 /** 重置按钮操作 */
 const resetQuery = () => {
   queryFormRef.value?.resetFields()
+  getCheckTime()
   handleQuery()
 }
 
@@ -492,12 +528,43 @@ const openOnlineStatusForm = (e, row) => {
   })
 }
 
+const getCheckTime = () => {
+  let nowTime = dayjs()
+  let customTime = dayjs().set('h', 8).set('m', 30).startOf('m')
+  if (nowTime > customTime) {
+    queryParams.checkTime[0] = dayjs()
+      .set('h', 8)
+      .set('m', 30)
+      .startOf('m')
+      .format('YYYY-MM-DD HH:mm:ss')
+    queryParams.checkTime[1] = dayjs()
+      .add(1, 'd')
+      .set('h', 8)
+      .set('m', 30)
+      .startOf('m')
+      .format('YYYY-MM-DD HH:mm:ss')
+  } else {
+    queryParams.checkTime[0] = dayjs()
+      .subtract(1, 'd')
+      .set('h', 8)
+      .set('m', 30)
+      .startOf('m')
+      .format('YYYY-MM-DD HH:mm:ss')
+    queryParams.checkTime[1] = dayjs()
+      .set('h', 8)
+      .set('m', 30)
+      .startOf('m')
+      .format('YYYY-MM-DD HH:mm:ss')
+  }
+}
+
 onMounted(async () => {
   if (isIframe.value) activeName.value = 'check'
   getCardConfig()
   let ids = []
   if (tree.value) ids = await tree.value.getIdsById()
   queryParams.treeIds = ids.join(',')
+  getCheckTime()
   await getList()
   getStatusList()
 })
