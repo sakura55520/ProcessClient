@@ -301,9 +301,9 @@ const onlineStatusColorMap = ref({
   OFFLINE: '#c3c3c3'
 })
 const checkStatusList = ref([
-  { label: '没有点检过', value: 0 },
-  { label: '正在点检', value: 1 },
-  { label: '已完成点检', value: 2 }
+  { label: '未点检', value: 0 },
+  { label: '点检中', value: 1 },
+  { label: '已点检', value: 2 }
 ])
 
 const FormDetailRef = ref()
