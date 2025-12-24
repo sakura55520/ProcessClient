@@ -112,7 +112,7 @@ const formData = ref<any>({
 const formRules = reactive({
   eqpCode: [{ required: true, message: '必填项', trigger: ['blur', 'change'] }],
   eqpId: [{ required: true, message: '必填项', trigger: ['blur', 'change'] }],
-  faultType: [{ required: true, message: '必填项', trigger: ['blur', 'change'] }]
+  faultType: [{ required: false, message: '必填项', trigger: ['blur', 'change'] }]
 })
 const formRef = ref() // 表单 Ref
 const faultTypeList = ref<any[]>([])
