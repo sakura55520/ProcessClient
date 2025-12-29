@@ -24,6 +24,9 @@
           @change="handleMonthChange"
         />
       </el-form-item>
+      <el-form-item>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
+      </el-form-item>
     </el-form>
   </ContentWrap>
 
@@ -54,16 +57,19 @@
       >
         <template #default="scope">
           <div v-if="scope.row.itemValue">
-            <Icon
-              v-if="scope.row.itemValue[index + 1] == '1'"
-              icon="ep:check"
-              style="color: green"
-            />
-            <Icon
-              v-if="scope.row.itemValue[index + 1] == '2'"
-              icon="ep:close"
-              style="color: #f56c6c"
-            />
+            <div class="flex items-center justify-center">
+              <Icon
+                v-if="scope.row.itemValue[index + 1]?.result == '1'"
+                icon="ep:check"
+                style="color: green"
+              />
+              <Icon
+                v-if="scope.row.itemValue[index + 1]?.result == '2'"
+                icon="ep:close"
+                style="color: #f56c6c"
+              />
+              <div style="margin-left: 5px">{{ scope.row.itemValue[index + 1]?.value }}</div>
+            </div>
           </div>
           <div v-if="scope.row.userValue">
             {{ scope.row.userValue[index + 1] }}
@@ -99,7 +105,7 @@ defineOptions({ name: 'DeviceCheckRecord' })
 const message = useMessage() // 消息弹窗
 
 const loading = ref(false) // 列表的加载中
-const queryParams = reactive({
+const queryParams = reactive<any>({
   eqpId: undefined,
   eqpCode: undefined,
   eqpName: undefined,
@@ -147,6 +153,11 @@ const handleQuery = async () => {
 }
 
 const handleDeviceTreeChange = async (eqpId) => {
+  if (!eqpId) {
+    queryParams.eqpName = null
+    queryParams.eqpCode = null
+    return
+  }
   const data = await DeviceApi.getDevice(eqpId)
   queryParams.eqpName = data.eqpName
   queryParams.eqpCode = data.eqpNumber
