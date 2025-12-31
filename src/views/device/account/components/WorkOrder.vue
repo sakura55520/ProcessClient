@@ -303,7 +303,7 @@ const handleExport = async () => {
     // 发起导出
     exportLoading.value = true
     const data = await DeviceApi.exportProcess(queryParams)
-    download.zip(data, `${processTypeMap[queryParams.processTypeKey]}任务单.zip`)
+    download.excel(data, `${processTypeMap[queryParams.processTypeKey]}任务单.xlsx`)
   } catch {
   } finally {
     exportLoading.value = false
