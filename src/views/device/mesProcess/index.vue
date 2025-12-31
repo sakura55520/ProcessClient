@@ -38,17 +38,8 @@
         </el-form-item>
         <el-form-item>
           <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
           <el-button type="success" plain @click="handleExport" :loading="exportLoading">
             <Icon icon="ep:download" class="mr-5px" /> 导出
-          </el-button>
-          <el-button
-            v-hasPermi="['bpm:process-instance:delete']"
-            type="danger"
-            plain
-            @click="handleClose(multipleSelection?.map((item) => item.id))"
-          >
-            <Icon icon="ep:delete" class="mr-5px" /> 批量删除
           </el-button>
         </el-form-item>
       </el-form>
@@ -149,17 +140,9 @@
           width="250px"
           :show-overflow-tooltip="true"
         />
-        <el-table-column label="操作" align="center" width="150" fixed="right">
+        <el-table-column label="操作" align="center" width="100" fixed="right">
           <template #default="scope">
             <el-button link type="primary" @click="handleDetail(scope.row)"> 工单详情 </el-button>
-            <el-button
-              v-hasPermi="['bpm:process-instance:delete']"
-              link
-              type="danger"
-              @click="handleClose([scope.row.id])"
-            >
-              删除
-            </el-button>
           </template>
         </el-table-column>
       </el-table>
