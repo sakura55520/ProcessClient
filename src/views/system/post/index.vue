@@ -60,11 +60,16 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list">
+    <el-table
+      v-loading="loading"
+      :data="list"
+      :default-sort="{ prop: 'sort', order: 'ascending' }"
+      @sort-change="handleSortChange"
+    >
       <!-- <el-table-column label="岗位编号" align="center" prop="id" /> -->
       <el-table-column label="岗位名称" align="center" prop="name" />
       <el-table-column label="岗位编码" align="center" prop="code" />
-      <el-table-column label="岗位顺序" align="center" prop="sort" />
+      <el-table-column label="岗位顺序" align="center" prop="sort" sortable="custom" />
       <el-table-column label="岗位备注" align="center" prop="remark" />
       <el-table-column label="状态" align="center" prop="status">
         <template #default="scope">
@@ -77,6 +82,7 @@
         prop="createTime"
         width="180"
         :formatter="dateFormatter"
+        sortable="custom"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">
@@ -131,8 +137,18 @@ const queryParams = reactive({
   pageSize: 10,
   code: '',
   name: '',
-  status: undefined
+  status: undefined,
+  sortField: 'sort',
+  sortOrder: 'ascending'
 })
+const sortFieldMap = {
+  sort: 'sort',
+  createTime: 'create_time'
+}
+const sortOrderMap = {
+  descending: 'desc',
+  ascending: 'asc'
+}
 const queryFormRef = ref() // 搜索的表单
 const exportLoading = ref(false) // 导出的加载中
 
@@ -140,7 +156,12 @@ const exportLoading = ref(false) // 导出的加载中
 const getList = async () => {
   loading.value = true
   try {
-    const data = await PostApi.getPostPage(queryParams)
+    const data = await PostApi.getPostPage({
+      ...queryParams,
+      sortFields: [
+        { field: sortFieldMap[queryParams.sortField], order: sortOrderMap[queryParams.sortOrder] }
+      ]
+    })
     list.value = data.list
     total.value = data.total
   } finally {
@@ -192,6 +213,12 @@ const handleExport = async () => {
   } finally {
     exportLoading.value = false
   }
+}
+
+const handleSortChange = (data) => {
+  queryParams.sortField = data.prop
+  queryParams.sortOrder = data.order
+  getList()
 }
 
 /** 初始化 **/
