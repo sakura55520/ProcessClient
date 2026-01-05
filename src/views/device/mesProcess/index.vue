@@ -72,7 +72,13 @@
             <Tags :values="scope.row.eqps?.map((item) => item.eqpName)" :maxCount="3" />
           </template>
         </el-table-column>
-        <el-table-column label="当前节点" align="center" prop="tasks" min-width="150px">
+        <el-table-column
+          v-if="queryParams.wrapResult != '10'"
+          label="当前节点"
+          align="center"
+          prop="tasks"
+          min-width="150px"
+        >
           <template #default="scope">
             <el-button type="primary" v-for="task in scope.row.tasks" :key="task.id" link>
               <span>{{ task.name }}</span>
@@ -80,19 +86,24 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="queryParams.wrapResult == '0'"
-          label="提交人"
+          v-if="queryParams.wrapResult != '0'"
+          label="操作人"
           align="center"
-          prop="creatorUser.nickname"
-          min-width="150px"
-        />
-        <el-table-column v-else label="操作人" align="center" prop="acceptUser" min-width="100px">
+          prop="acceptUser"
+          min-width="100px"
+        >
           <template #default="scope">
             <el-tag v-if="scope.row.acceptUser?.nickname">{{
               scope.row.acceptUser?.nickname
             }}</el-tag>
           </template>
         </el-table-column>
+        <el-table-column
+          label="提交人"
+          align="center"
+          prop="creatorUser.nickname"
+          min-width="150px"
+        />
         <el-table-column label="任务状态" prop="wrapResult" min-width="100px">
           <template #default="scope">
             <dict-tag :type="DICT_TYPE.PROCESS_WRAPPER_STATUS" :value="scope.row.wrapResult" />
@@ -106,6 +117,7 @@
           :formatter="dateFormatter"
         />
         <el-table-column
+          v-if="queryParams.wrapResult == '10'"
           label="完成时间"
           align="center"
           prop="endTime"
