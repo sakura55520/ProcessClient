@@ -79,7 +79,14 @@
             </el-button>
           </template>
         </el-table-column>
-        <el-table-column label="操作人" align="center" prop="acceptUser" min-width="100px">
+        <el-table-column
+          v-if="queryParams.wrapResult == '0'"
+          label="提交人"
+          align="center"
+          prop="creatorUser.nickname"
+          min-width="150px"
+        />
+        <el-table-column v-else label="操作人" align="center" prop="acceptUser" min-width="100px">
           <template #default="scope">
             <el-tag v-if="scope.row.acceptUser?.nickname">{{
               scope.row.acceptUser?.nickname
@@ -91,12 +98,6 @@
             <dict-tag :type="DICT_TYPE.PROCESS_WRAPPER_STATUS" :value="scope.row.wrapResult" />
           </template>
         </el-table-column>
-        <el-table-column
-          label="提交人"
-          align="center"
-          prop="creatorUser.nickname"
-          min-width="150px"
-        />
         <el-table-column
           label="提交时间"
           align="center"
