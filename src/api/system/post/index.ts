@@ -11,8 +11,8 @@ export interface PostVO {
 }
 
 // 查询岗位列表
-export const getPostPage = async (params: PageParam) => {
-  return await request.get({ url: '/system/post/page', params })
+export const getPostPage = async (data: PageParam) => {
+  return await request.post({ url: '/system/post/page', data })
 }
 
 // 获取岗位精简信息列表
