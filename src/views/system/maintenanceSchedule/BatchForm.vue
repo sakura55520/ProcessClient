@@ -74,6 +74,22 @@
         </div>
       </el-form-item>
       <el-form-item label="保养类型">
+        <template #label>
+          <div class="label">
+            <div> 保养类型 </div>
+            <el-tooltip>
+              <template #content>
+                <div>请在以下字典中配置选项:</div>
+                <div>
+                  <span>字典名称: </span
+                  ><span class="dict-value">保养类型_自定义</span></div
+                >
+                <div> <span>字典类型: </span><span class="dict-value">maintanence_custom</span></div>
+              </template>
+              <el-button type="primary" link>?</el-button>
+            </el-tooltip>
+          </div>
+        </template>
         <el-select v-model="formData.type" @change="handleTypeChange">
           <el-option label="默认模式" value="default" />
           <el-option label="自定义" value="custom" />
@@ -311,5 +327,13 @@ const handleTypeChange = (val) => {
   .typeList-select {
     width: 120px;
   }
+}
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dict-value {
+  margin-left: 5px;
 }
 </style>
