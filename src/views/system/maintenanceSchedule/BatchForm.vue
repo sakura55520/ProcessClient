@@ -80,36 +80,52 @@
             <el-tooltip>
               <template #content>
                 <div>请在以下字典中配置选项:</div>
+                <div> <span>字典名称: </span><span class="dict-value">保养类型_自定义</span></div>
                 <div>
-                  <span>字典名称: </span
-                  ><span class="dict-value">保养类型_自定义</span></div
+                  <span>字典类型: </span><span class="dict-value">maintanence_custom</span></div
                 >
-                <div> <span>字典类型: </span><span class="dict-value">maintanence_custom</span></div>
               </template>
               <el-button type="primary" link>?</el-button>
             </el-tooltip>
           </div>
         </template>
-        <el-select v-model="formData.type" @change="handleTypeChange">
+        <el-select filterable ref="select" v-model="formData.type" @change="handleTypeChange">
           <el-option label="默认模式" value="default" />
           <el-option label="自定义" value="custom" />
           <el-option
-            v-for="(item, index) in getIntDictOptions(DICT_TYPE.MAINTENANCE_CUSTOM)"
+            v-for="(item, index) in dictList"
             :key="index"
             :label="item.label"
             :value="item.value"
-          />
+          >
+            <div class="flex justify-between align-center">
+              <span> {{ item.label }}</span>
+              <div>
+                <el-button text type="danger" :icon="Delete" @click.stop="handleDelete(item)" />
+              </div>
+            </div>
+          </el-option>
         </el-select>
         <div v-if="formData.type === 'default'" class="typeList-container">
           <div v-for="(item, index) in formData.typeList" :key="index" class="typeList-item">
             {{ item }}
           </div>
         </div>
-        <div v-else class="typeList-container">
-          <div v-for="(item, index) in formData.typeList" :key="index" class="typeList-item">
-            <el-select v-model="formData.typeList[index]" class="typeList-select">
-              <el-option v-for="(item, index) in typeList" :key="index" :label="item" :value="item" />
-            </el-select>
+        <div v-else>
+          <div class="typeList-container">
+            <div v-for="(item, index) in formData.typeList" :key="index" class="typeList-item">
+              <el-select v-model="formData.typeList[index]" class="typeList-select">
+                <el-option
+                  v-for="(item, index) in typeList"
+                  :key="index"
+                  :label="item"
+                  :value="item"
+                />
+              </el-select>
+            </div>
+          </div>
+          <div style="width: 100%; text-align: right; margin-top: 10px">
+            <el-button type="primary" @click="handleSave">保存</el-button>
           </div>
         </div>
       </el-form-item>
@@ -119,16 +135,37 @@
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
+  <el-dialog
+    v-model="dictDialogVisible"
+    title="保养类型保存"
+    width="400px"
+    append-to-body
+    destroy-on-close
+  >
+    <el-form ref="dictFormRef" :model="dictFormData" :rules="dictFormRules" label-width="80px">
+      <el-form-item label="名称" prop="label">
+        <el-input v-model="dictFormData.label" clearable />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="handleCancel">取 消</el-button>
+      <el-button type="primary" @click="handleConfirm">确 定</el-button>
+    </template>
+  </el-dialog>
 </template>
 <script lang="ts" setup>
+import { Edit, Delete } from '@element-plus/icons-vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as MaintenanceApi from '@/api/model/maintenance'
+import * as DictApi from '@/api/system/dict/dict.data'
 import dayjs from 'dayjs'
+import { useDictStoreWithOut } from '@/store/modules/dict'
 
 defineOptions({ name: 'SystemPostForm' })
 
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
+const dictStore = useDictStoreWithOut()
 
 const treeRef = ref()
 const dialogVisible = ref(false) // 弹窗的是否展示
@@ -162,6 +199,7 @@ const open = async (type: string, data) => {
 
   typeList.value = await MaintenanceApi.gettMaintenanceType({})
   belongList.value = await MaintenanceApi.getMaintenanceBelong({})
+  getDictOptions()
 
   formData.value = {
     ...data,
@@ -296,6 +334,79 @@ const handleTypeChange = (val) => {
 
   if (val !== 'default' && val !== 'custom') {
     formData.value.typeList = val?.split(',') || []
+  }
+}
+
+const select = ref()
+const dictList = ref<any[]>([])
+
+const getDictOptions = () => {
+  dictList.value = getIntDictOptions(DICT_TYPE.MAINTENANCE_CUSTOM)
+}
+
+const showOptions = () => {
+  select.value.focus()
+  select.value.toggleMenu()
+}
+
+const dictDialogVisible = ref(false)
+const dictFormRef = ref()
+const dictFormData = ref({
+  label: ''
+})
+const dictFormRules = ref({
+  label: [{ required: true, message: '请输入', trigger: 'change' }]
+})
+
+const handleSave = () => {
+  const matched = dictList.value.find((item) => item.value == formData.value.type)
+  dictFormData.value.label = matched?.label
+  dictDialogVisible.value = true
+}
+
+const handleCancel = () => {
+  dictDialogVisible.value = false
+}
+
+const handleConfirm = async () => {
+  dictFormRef.value.validate(async (valid) => {
+    if (!valid) return
+    const { label } = dictFormData.value
+    const value = formData.value.typeList.join(',')
+    const data: any = {
+      label,
+      value,
+      sort: 999,
+      dictType: DICT_TYPE.MAINTENANCE_CUSTOM,
+      status: 0
+    }
+    const matched = dictList.value.find((item) => item.label == label)
+    if (matched) {
+      data.id = matched.id
+      await DictApi.updateDictData(data)
+    } else {
+      await DictApi.createDictData(data)
+    }
+    await dictStore.resetDict()
+    getDictOptions()
+    formData.value.type = value
+    handleTypeChange(formData.value.type)
+    dictDialogVisible.value = false
+  })
+}
+
+const handleDelete = async (row) => {
+  try {
+    await message.delConfirm()
+    await DictApi.deleteDictData(row.id)
+    await dictStore.resetDict()
+    getDictOptions()
+    if (formData.value.type == row.value) {
+      formData.value.type = 'default'
+      handleTypeChange(formData.value.type)
+    }
+  } finally {
+    showOptions()
   }
 }
 </script>
