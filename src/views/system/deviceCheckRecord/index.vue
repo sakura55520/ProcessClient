@@ -38,11 +38,13 @@
       <div>设备编码：{{ queryParams.eqpCode }}</div>
     </div>
     <el-table
+      class="check-table"
       v-loading="loading"
       :data="formData.tableData"
       max-height="500px"
       border
       :span-method="spanMethod"
+      scrollbar-always-on
     >
       <el-table-column label="序号" align="center" prop="no" width="80" fixed="left" />
       <el-table-column label="项目" align="center" prop="item" min-width="100" fixed="left" />
@@ -238,5 +240,24 @@ const spanMethod = ({ row, column, rowIndex, columnIndex }) => {
   font-size: 24px;
   font-weight: bold;
   text-align: center;
+}
+
+.check-table {
+  :deep(.is-horizontal){
+    height: 10px;
+  }
+  :deep(.is-horizontal .el-scrollbar__thumb){
+    height: 10px !important;
+    display: block;
+    background-color: green !important;
+  }
+  :deep(.is-vertical){
+    width: 10px;
+  }
+  :deep(.is-vertical .el-scrollbar__thumb){
+    width: 10px !important;
+    display: block;
+    background-color: green !important;
+  }
 }
 </style>
