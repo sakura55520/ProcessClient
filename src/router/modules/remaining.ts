@@ -507,7 +507,24 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/crm/customer/detail/index.vue')
       }
     ]
-  }
+  },
+  {
+    path: '/system',
+    component: Layout,
+    name: 'System',
+    meta: { hidden: true },
+    children: [
+      {
+        path: 'log/deviceCheckRecord',
+        name: 'DeviceCheckRecord',
+        meta: {
+          title: '设备点检表',
+          hidden: true
+        },
+        component: () => import('@/views/system/deviceCheckRecord/index.vue')
+      }
+    ]
+  },
 ]
 
 export default remainingRouter
