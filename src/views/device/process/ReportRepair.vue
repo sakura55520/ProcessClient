@@ -154,11 +154,11 @@ const submitForm = async () => {
 
 const handleDeviceChange = async (eqpId) => {
   if (!eqpId) return
-  DeviceApi.getDevice(eqpId).then((data) => {
-    formData.value.eqpCode = data.eqpNumber
-    formData.value.eqpName = data.eqpName
-    formData.value.eqpStatus = data.reportEqpStatus
-  })
+  const data = await DeviceApi.getDevice(eqpId)
+  formData.value.eqpCode = data.eqpNumber
+  formData.value.eqpName = data.eqpName
+  formData.value.eqpStatus = data.reportEqpStatus
+
   MesApi.getLastLotInfoByEqp({ eqpCode: formData.value.eqpCode }).then((data) => {
     formData.value.diameter = data?.diameter
     formData.value.materialNo = data?.materialNo
