@@ -189,7 +189,7 @@ const submitForm = async () => {
 }
 
 const confirmForm = async () => {
-  const data = await MesApi.getLastLotInfoByEqp({ eqpCode: formData.value.eqpCode })
+  const data = await MesApi.getLastLotInfoByEqp({ equipmentCode: formData.value.eqpCode })
   formData.value.diameter = data?.diameter
   formData.value.materialNo = data?.materialNo
   formData.value.lotCode = data?.lotCode

@@ -159,7 +159,7 @@ const handleDeviceChange = async (eqpId) => {
   formData.value.eqpName = data.eqpName
   formData.value.eqpStatus = data.reportEqpStatus
 
-  MesApi.getLastLotInfoByEqp({ eqpCode: formData.value.eqpCode }).then((data) => {
+  MesApi.getLastLotInfoByEqp({ equipmentCode: formData.value.eqpCode }).then((data) => {
     formData.value.diameter = data?.diameter
     formData.value.materialNo = data?.materialNo
     formData.value.lotCode = data?.lotCode
