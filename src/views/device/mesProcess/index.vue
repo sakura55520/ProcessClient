@@ -11,7 +11,6 @@
         class="repair-btn"
         type="primary"
         @click="handleRepair"
-        size="large"
       >
         <Icon icon="fa-solid:tools" />
         <span style="margin-left: 5px">报修</span>
@@ -346,8 +345,8 @@ onActivated(() => {
   position: relative;
   .repair-btn {
     position: absolute;
-    top: -5px;
-    right: 0px;
+    top: 0px;
+    left: 350px;
   }
 }
 </style>

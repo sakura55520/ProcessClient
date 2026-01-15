@@ -112,8 +112,8 @@ const handleRepair = () => {
   position: relative;
   .repair-btn {
     position: absolute;
-    top: 4px;
-    right: 0px;
+    top: 0px;
+    left: 350px;
   }
 }
 </style>
