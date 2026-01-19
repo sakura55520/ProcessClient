@@ -3,7 +3,7 @@
     <!-- 左侧部门树 -->
     <el-col :span="4" :xs="24">
       <ContentWrap class="h-1/1">
-        <DeptTree @node-click="handleDeptNodeClick" />
+        <DeptTree ref="deptTreeRef" @node-click="handleDeptNodeClick" />
       </ContentWrap>
     </el-col>
     <el-col :span="20" :xs="24">
@@ -264,9 +264,15 @@ const resetQuery = () => {
   handleQuery()
 }
 
+const deptTreeRef = ref()
+
 /** 处理部门被点击 */
 const handleDeptNodeClick = async (row) => {
-  queryParams.deptId = row.id
+  if (queryParams.deptId == row.id) {
+    queryParams.deptId = undefined
+    deptTreeRef.value?.clearSelectedNode()
+  }
+  else queryParams.deptId = row.id
   await getList()
 }
 

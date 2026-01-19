@@ -51,6 +51,12 @@ const handleNodeClick = async (row: { [key: string]: any }) => {
 }
 const emits = defineEmits(['node-click'])
 
+const clearSelectedNode = () => {
+  treeRef.value!.setCurrentKey(undefined)
+}
+
+defineExpose({ clearSelectedNode })
+
 /** 监听deptName */
 watch(deptName, (val) => {
   treeRef.value!.filter(val)
