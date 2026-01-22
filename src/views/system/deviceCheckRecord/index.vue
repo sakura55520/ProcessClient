@@ -26,6 +26,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
+        <el-button @click="handleExport"><Icon icon="ep:download" class="mr-5px" /> 导出</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -36,6 +37,7 @@
     <div class="check-device" v-show="queryParams.eqpId">
       <div>设备名：{{ queryParams.eqpName }}</div>
       <div>设备编码：{{ queryParams.eqpCode }}</div>
+      <div>工序名：{{ queryParams.treeName }}</div>
     </div>
     <el-table
       class="check-table"
@@ -101,6 +103,9 @@
 import * as DeviceCheckRecord from '@/api/system/deviceCheckRecord'
 import * as DeviceApi from '@/api/model/device'
 import dayjs from 'dayjs'
+import * as ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import * as FactoryApi from '@/api/model/factory'
 
 defineOptions({ name: 'DeviceCheckRecord' })
 
@@ -117,7 +122,10 @@ const queryFormRef = ref() // 搜索的表单
 const days = ref<number>(dayjs().daysInMonth())
 const formData = ref<any>({
   tableData: [],
-  abnormalRecord: ''
+  abnormalRecord: '',
+  checkData: [],
+  checkUser: {},
+  confirmUser: {}
 })
 
 /** 搜索按钮操作 */
@@ -147,6 +155,9 @@ const handleQuery = async () => {
       method: '班长确认',
       userValue: data?.formData?.confirmUser || {}
     }
+    formData.value.checkData = checkData
+    formData.value.checkUser = data?.formData?.checkUser || {}
+    formData.value.confirmUser = data?.formData?.confirmUser || {}
     formData.value.tableData = [...checkData, checkUser, confirmUser]
     formData.value.abnormalRecord = data?.abnormalRecord
   } finally {
@@ -163,12 +174,124 @@ const handleDeviceTreeChange = async (eqpId) => {
   const data = await DeviceApi.getDevice(eqpId)
   queryParams.eqpName = data.eqpName
   queryParams.eqpCode = data.eqpNumber
+  queryParams.treeName = findTreeNodeById(eqpTree.value, data.treeId)?.name
   handleQuery()
 }
 
 const handleMonthChange = () => {
   days.value = dayjs(queryParams.month).daysInMonth()
   handleQuery()
+}
+
+const handleExport = async () => {
+  if (!queryParams.eqpId) return message.warning('请选择设备')
+  if (!queryParams.month) return message.warning('请选择点检日期')
+
+  try {
+    // 读取模板文件
+    const response = await fetch('/excelTemplate/deviceCheckRecord.xlsx')
+    const data = await response.arrayBuffer()
+
+    // 解析Excel模板
+    const workbook = new ExcelJS.Workbook()
+    await workbook.xlsx.load(data) //读取buffer
+    const worksheet = workbook.getWorksheet(1) //读取第一张表
+
+    // 填充数据
+    const rowDatas: any[] = []
+    formData.value.checkData?.forEach((row, index) => {
+      const rowData = [row.no, row.item, row.standard, row.method]
+      for (let i = 1; i <= days.value; i++) {
+        if (row.itemValue) {
+          const itemValue = row.itemValue[i]
+          if (itemValue) {
+            let result = ''
+            if (itemValue.result == '1') {
+              result = '√ ' + (itemValue.value || '')
+            } else if (itemValue.result == '2') {
+              result = '× ' + (itemValue.value || '')
+            } else {
+              result = itemValue.value || ''
+            }
+            rowData.push(result)
+          } else {
+            rowData.push('')
+          }
+        } else {
+          rowData.push('')
+        }
+      }
+      rowDatas.push(rowData)
+    })
+
+    // 保存原始第3行的样式，用于后续复制
+    const styleSourceRow = worksheet!.getRow(3)
+
+    // 插入新数据行
+    worksheet!.spliceRows(4, 0, ...rowDatas)
+
+    // 复制样式到新插入的行
+    formData.value.checkData?.forEach((row, index) => {
+      const newRow = worksheet!.getRow(index + 4)
+      // 复制字体样式
+      if (styleSourceRow.font) {
+        newRow.font = { ...styleSourceRow.font }
+      }
+      // 复制填充样式
+      if (styleSourceRow.fill) {
+        newRow.fill = { ...styleSourceRow.fill }
+      }
+      // 复制边框样式
+      if (styleSourceRow.border) {
+        newRow.border = { ...styleSourceRow.border }
+      }
+      // 提交行修改
+      newRow.commit()
+    })
+
+    // 填充标题信息
+    let titleEqpCell = worksheet!.getCell('M1')
+    titleEqpCell.value = queryParams.eqpName
+    let titleDateCell = worksheet!.getCell('P1')
+    titleDateCell.value = `设备点检表（${dayjs(queryParams.month).format('YYYY年MM月')}）`
+    let treeCell = worksheet!.getCell('K2')
+    treeCell.value = `工序名：${queryParams.treeName}`
+    let eqpNameCell = worksheet!.getCell('B2')
+    eqpNameCell.value = queryParams.eqpName
+    let eqpCodeCell = worksheet!.getCell('F2')
+    eqpCodeCell.value = queryParams.eqpCode
+
+    // 计算行号，考虑插入的行数
+    const insertedRowCount = formData.value.checkData.length
+    const checkRow = 4 + insertedRowCount // 点检确认行
+    const confirmRow = checkRow + 1 // 班长确认行
+    const abnormalRecordRow = confirmRow + 1 // 异常记录行
+
+    // 填充异常记录
+    let abnormalRecordCell = worksheet!.getCell(abnormalRecordRow, 1)
+    abnormalRecordCell.value = `异常记录：${formData.value.abnormalRecord || '暂无'}`
+
+    // 填充点检确认和班长确认数据
+    for (let i = 1; i <= days.value; i++) {
+      let checkCell = worksheet!.getCell(checkRow, i + 4)
+      checkCell.value = formData.value.checkUser[i] || ''
+      let confirmCell = worksheet!.getCell(confirmRow, i + 4)
+      confirmCell.value = formData.value.confirmUser[i] || ''
+    }
+
+    await workbook.xlsx.writeBuffer().then(async (buffer) => {
+      let blob = new Blob([buffer], { type: 'application/octet-stream' })
+      saveAs(
+        blob,
+        `${queryParams.eqpName || '设备'}点检表_${dayjs(queryParams.month).format('YYYY-MM')}.xlsx`
+      )
+    })
+
+    message.success('导出成功')
+  } catch (error) {
+    message.error('导出失败')
+    console.error('导出失败:', error)
+  }
 }
 
 const spanMethod = ({ row, column, rowIndex, columnIndex }) => {
@@ -228,6 +351,35 @@ const spanMethod = ({ row, column, rowIndex, columnIndex }) => {
     }
   }
 }
+
+const findTreeNodeById = (treeData, targetId) => {
+  if (!treeData || !Array.isArray(treeData)) {
+    return null
+  }
+
+  for (const node of treeData) {
+    // 如果当前节点ID匹配目标ID，返回该节点
+    if (node.id === targetId) {
+      return node
+    }
+
+    // 如果当前节点有子节点，递归搜索
+    if (node.childrenTrees && Array.isArray(node.childrenTrees)) {
+      const foundInChildren = findTreeNodeById(node.childrenTrees, targetId)
+      if (foundInChildren) {
+        return foundInChildren
+      }
+    }
+  }
+
+  // 没有找到匹配的节点
+  return null
+}
+
+const eqpTree = ref([])
+onMounted(async () => {
+  eqpTree.value = await FactoryApi.getEqpTree(1)
+})
 </script>
 <style lang="scss" scoped>
 .check-device {
@@ -243,18 +395,18 @@ const spanMethod = ({ row, column, rowIndex, columnIndex }) => {
 }
 
 .check-table {
-  :deep(.is-horizontal){
+  :deep(.is-horizontal) {
     height: 10px;
   }
-  :deep(.is-horizontal .el-scrollbar__thumb){
+  :deep(.is-horizontal .el-scrollbar__thumb) {
     height: 10px !important;
     display: block;
     background-color: green !important;
   }
-  :deep(.is-vertical){
+  :deep(.is-vertical) {
     width: 10px;
   }
-  :deep(.is-vertical .el-scrollbar__thumb){
+  :deep(.is-vertical .el-scrollbar__thumb) {
     width: 10px !important;
     display: block;
     background-color: green !important;
