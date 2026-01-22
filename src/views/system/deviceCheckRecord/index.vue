@@ -197,6 +197,8 @@ const handleExport = async () => {
     await workbook.xlsx.load(data) //读取buffer
     const worksheet = workbook.getWorksheet(1) //读取第一张表
 
+    worksheet!.unMergeCells('A4:AI10')
+
     // 填充数据
     const rowDatas: any[] = []
     formData.value.checkData?.forEach((row, index) => {
@@ -230,21 +232,34 @@ const handleExport = async () => {
     // 插入新数据行
     worksheet!.spliceRows(4, 0, ...rowDatas)
 
-    // 复制样式到新插入的行
+    // 复制样式到新插入的行和单元格
     formData.value.checkData?.forEach((row, index) => {
       const newRow = worksheet!.getRow(index + 4)
-      // 复制字体样式
-      if (styleSourceRow.font) {
-        newRow.font = { ...styleSourceRow.font }
-      }
-      // 复制填充样式
-      if (styleSourceRow.fill) {
-        newRow.fill = { ...styleSourceRow.fill }
-      }
-      // 复制边框样式
-      if (styleSourceRow.border) {
-        newRow.border = { ...styleSourceRow.border }
-      }
+      // 复制单元格级样式
+      styleSourceRow.eachCell((sourceCell, colNumber) => {
+        const newCell = newRow.getCell(colNumber)
+        // 复制单元格样式
+        if (sourceCell.style) {
+          newCell.style = { ...sourceCell.style }
+        }
+        // 复制单元格边框
+        if (sourceCell.border) {
+          newCell.border = { ...sourceCell.border }
+        }
+        // 复制单元格填充
+        if (sourceCell.fill) {
+          newCell.fill = { ...sourceCell.fill }
+        }
+        // 复制单元格字体
+        if (sourceCell.font) {
+          newCell.font = { ...sourceCell.font }
+        }
+        // 复制单元格对齐方式
+        if (sourceCell.alignment) {
+          newCell.alignment = { ...sourceCell.alignment }
+        }
+      })
+
       // 提交行修改
       newRow.commit()
     })
@@ -266,6 +281,7 @@ const handleExport = async () => {
     const checkRow = 4 + insertedRowCount // 点检确认行
     const confirmRow = checkRow + 1 // 班长确认行
     const abnormalRecordRow = confirmRow + 1 // 异常记录行
+    const checkResultRow = abnormalRecordRow + 4 // 点检结果行
 
     // 填充异常记录
     let abnormalRecordCell = worksheet!.getCell(abnormalRecordRow, 1)
@@ -278,6 +294,23 @@ const handleExport = async () => {
       let confirmCell = worksheet!.getCell(confirmRow, i + 4)
       confirmCell.value = formData.value.confirmUser[i] || ''
     }
+
+    // 设置点检确认和班长确认的标题
+    worksheet!.getCell(checkRow, 1).value = '点检确认'
+    worksheet!.getCell(checkRow, 3).value = '点检人'
+    worksheet!.getCell(confirmRow, 3).value = '班长确认'
+
+    // 合并单元格
+    // 合并点检确认和班长确认的序号和项目列
+    worksheet!.mergeCells(checkRow, 1, confirmRow, 2)
+    // 合并点检确认的基准和方法列
+    worksheet!.mergeCells(checkRow, 3, checkRow, 4)
+    // 合并班长确认的基准和方法列
+    worksheet!.mergeCells(confirmRow, 3, confirmRow, 4)
+
+    // 设置合并单元格
+    worksheet!.mergeCells(abnormalRecordRow, 1, abnormalRecordRow + 3, 35)
+    worksheet!.mergeCells(checkResultRow, 1, checkResultRow, 35)
 
     await workbook.xlsx.writeBuffer().then(async (buffer) => {
       let blob = new Blob([buffer], { type: 'application/octet-stream' })
