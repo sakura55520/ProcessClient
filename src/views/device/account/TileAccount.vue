@@ -459,7 +459,7 @@ const eqpStatus = computed(() => {
 })
 
 const isIframe = computed(() => {
-  return sessionStorage.getItem('isIframe')
+  return sessionStorage.getItem('isIframe') && window != window.parent
 })
 
 const getValue = (field, eqp) => {

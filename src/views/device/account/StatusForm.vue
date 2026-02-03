@@ -111,7 +111,7 @@ const targetLogic = computed(() => {
 })
 
 const isIframe = computed(() => {
-  return sessionStorage.getItem('isIframe')
+  return sessionStorage.getItem('isIframe') && window != window.parent
 })
 
 /** 打开弹窗 */

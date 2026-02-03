@@ -27,7 +27,7 @@ const handleClickOutside = () => {
 
 const renderLayout = () => {
   const { renderIframe } = useRenderLayout() as any
-  if (sessionStorage.getItem('isIframe')) return renderIframe()
+  if (sessionStorage.getItem('isIframe') && window != window.parent) return renderIframe()
   switch (unref(layout)) {
     case 'classic':
       const { renderClassic } = useRenderLayout()
